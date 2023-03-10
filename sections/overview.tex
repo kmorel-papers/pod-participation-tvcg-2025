@@ -1,9 +1,8 @@
 \section{Experimental Overview}
 Our experiments were designed to explore a diverse set of datasets, seeding strategies,
-and duration.
-All experiments were performed on a 8 core workstation in order to minimize the effects
-of network traffic and node variability. For software, we used the particle advection implementation in VTK-m with
-the serial device adapter (i.e., each MPI process used a single core), to eliminate shared-memory architectural differences.
+and duration. While our study does not covering all possible factors that effect particle advection
+performance, we chose to vary these factors to explore the efficiency of the algorithm over
+a set of idealized workloads.
 
 \begin{figure*}[ht]
 \centering
@@ -17,7 +16,8 @@ the serial device adapter (i.e., each MPI process used a single core), to elimin
 \label{fig:datasets}
 \end{figure*}
 
-We used a total of five datasets resampled onto a $size^3$ uniform grid divided into 8 blocks:
+We used a total of five datasets. All datasets were divided into 8 blocks, and each block was a $64^3$ uniform grid except for Clover, which was
+$128x128x256$ per block.
 \begin{itemize}
   \item \textbf{Fusion}: a torus-shaped vector field from a magnetically confined fusion simulation.
   \item \textbf{FishTank}: a thermal hydraulics simulation of a box with two inlets and one outlet.
@@ -29,11 +29,14 @@ The study used seven different seeding strategies, each with different initial l
 \begin{itemize}
     \item \textbf{Whole Box}: seeding the entire volume.
     \item \textbf{Box 50/25/10/5}: seeding particles in 50\%, 25\%, 10\%, and 5\% of the volume.
-    \item \textbf{Line}: placing seeds on a line.
-    \item \textbf{Plane}: planing seeds on plane.
+    \item \textbf{Line}: placing seeds on a line (stream surface).
+    \item \textbf{Plane}: planing seeds on plane (Poincare).
 \end{itemize}
-For particle duration(i.e., the maximum number of steps for each particle), we chose 7 different values: 10, 50, 100, 1000, 2000, and 4000.
-The we ran the cross product of datasets(5), seeding strategies (7)m 
+For particle duration (i.e., the maximum number of steps for each particle), we chose 7 different values: 10, 50, 100, 1000, 2000, and 4000.
+We ran the cross product of datasets (5), seeding strategies (7), and durations (7), for a total of 245 total experiments.
+All experiments were performed on a 8 core workstation in order to minimize the effects
+of network traffic and node variability. For software, we used the particle advection implementation in VTK-m with
+the serial device adapter (i.e., each MPI process used a single core), to eliminate shared-memory architectural differences.
 
 Add the B0, B1, B2, etc in the supplemental.
 Link to the data sets. Link to repo.
