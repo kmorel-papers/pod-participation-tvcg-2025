@@ -12,8 +12,25 @@ Line/Plane
 
 Section outline:
 \begin{itemize}
-    \item Describe rank participation.
+    \item Describe rank participation: Definition, image of several rank participations.
     \item Table contains all of the averages for rank P.
+    \item discuss use cases: FTLE, streamline, Poincare. 
+    \begin{itemize} 
+    \item Consider adding a fusion/syn poincare case with many more steps. 10k, 20k, 50k, 100k
+    \end{itemize}
+    \item Performance from a box-centric perspective:
+    \begin{itemize}
+        \item Whole and Large box: good to ok for small number of steps.  Avgs= .723 and .620 respectively.
+        \item RP drops off significantly after Box50
+        \item Fusion and synthetic and why they do well with B,B50 and then drop off.
+    \end{itemize}
+    \item Performance from a DS perspective
+    \begin{itemize}
+        \item RP dropoff rates. Clustering of lines: supernova 2 clusters, tokamak 2, syn 2, hyrdo ? cloverleaf 2 towards the end. cloverleaf seems to converge.  Do they all converge? They seem to..  
+    \end{itemize}
+    \item Performance that is being left on the table. 
+    \item We need to look at RP for other algorithms and compare.
+    \item RP and Time may be in tension. RP of 1.0 but time of 3X is no good... Do we need a RP vs. Time chart?  Have clover Scatter plots.  Add a plot for Avg Time vs. Avg RP for each seeding strategy.
 \end{itemize}
 
 
@@ -21,12 +38,12 @@ Section outline:
 \begin{figure*}[ht]
 \centering
 \subfigure[Good fusion gant chart]{
-\label{fig:gant:fusion}  \includegraphics[width=55mm]{./figs/GantCharts/fusion_gant}}
-\subfigure[Good fusion RP chart]{\label{fig:RP:fusion}  \includegraphics[width=55mm]{./figs/RPCharts/fusion_rp}}
+\label{fig:gant:fusion}  \includegraphics[width=75mm]{./figs/GantCharts/fusion_gant}}
+\subfigure[Good fusion RP chart]{\label{fig:RP:fusion}  \includegraphics[width=75mm]{./figs/RPCharts/fusion_rp}}
 
 
-\subfigure[Bad fusion gant chart]{\label{fig:gant:fusion-bad}  \includegraphics[width=55mm]{./figs/GantCharts/fusion_gant-bad}}
-\subfigure[Bad fusion RP chart]{\label{fig:gant:fusion-bad}  \includegraphics[width=55mm]{./figs/GantCharts/fusion_rp-bad}}
+\subfigure[Bad fusion gant chart]{\label{fig:gant:fusion-bad}  \includegraphics[width=75mm]{./figs/GantCharts/fusion_gant-bad}}
+\subfigure[Bad fusion RP chart]{\label{fig:rp:fusion-bad}  \includegraphics[width=75mm]{./figs/RPCharts/fusion_rp-bad}}
 
 \caption{Gant and RP charts}
 \label{fig:gant_rp}
@@ -36,7 +53,7 @@ Section outline:
 
 
 
-\begin{table*}[]
+\begin{table*}[htb]
 \begin{center}
 \caption {Rank Participation averages.}
 \label{table:allAvgs}
@@ -99,7 +116,7 @@ Meow Meow
 \subfigure[Box 5]
 {\label{fig:boxcentric:B3}  \includegraphics[width=55mm]{./figs/BoxCentric/B3}}
 \caption{Seeding volume centric plots}
-\label{fig:datasets}
+\label{fig:seed-boxes}
 \end{figure*}
 
 \begin{figure*}[ht]
@@ -110,12 +127,12 @@ Meow Meow
 \subfigure[Plane]
 {\label{fig:boxcentric:P}  \includegraphics[width=55mm]{./figs/BoxCentric/P}}
 \caption{Seeding volume centric plots}
-\label{fig:datasets}
+\label{fig:seed-line-plane}
 \end{figure*}
 
 
 
-\begin{table}[]
+\begin{table}[htb]
 \begin{center}
 \caption {Rank Participation averages.}
 \label{table:allAvgs}

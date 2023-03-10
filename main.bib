@@ -80,6 +80,117 @@
   comment   = {My reference manual for MPI.  I've been using this as a cite for MPI.},
 }
 
+@InProceedings{Sane2021,
+  author    = {Sudhanshu Sane and Abhishek Yenpure and Roxana Bujack and Matthew Larsen and Kenneth Moreland and Christoph Garth and Chris R. Johnson and Hank Childs},
+  booktitle = {Eurographics Symposium on Parallel Graphics and Visualization (EGPGV)},
+  title     = {Scalable In Situ Computation of {Lagrangian} Representations via Local Flow Maps},
+  year      = {2021},
+  month     = jun,
+  doi       = {10.2312/pgv.20211040},
+}
+
+@InCollection{ParaView,
+  author    = {James Ahrens and Berk Geveci and Charles Law},
+  booktitle = {Visualization Handbook},
+  publisher = {Elesvier},
+  title     = {{ParaView}: An End-User Tool for Large Data Visualization},
+  year      = {2005},
+  note      = {{ISBN}~978-0123875822},
+}
+
+@InCollection{VisIt,
+  author    = {Hank Childs and Eric Brugger and Brad Whitlock and Jeremy Meredith and Sean Ahern and David Pugmire and Kathleen Biagas and Mark Miller and Cyrus Harrison and Gunther H. Weber and Hari Krishnan and Thomas Fogal and Allen Sanderson and Christoph Garth and E. Wes Bethel and David Camp and Oliver R\"{u}bel and Marc Durant and Jean M. Favre and Paul Navr\'{a}til},
+  title     = {{VisIt}: An End-User Tool For Visualizing and Analyzing Very Large Data},
+  booktitle = {{High Performance Visualization: Enabling Extreme-Scale Scientific Insight}},
+  publisher = {CRC Press/Francis--Taylor Group},
+  year      = {2012},
+  pages     = {357--372},
+  month     = oct,
+}
+
+@Article{Moreland2013:TVCG,
+  author   = {Kenneth Moreland},
+  title    = {A Survey of Visualization Pipelines},
+  journal  = {IEEE Transactions on Visualization and Computer Graphics},
+  year     = {2013},
+  volume   = {19},
+  number   = {3},
+  pages    = {367--378},
+  month    = mar,
+  abstract = {The most common abstraction used by visualization libraries and applications today is what is known as the visualization pipeline. The visualization pipeline provides a mechanism to encapsulate algorithms and then couple them together in a variety of ways. The visualization pipeline has been in existence for over twenty years, and over this time many variations and improvements have been proposed. This paper provides a literature review of the most prevalent features of visualization pipelines and some of the most recent research directions.},
+  comment  = {A survey of research pertaining to visualization pipelines, the libraries that implement them, and the tools that use them.},
+  doi      = {10.1109/TVCG.2012.133},
+  url      = {http://dx.doi.org/10.1109/TVCG.2012.133},
+}
+
+@Article{Guo2016,
+  author   = {Hanqi Guo and Wenbin He and Tom Peterka and Han-Wei Shen and Scott M. Collis and Jonathan J. Helmus},
+  journal  = {IEEE Transactions on Visualization and Computer Graphics},
+  title    = {Finite-Time Lyapunov Exponents and Lagrangian Coherent Structures in Uncertain Unsteady Flows},
+  year     = {2016},
+  month    = jun,
+  number   = {6},
+  pages    = {1672--1682},
+  volume   = {22},
+  abstract = {The objective of this paper is to understand transport behavior in uncertain time-varying flow fields by redefining the finite-time Lyapunov exponent (FTLE) and Lagrangian coherent structure (LCS) as stochastic counterparts of their traditional deterministic definitions. Three new concepts are introduced: the distribution of the FTLE (D-FTLE), the FTLE of distributions (FTLE-D), and uncertain LCS (U-LCS). The D-FTLE is the probability density function of FTLE values for every spatiotemporal location, which can be visualized with different statistical measurements. The FTLE-D extends the deterministic FTLE by measuring the divergence of particle distributions. It gives a statistical overview of how transport behaviors vary in neighborhood locations. The U-LCS, the probabilities of finding LCSs over the domain, can be extracted with stochastic ridge finding and density estimation algorithms. We show that our approach produces better results than existing variance-based methods do. Our experiments also show that the combination of D-FTLE, FTLE-D, and U-LCS can help users understand transport behaviors and find separatrices in ensemble simulations of atmospheric processes.},
+  comment  = {A paper on creating finitie-time Lyapunov exponents (FTLE) visualizations. It uses particle tracing. A key new aspect of this paper is adding uncertainty. This is managed using a Monte Carlo approach where lots of particles are advected from each starting point to capture the uncertainty of where the flow goes.},
+  doi      = {10.1109/TVCG.2016.2534560},
+}
+
+@InCollection{Loeffelmann1998,
+  author    = {L{\"o}ffelmann, Helwig and Ku{\v{c}}era, Thomas and Gr{\"o}ller, Eduard},
+  booktitle = {Mathematical Visualization: Algorithms, Applications and Numerics},
+  publisher = {Springer Berlin Heidelberg},
+  title     = {Visualizing Poincar{\'e} Maps together with the Underlying Flow},
+  year      = {1998},
+  editor    = {Hege, Hans-Christian and Polthier, Konrad},
+  pages     = {315--328},
+  doi       = {10.1007/978-3-662-03567-2_23},
+}
+
+@Article{Sanderson2010,
+  author   = {Allen Sanderson and Guoning Chen and Xavier Tricoche and David Pugmire and Scott Kruger and Joshua Breslau},
+  journal  = {IEEE Transactions on Visualization and Computer Graphics},
+  title    = {Analysis of Recurrent Patterns in Toroidal Magnetic Fields},
+  year     = {2010},
+  month    = nov,
+  number   = {6},
+  pages    = {1431--1440},
+  volume   = {16},
+  doi      = {10.1109/TVCG.2010.133},
+}
+
+@InProceedings{Childs2014,
+  author    = {Hank Childs and Scott Biersdorff and David Poliakoff and David Camp and Allen D. Malony},
+  title     = {Particle Advection Performance over Varied Architectures and Workloads},
+  booktitle = {IEEE International Conference on High Performance Computing (HiPC)},
+  year      = {2014},
+  pages     = {1--10},
+  month     = dec,
+  doi       = {10.1109/HiPC.2014.7116900},
+}
+
+@InProceedings{Hultquist1992,
+  author    = {J. P. M. Hultquist},
+  booktitle = {Proceedings Visualization '92},
+  title     = {Constructing Stream Surfaces in Steady {3D} Vector Fields},
+  year      = {1992},
+  month     = oct,
+  pages     = {171--178},
+  doi       = {10.1109/VISUAL.1992.235211},
+}
+
+@Article{Wijk1993,
+  author   = {Jarke J. van Wijk},
+  journal  = {IEEE Computer Graphics and Applications},
+  title    = {Flow Visualization with Surface Particles},
+  year     = {1993},
+  month    = jul,
+  number   = {4},
+  pages    = {18--24},
+  volume   = {13},
+  doi      = {10.1109/38.219449},
+}
 
 @ARTICLE{9485033,
   author={Trott, Christian R. and Lebrun-Grandié, Damien and Arndt, Daniel and Ciesko, Jan and Dang, Vinh and Ellingwood, Nathan and Gayatri, Rahulkumar and Harvey, Evan and Hollman, Daisy S. and Ibanez, Dan and Liber, Nevin and Madsen, Jonathan and Miles, Jeff and Poliakoff, David and Powell, Amy and Rajamanickam, Sivasankaran and Simberg, Mikael and Sunderland, Dan and Turcksin, Bruno and Wilke, Jeremiah},
