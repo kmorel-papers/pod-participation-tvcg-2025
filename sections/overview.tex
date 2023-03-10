@@ -1,8 +1,9 @@
 \section{Experimental Overview}
 Our experiments were designed to explore a diverse set of datasets, seeding strategies,
-and number of steps.
-All experiments were performed on a 8 core workstation in order to minimize the effects, and
-each dataset was resampled onto a $size^3$ uniform grid divided into 8 blocks.
+and duration.
+All experiments were performed on a 8 core workstation in order to minimize the effects
+of network traffic and node variability. For software, we used the particle advection implementation in VTK-m with
+the serial device adapter (i.e., each MPI process used a single core), to eliminate shared-memory architectural differences.
 
 \begin{figure*}[ht]
 \centering
@@ -16,7 +17,7 @@ each dataset was resampled onto a $size^3$ uniform grid divided into 8 blocks.
 \label{fig:datasets}
 \end{figure*}
 
-We used five datasets:
+We used a total of five datasets resampled onto a $size^3$ uniform grid divided into 8 blocks:
 \begin{itemize}
   \item \textbf{Fusion}: a torus-shaped vector field from a magnetically confined fusion simulation.
   \item \textbf{FishTank}: a thermal hydraulics simulation of a box with two inlets and one outlet.
@@ -31,17 +32,20 @@ The study used seven different seeding strategies, each with different initial l
     \item \textbf{Line}: placing seeds on a line.
     \item \textbf{Plane}: planing seeds on plane.
 \end{itemize}
+For particle duration(i.e., the maximum number of steps for each particle), we chose 7 different values: 10, 50, 100, 1000, 2000, and 4000.
+The we ran the cross product of datasets(5), seeding strategies (
+
 Add the B0, B1, B2, etc in the supplemental.
 Link to the data sets. Link to repo.
 
-\begin{itemize}
-    \item Datasets: fusion, fishtank, astro, clover, syn (text below from previous papers). Each dataset has 8 blocks.
-    \item duration: 10,50,100,500,1000,2000, 4000
-    \item seeding volumes: Full, .5, .25. .10, .05.  Not sure how best to describe this, but for the .5, the box was of dimensions: .5X x .5Y x .5Z where X, Y, Z are the lenghts of each axis of the entire dataset.
-    \item Ran experiments on multi-core workstation, 8 ranks.  Wanted to minimize the effects of a cluster and network contention.  MPI on a single node gives you the BEST case scenario for communication.  Serial adapter on VTK-m for simplicity.
-\end{itemize}
+%\begin{itemize}
+%    \item Datasets: fusion, fishtank, astro, clover, syn (text below from previous papers). Each dataset has 8 blocks.
+%    \item duration: 10,50,100,500,1000,2000, 4000
+%    \item seeding volumes: Full, .5, .25. .10, .05.  Not sure how best to describe this, but for the .5, the box was of dimensions: .5X x .5Y x .5Z where X, Y, Z are the lenghts of each axis of the entire dataset.
+%    \item Ran experiments on multi-core workstation, 8 ranks.  Wanted to minimize the effects of a cluster and network contention.  MPI on a single node gives you the BEST case scenario for communication.  Serial adapter on VTK-m for simplicity.
+%\end{itemize}
 
-The text below is from the SC09 paper.
+%The text below is from the SC09 paper.
 
 
 %Astrophysics / Supernova Simulation. For the astrophysics case study, we create streamlines in the magnetic

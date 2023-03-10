@@ -1,6 +1,105 @@
 \section{Results}
 
-rank particpation evolution over time.
+\begin{figure*}[ht]
+\centering
+%\subfigure[Gantt chart for efficient execution]{
+%\label{fig:gant:fusion}  \includegraphics[width=75mm]{./figs/GantCharts/fusion_gant}}
+%\subfigure[Participation rate for efficient execution]{\label{fig:RP:fusion}  \includegraphics[width=75mm]{./figs/RPCharts/fusion_rp}}
+
+\includegraphics[height=25mm]{./figs/GantCharts/fusion_gant}
+\includegraphics[height=25mm]{./figs/RPCharts/fusion_rp}
+
+%\subfigure[Gantt chart for inefficient execution]{\label{fig:gant:fusion-bad}  \includegraphics[width=75mm]{./figs/GantCharts/fusion_gant-bad}}
+%\subfigure[Participation rate for inefficient execution]{\label{fig:rp:fusion-bad}  \includegraphics[width=75mm]{./figs/RPCharts/fusion_rp-bad}}
+
+\includegraphics[height=25mm]{./figs/GantCharts/fusion_gant-bad}
+\includegraphics[height=25mm]{./figs/RPCharts/fusion_rp-bad}
+
+\caption{Gantt charts (left) and participation rates (right) for two experiments on the
+fusion data set.  The top row shows an experiment that is doing productive
+work 80\% of the time and is idle 20\% of the time.
+The bottom row shows an experiment that is working 73\% of the time and idle
+27\% of the time.}
+\label{fig:gant_rp}
+\end{figure*}
+
+Figure~\ref{fig:gant_rp} informs execution time for two experiments on the
+fusion data set.
+%
+One is doing productive work 80\% of the time and runs for 0.071s on
+8 MPI tasks, meaning that it is doing 0.45s of productive work
+($0.8 \times 0.071s \times 8$).
+%
+A different approach than POD could conceivably schedule work
+and block placement so there is no idle time, i.e., productive work
+is 100\%.
+%
+In this case, it would run in 0.056s ($0.45s / 8$), which is 25\% faster.
+%
+The other experiment does productive work only 27\% of the time over
+20.6s.
+%
+Following the same analysis, a different approach could conceivably
+run as fast as 5.5s, which is 270\% faster.
+%
+These two experiments show that the potential speedups 
+going from POD to
+an improved algorithm can be quite varied: small-ish (25\%) to very large
+(270\%). 
+%
+
+
+\begin{table*}[htb]
+\begin{center}
+\caption {Rank Participation averages.}
+\label{table:allAvgs}
+\begin{tabular}{@{}lllllllll@{}}
+\toprule
+\textbf{Dataset} &
+  \textbf{Whole Box} &
+  \textbf{Box 50} &
+  \textbf{Box 25} &
+  \textbf{Box 10} &
+  \textbf{Box 5} &
+  \textbf{Line} &
+  \textbf{Plane} &
+  \textbf{\begin{tabular}[c]{@{}l@{}}Dataset Avg\\  (no L,P)\end{tabular}} \\ \midrule
+\multicolumn{1}{l|}{Tokamak}      & 0.835 & .790 & .239 & .241 & .176 & .320 & \multicolumn{1}{l|}{.407} & .456 \\
+\multicolumn{1}{l|}{Supernova}    & 0.614 & .626 & .562 & .630 & .278 & .324 & \multicolumn{1}{l|}{.482} & .542 \\
+\multicolumn{1}{l|}{Hydraulics}   & 0.695 & .390 & .341 & .182 & .143 & .226 & \multicolumn{1}{l|}{.464} & .350 \\
+\multicolumn{1}{l|}{CloverLeaf3D} & 0.547 & .391 & .305 & .188 & .268 & .194 & \multicolumn{1}{l|}{.327} & .340 \\
+\multicolumn{1}{l|}{Synthetic}    & 0.924 & .900 & .170 & .148 & .184 & .758 & \multicolumn{1}{l|}{.411} & .465 \\ \midrule
+\multicolumn{1}{l|}{Box Avg}      & .723  & .620 & .323 & .278 & .210 & .364 & \multicolumn{1}{l|}{.418} & .419 \\ \bottomrule
+
+\end{tabular}
+
+\end{center}
+\end{table*}
+
+Table~\ref{table:allAvgs} shows the average participate rate
+by data set and box size.
+%
+The Box 5 results show that participation rate is very low, 
+ranging between 14.3\% and 27.8\%. 
+%
+Repeating the analysis from above, a different algorithm
+could achieve as much as a {\textasciitilde}7X speedup for these cases.
+%
+This potential speedup is not a surprising result for small seeding boxes,
+which are known to run poorly in this configuration.
+%
+That said, the Whole Box results --- a configuration where parallelize-over-data should excel --- are more surprising.
+%
+These show that some results match expectations, like
+the Synthetic data set with 92.4\% participation.
+%
+Others, however, are at a lower rate: CloverLeaf3D is at 55\%,
+Supernova is at 61\%, and Hydraulics is at 70\%.
+%
+For CloverLeaf3D, an improved algorithm could potentially 
+do {\textasciitilde}1.8X better.
+%
+
 
 Table with avgRankP for the tableau entries.
 
@@ -35,51 +134,11 @@ Section outline:
 
 
 
-\begin{figure*}[ht]
-\centering
-\subfigure[Good fusion gant chart]{
-\label{fig:gant:fusion}  \includegraphics[width=75mm]{./figs/GantCharts/fusion_gant}}
-\subfigure[Good fusion RP chart]{\label{fig:RP:fusion}  \includegraphics[width=75mm]{./figs/RPCharts/fusion_rp}}
-
-
-\subfigure[Bad fusion gant chart]{\label{fig:gant:fusion-bad}  \includegraphics[width=75mm]{./figs/GantCharts/fusion_gant-bad}}
-\subfigure[Bad fusion RP chart]{\label{fig:rp:fusion-bad}  \includegraphics[width=75mm]{./figs/RPCharts/fusion_rp-bad}}
-
-\caption{Gant and RP charts}
-\label{fig:gant_rp}
-\end{figure*}
 
 
 
 
 
-\begin{table*}[htb]
-\begin{center}
-\caption {Rank Participation averages.}
-\label{table:allAvgs}
-
-\begin{tabular}{@{}lllllllll@{}}
-\toprule
-\textbf{Dataset} &
-  \textbf{Whole Box} &
-  \textbf{Box 50} &
-  \textbf{Box 25} &
-  \textbf{Box 10} &
-  \textbf{Box 5} &
-  \textbf{Line} &
-  \textbf{Plane} &
-  \textbf{\begin{tabular}[c]{@{}l@{}}Dataset Avg\\  (no L,P)\end{tabular}} \\ \midrule
-\multicolumn{1}{l|}{Tokamak}      & 0.835 & .790 & .239 & .241 & .176 & .320 & \multicolumn{1}{l|}{.407} & .456 \\
-\multicolumn{1}{l|}{Supernova}    & 0.614 & .626 & .562 & .630 & .278 & .324 & \multicolumn{1}{l|}{.482} & .542 \\
-\multicolumn{1}{l|}{Hydraulics}   & 0.695 & .390 & .341 & .182 & .143 & .226 & \multicolumn{1}{l|}{.464} & .350 \\
-\multicolumn{1}{l|}{CloverLeaf3D} & 0.547 & .391 & .305 & .188 & .268 & .194 & \multicolumn{1}{l|}{.327} & .340 \\
-\multicolumn{1}{l|}{Synthetic}    & 0.924 & .900 & .170 & .148 & .184 & .758 & \multicolumn{1}{l|}{.411} & .465 \\ \midrule
-\multicolumn{1}{l|}{Box Avg}      & .723  & .620 & .323 & .278 & .210 & .364 & \multicolumn{1}{l|}{.418} & .419 \\ \bottomrule
-
-\end{tabular}
-
-\end{center}
-\end{table*}
 
 Meow Meow
 
@@ -131,8 +190,33 @@ Meow Meow
 \end{figure*}
 
 
+\if 0
 
+\begin{table}[htb]
+\begin{center}
+\caption {Rank Participation averages.}
+\label{table:allAvgs}
+\begin{tabular}{llllllll|l}
+\multicolumn{1}{l|}{\textbf{Dataset}} &
+  \textbf{Whole Box} &
+  \textbf{Box 50} &
+  \textbf{Box 25} &
+  \textbf{Box 10} &
+  \textbf{Box 5} &
+  \textbf{Line} &
+  \textbf{Plane} &
+  \textbf{Avg (no L,P)} \\ \cline{1-8}
+\multicolumn{1}{l|}{Tokamak}      & 0.835 & .790 & .239 & .241 & .176 & .320 & .407 & .456 \\
+\multicolumn{1}{l|}{Supernova}    & 0.614 & .626 & .562 & .630 & .278 & .324 & .482 & .542 \\
+\multicolumn{1}{l|}{Hydraulics}   & 0.695 & .390 & .341 & .182 & .143 & .226 & .464 & .350 \\
+\multicolumn{1}{l|}{CloverLeaf3D} & 0.547 & .391 & .305 & .188 & .268 & .194 & .327 & .340 \\
+\multicolumn{1}{l|}{Synthetic}    & 0.924 & .900 & .170 & .148 & .184 & .758 & .411 & .465 \\ \hline
+Avg                               & .723  & .620 & .323 & .278 & .210 & .364 & .418 & .419
+\end{tabular}
+\end{center}
+\end{table}
 
+\fi
 
 
 
