@@ -2,7 +2,8 @@
 Our experiments were designed to explore a diverse set of datasets, seeding strategies,
 and number of steps.
 All experiments were performed on a 8 core workstation, and
-each dataset was resampled onto a $size^3$ uniform grid divided into 8 blocks. 
+each dataset was resampled onto a $size^3$ uniform grid divided into 8 blocks.
+
 \begin{figure*}[ht]
 \centering
 \subfigure[Astro]{
@@ -15,15 +16,19 @@ each dataset was resampled onto a $size^3$ uniform grid divided into 8 blocks.
 \label{fig:datasets}
 \end{figure*}
 
-
+We used five datasets:
 \begin{itemize}
-  \item \textbf{Fusion}: a torus-shaed vector field from a magnetically confined fusion simulation.
+  \item \textbf{Fusion}: a torus-shaped vector field from a magnetically confined fusion simulation.
   \item \textbf{FishTank}: a thermal hydraulics simulation of a box with two inlets and one outlet.
   \item \textbf{Astro}: a vector field derived from the magnetic field during a supernova.
-  \item \textbf{Clover}: a hydrodynamics simulation of a jet of energy confined in a box.
-  \item \textbf{Synthetic}:
+  \item \textbf{Clover}: a hydrodynamics simulation of directional energy confined in a box.
+  \item \textbf{Synthetic}: a perfectly cylindrical flow around a central axis.
 \end{itemize}
-
+The study used seven different seeding strategies:
+\begin{itemize}
+    \item \textbf{Whole Box}: seeding the entire volume.
+    \item \textbf{Box 50}: seeding 50%
+\end{itemize}
 Add the B0, B1, B2, etc in the supplemental.
 Link to the data sets. Link to repo.
 
