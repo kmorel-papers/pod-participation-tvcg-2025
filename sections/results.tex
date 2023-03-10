@@ -1,0 +1,127 @@
+\section{Results}
+
+rank particpation evolution over time.
+
+Table with avgRankP for the tableau entries.
+
+Box-based tableau.
+1 plot per datasets -- All seeding inside of it.
+1 line per seeding strategy.
+Also do the other: B: (all datasets), etc.
+Line/Plane
+
+Section outline:
+\begin{itemize}
+    \item Describe rank participation.
+    \item Table contains all of the averages for rank P.
+\end{itemize}
+
+
+
+
+\begin{table*}[]
+\begin{center}
+\caption {Rank Participation averages.}
+\label{table:allAvgs}
+
+\begin{tabular}{@{}lllllllll@{}}
+\toprule
+\textbf{Dataset} &
+  \textbf{Whole Box} &
+  \textbf{Box 50} &
+  \textbf{Box 25} &
+  \textbf{Box 10} &
+  \textbf{Box 5} &
+  \textbf{Line} &
+  \textbf{Plane} &
+  \textbf{\begin{tabular}[c]{@{}l@{}}Dataset Avg\\  (no L,P)\end{tabular}} \\ \midrule
+\multicolumn{1}{l|}{Tokamak}      & 0.835 & .790 & .239 & .241 & .176 & .320 & \multicolumn{1}{l|}{.407} & .456 \\
+\multicolumn{1}{l|}{Supernova}    & 0.614 & .626 & .562 & .630 & .278 & .324 & \multicolumn{1}{l|}{.482} & .542 \\
+\multicolumn{1}{l|}{Hydraulics}   & 0.695 & .390 & .341 & .182 & .143 & .226 & \multicolumn{1}{l|}{.464} & .350 \\
+\multicolumn{1}{l|}{CloverLeaf3D} & 0.547 & .391 & .305 & .188 & .268 & .194 & \multicolumn{1}{l|}{.327} & .340 \\
+\multicolumn{1}{l|}{Synthetic}    & 0.924 & .900 & .170 & .148 & .184 & .758 & \multicolumn{1}{l|}{.411} & .465 \\ \midrule
+\multicolumn{1}{l|}{Box Avg}      & .723  & .620 & .323 & .278 & .210 & .364 & \multicolumn{1}{l|}{.418} & .419 \\ \bottomrule
+
+\end{tabular}
+
+\end{center}
+\end{table*}
+
+Meow Meow
+
+
+
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Astro]{
+\label{fig:dscentric:astro}  \includegraphics[width=55mm]{./figs/DSCentric/astro}}
+\subfigure[Fusion]{\label{fig:dscentric:fusion}  \includegraphics[width=55mm]{./figs/DSCentric/fusion}}
+\subfigure[Fishtank]{\label{fig:dscentric:fishtank}  \includegraphics[width=55mm]{./figs/DSCentric/fishtank}}
+\\
+\subfigure[Cloverleaf]{\label{fig:dscentric:clover}  \includegraphics[width=55mm]{./figs/DSCentric/clover}}
+\subfigure[Synthetic]{\label{fig:dscentric:syn}  \includegraphics[width=55mm]{./figs/DSCentric/syn}}
+\caption{Dataset centric plots}
+\label{fig:datasets}
+\end{figure*}
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Whole Box]{
+\label{fig:boxcentric:B}  \includegraphics[width=55mm]{./figs/BoxCentric/B}}
+%
+\subfigure[Box 50]
+{\label{fig:boxcentric:B0}  \includegraphics[width=55mm]{./figs/BoxCentric/B0}}
+%
+\subfigure[Box 25]
+{\label{fig:boxcentric:B1}  \includegraphics[width=55mm]{./figs/BoxCentric/B1}}
+
+\subfigure[Box 10]
+{\label{fig:boxcentric:B2}  \includegraphics[width=55mm]{./figs/BoxCentric/B2}}
+%
+\subfigure[Box 5]
+{\label{fig:boxcentric:B3}  \includegraphics[width=55mm]{./figs/BoxCentric/B3}}
+\caption{Seeding volume centric plots}
+\label{fig:datasets}
+\end{figure*}
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Line]{
+\label{fig:boxcentric:L}  \includegraphics[width=55mm]{./figs/BoxCentric/L}}
+%
+\subfigure[Plane]
+{\label{fig:boxcentric:P}  \includegraphics[width=55mm]{./figs/BoxCentric/P}}
+\caption{Seeding volume centric plots}
+\label{fig:datasets}
+\end{figure*}
+
+
+
+\begin{table}[]
+\begin{center}
+\caption {Rank Participation averages.}
+\label{table:allAvgs}
+\begin{tabular}{llllllll|l}
+\multicolumn{1}{l|}{\textbf{Dataset}} &
+  \textbf{Whole Box} &
+  \textbf{Box 50} &
+  \textbf{Box 25} &
+  \textbf{Box 10} &
+  \textbf{Box 5} &
+  \textbf{Line} &
+  \textbf{Plane} &
+  \textbf{Avg (no L,P)} \\ \cline{1-8}
+\multicolumn{1}{l|}{Tokamak}      & 0.835 & .790 & .239 & .241 & .176 & .320 & .407 & .456 \\
+\multicolumn{1}{l|}{Supernova}    & 0.614 & .626 & .562 & .630 & .278 & .324 & .482 & .542 \\
+\multicolumn{1}{l|}{Hydraulics}   & 0.695 & .390 & .341 & .182 & .143 & .226 & .464 & .350 \\
+\multicolumn{1}{l|}{CloverLeaf3D} & 0.547 & .391 & .305 & .188 & .268 & .194 & .327 & .340 \\
+\multicolumn{1}{l|}{Synthetic}    & 0.924 & .900 & .170 & .148 & .184 & .758 & .411 & .465 \\ \hline
+Avg                               & .723  & .620 & .323 & .278 & .210 & .364 & .418 & .419
+\end{tabular}
+\end{center}
+\end{table}
+
+
+
+

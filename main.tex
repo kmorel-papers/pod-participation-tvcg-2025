@@ -1,0 +1,181 @@
+% ---------------------------------------------------------------------------
+% Author guideline and sample document for EG publication using LaTeX2e input
+% D.Fellner, v1.15, Dec 14, 2018
+
+\documentclass{egpubl}
+\usepackage{pgv2023}
+ 
+% --- for  Annual CONFERENCE
+% \ConferenceSubmission   % uncomment for Conference submission
+\ConferencePaper        % uncomment for (final) Conference Paper
+% \STAR                   % uncomment for STAR contribution
+% \Tutorial               % uncomment for Tutorial contribution
+% \ShortPresentation      % uncomment for (final) Short Conference Presentation
+% \Areas                  % uncomment for Areas contribution
+% \MedicalPrize           % uncomment for Medical Prize contribution
+% \Education              % uncomment for Education contribution
+% \Poster                 % uncomment for Poster contribution
+% \DC                     % uncomment for Doctoral Consortium
+%
+% --- for  CGF Journal
+% \JournalSubmission    % uncomment for submission to Computer Graphics Forum
+% \JournalPaper         % uncomment for final version of Journal Paper
+%
+% --- for  CGF Journal: special issue
+% \SpecialIssueSubmission    % uncomment for submission to , special issue
+% \SpecialIssuePaper         % uncomment for final version of Computer Graphics Forum, special issue
+%                          % EuroVis, SGP, Rendering, PG
+% --- for  EG Workshop Proceedings
+% \WsSubmission      % uncomment for submission to EG Workshop
+\WsPaper           % uncomment for final version of EG Workshop contribution
+% \WsSubmissionJoint % for joint events, for example ICAT-EGVE
+% \WsPaperJoint      % for joint events, for example ICAT-EGVE
+% \Expressive        % for SBIM, CAe, NPAR
+% \DigitalHeritagePaper
+% \PaperL2P          % for events EG only asks for License to Publish
+
+% --- for EuroVis 
+% for full papers use \SpecialIssuePaper
+% \STAREurovis   % for EuroVis additional material 
+% \EuroVisPoster % for EuroVis additional material 
+% \EuroVisShort  % for EuroVis additional material
+
+% !! *please* don't change anything above
+% !! unless you REALLY know what you are doing
+% ------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage{dfadobe}
+
+\usepackage[ruled,linesnumbered]{algorithm2e}
+\usepackage{tabularx}
+\usepackage{multirow}
+
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{hyperref}
+\usepackage{xcolor}
+ \usepackage{graphicx}
+\usepackage{booktabs}
+
+%%author comment commands
+\definecolor{red}{rgb}{1, 0, 0}
+
+\newcommand\dave[1] {\textcolor{red}{\textbf{Dave: #1}}}
+\newcommand\ken[1] {\textcolor{red}{\textbf{Ken: #1}}}
+
+%\usepackage{cite}  % comment out for biblatex with backend=biber
+% ---------------------------
+%\biberVersion
+\BibtexOrBiblatex
+\usepackage[
+backend=bibtex,
+style=alphabetic,
+sorting=ynt,
+backref=false
+]{biblatex}
+\addbibresource{main.bib}
+% ---------------------------  
+
+
+
+% for including postscript figures
+% mind: package option 'draft' will replace PS figure by a filename within a frame
+\usepackage{graphicx}
+
+\usepackage{egweblnk} 
+% end of prologue
+
+% ---------------------------------------------------------------------
+% EG author guidelines plus sample file for EG publication using LaTeX2e input
+% D.Fellner, v2.03, Dec 14, 2018
+
+%\electronicVersion
+%\PrintedOrElectronic
+
+\title{No Participation Trophy for You: Observations on the Parallelize over Data Particle Advection Algorithm}
+
+%\title{FunMC: A Filter for Uncertainty Visualization of \\ Marching Cubes with VTK-m}
+
+%\title{UVM: Accelerating Uncertainty Visualization of \\ Marching Cubes with VTK-m}
+
+
+
+% for anonymous conference submission please enter your SUBMISSION ID
+% instead of the author's name (and leave the affiliation blank) !!
+% for final version: please provide your *own* ORCID in the brackets following \orcid; see https://orcid.org/ for more details.
+
+\author[Authors]{Authors}
+
+% ------------------------------------------------------------------------
+
+% if the Editors-in-Chief have given you the data, you may uncomment
+% the following five lines and insert it here
+%
+% \volume{36}   % the volume in which the issue will be published;
+% \issue{1}     % the issue number of the publication
+% \pStartPage{1}      % set starting page
+
+
+%-------------------------------------------------------------------------
+\begin{document}
+
+% uncomment for using teaser
+% \teaser{
+%  \includegraphics[width=\linewidth]{eg_new}
+%  \centering
+%   \caption{New EG Logo}
+% \label{fig:teaser}
+%}
+
+
+
+\maketitle
+% how to add this properly
+%\def\thefootnote{*}\footnotetext{}\def\thefootnote{\arabic{footnote}}
+
+%-------------------------------------------------------------------------
+\begin{abstract}
+
+Particle advection is one of the foundational algorithms for visualization and analysis and is a major method used to gain understanding about vector fields from scientific simulations.
+Achieving efficient performance of distributed memory particle advection is notoriously difficult.
+Because of its simplicity and minimized movement of large vector field data, the Parallelize over Data (POD) algorithm has become a de facto standard, especially for in situ applications where data movement is either impossible, or very expensive.
+In this short paper we explore the efficiency of this algorithm over a set of idealized workloads.
+We provide some observations on the poor efficiency of this algorithm and directions for future research.
+
+%-------------------------------------------------------------------------
+%  ACM CCS 1998
+%  (see https://www.acm.org/publications/computing-classification-system/1998)
+% \begin{classification} % according to https://www.acm.org/publications/computing-classification-system/1998
+% \CCScat{Computer Graphics}{I.3.3}{Picture/Image Generation}{Line and curve generation}
+% \end{classification}
+%-------------------------------------------------------------------------
+%  ACM CCS 2012
+%   (see https://www.acm.org/publications/class-2012)
+%The tool at \url{http://dl.acm.org/ccs.cfm} can be used to generate
+% CCS codes.
+%Example:
+
+% EGPGC website https://www.egpgv.org/2023/
+
+
+%\printccsdesc   
+\end{abstract}  
+%-------------------------------------------------------------------------
+
+\input{sections/intro}
+\input{sections/related}
+\input{sections/overview}
+\input{sections/results}
+\input{sections/conclusions}
+
+\input{sections/acknowledgment}
+
+
+
+
+
+
+\def\refname{REFERENCES}
+\printbibliography
+
+\end{document}

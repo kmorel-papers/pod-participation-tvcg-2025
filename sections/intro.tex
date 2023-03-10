@@ -1,0 +1,27 @@
+\section{Introduction}
+
+Particle advection is a foundational algorithm for the visualization and analysis of flow fields.
+Particle advection in scientific visualization starts with a vector field representing the velocity of a fluid and traces the trajectories that massless particles would take if carried by this fluid.
+These trajectories can be used directly to represent the flow as streamlines \ken{cite}, but they also form the basis of numerous other flow visualization algorithms including stream surfaces \ken{cite}, Lagrangian coherent surfaces \ken{cite}, and Poincar\'{e} plots \ken{cite}.
+
+Tracing particles can be computationally expensive, and although the trajectories of particles are independent of each other, load balancing parallel trajectory computations is difficult.
+The most common approach to parallel particle advection over distributed memory ranks (such as in an MPI job \cite{MPI}) is \emph{Parallelize over Data} (POD), which assigns a partition of the flow field to each compute rank and pushes trajectory computation to the rank containing the particle's position.
+POD is popular because it simplifies the data distribution and execution of the algorithm and it also minimizes data movement, which is particularly crucial for in situ visualization \ken{cite 10.2312/pgv.20211040}.
+It also matches the data distribution model commonly used by software frameworks for scientific visualization \ken{cite}, so POD is the default algorithm used by scalable visualization tools such as ParaView \ken{cite} and VisIt \ken{cite}.
+
+Although straightforward to implement and sometimes efficient, the fundamental problem with POD is that the division of work is dictated by the structure of the velocity field's mesh rather than the amount of computation to be done.
+If a significant fraction of particles move to a sink or small vortex in the fluid, the rank containing that feature will be overloaded while the remaining ranks will remain idle.
+POD particle advection runs under the assumption that severe load imbalance is rare.
+The goal of this paper is to test this assumption and make recommendations for future research and development.
+
+In this work we explore the \emph{rank participation} of POD particle advection.
+The rank participation is the fraction of ranks actively doing work.
+%It is defined as the number of ranks doing work divided by the total number of ranks in the parallel job.
+If $N_T$ is the total number of ranks in the parallel job and $N_A$ is the number of ranks actively doing work, then the rank participation is $N_A/N_T$.
+The rank participation can be measured instantaneously or averaged over several measurements during a run.
+A rank participation of $1$ represents a perfectly load balanced operation whereas a small rank participation of $1/N_T$ means one rank is working while the rest remain idle.
+
+The contribution of this paper is a systematic measurement of rank participation for a simple but practical POD particle advection over different data sets, seeding volumes, and advection durations.
+We find that POD particle advection can be efficient for some select cases, but that the rank participation quickly becomes much worse than expected for the majority of configurations we tried.
+
+

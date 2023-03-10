@@ -1,0 +1,32 @@
+\section{Related Work}
+
+When advecting particles in a distributed-memory parallel system (i.e., one using a Message Passing Interface (MPI) \cite{MPI} model), there are two basic approaches to the implementation.
+The first is a data parallel \emph{Parallelize over Data} (POD) approach where data is partitioned and distributed among process ranks to manage particles in those domains.
+The second is a task parallel \emph{Parallelize over Seeds} (POS) approach where particle seed placement is evenly distributed among process ranks and data are loaded on ranks as needed.
+These approaches can also be combined to form hybrid implementations \cite{Pugmire2009}.
+We direct the reader to Zhang and Yuan \cite{Zhang2018} for an overview of recent parallel particle tracing systems.
+
+\ken{It occurs to me that I am using POD to mean ``parallelize over data,'' but it could also mean ``parallelize over domains.'' I have also seen ``parallelize over blocks'' (POB) used. I don't have a strong preference on any of these, but we should pick one and be consistent.}
+
+Recent computer architecture has introduced computer processors such as multi-core CPUs and GPUs, which themselves have a high degree of parallelism.
+Particle advection systems taking advantage of these processors have shared access to memory and thus a POS approach is a natural fit for the local parallelism there \cite{Pugmire2018}.
+That said, in a high-performance computer, multiple parallel processors are joined in a cluster configuration giving rise to what is often known as an MPI+X configuration.
+Particle advection in these systems uses a POS approach locally but a basic POD approach across the process ranks of the distributed system \cite{Camp2010,Camp2013}.
+Of note in a dual parallel system of this nature is that because the advection of many particles are batched locally, it becomes less feasible to iteratively transfer particles as they leave a process' domain.
+In our analysis of POD particle advection behavior, we assume that particle advection is batched within each rank and particle data is transferred in bundles once all local advection completes locally.
+
+\ken{I have not included a reference to VTK-m here. As I understand it, for simplicity we are computing particles serially on a single CPU processor within each rank, all of which are on the same workstation. The implementation in VTK-m seems irrelevant, and I worry that mentioning it will make the experiment description more confusing.}
+
+%VTK-m~\cite{moreland2016vtk}.
+
+%Early POD system: Sujudi and Haimes \cite{Sujudi1996}
+
+%Hybrid POD/POS: Pugmire et al. \cite{Pugmire2009}
+
+%POD improvement by round-robin and dynamic scheduling: Peterka et al. \cite{Peterka2011:IPDPS}
+
+%Litature survey on distributed parallel particle advection: Zhang and Yuan \cite{Zhang2018}
+
+%Particle advection in VTK-m: Pugmire et al. \cite{Pugmire2018}
+
+%Hybrid MPI+X particle advection: \cite{Camp2010,Camp2013}
