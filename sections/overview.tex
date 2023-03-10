@@ -1,7 +1,7 @@
 \section{Experimental Overview}
 Our experiments were designed to explore a diverse set of datasets, seeding strategies,
 and number of steps.
-All experiments were performed on a 8 core workstation, and
+All experiments were performed on a 8 core workstation in order to minimize the effects, and
 each dataset was resampled onto a $size^3$ uniform grid divided into 8 blocks.
 
 \begin{figure*}[ht]
@@ -24,10 +24,12 @@ We used five datasets:
   \item \textbf{Clover}: a hydrodynamics simulation of directional energy confined in a box.
   \item \textbf{Synthetic}: a perfectly cylindrical flow around a central axis.
 \end{itemize}
-The study used seven different seeding strategies:
+The study used seven different seeding strategies, each with different initial load balancing characteristics:
 \begin{itemize}
     \item \textbf{Whole Box}: seeding the entire volume.
-    \item \textbf{Box 50}: seeding 50%
+    \item \textbf{Box 50/25/10/5}: seeding particles in 50\%, 25\%, 10\%, and 5\% of the volume.
+    \item \textbf{Line}: placing seeds on a line.
+    \item \textbf{Plane}: planing seeds on plane.
 \end{itemize}
 Add the B0, B1, B2, etc in the supplemental.
 Link to the data sets. Link to repo.
