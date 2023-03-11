@@ -1,3 +1,43 @@
+
+
+% Please add the following required packages to your document preamble:
+% \usepackage{graphicx}
+\begin{table*}[htb]
+\caption {Rank Participation averages.}
+\label{table:allAvgs}
+
+\begin{tabular}{l|lllll|l|ll}
+\hline
+\textbf{Dataset} &
+  \textbf{Whole Box} &
+  \textbf{Box 50} &
+  \textbf{Box 25} &
+  \textbf{Box 10} &
+  \textbf{Box 5} &
+  \textbf{\begin{tabular}[c]{@{}l@{}}Dataset \\ Average\end{tabular}} &
+  \textbf{Line} &
+  \textbf{Plane} \\ \hline
+Tokamak      & 0.835 & .790 & .239 & .241 & .176 & .456 & .320 & .407 \\
+Supernova    & 0.614 & .626 & .562 & .630 & .278 & .542 & .324 & .482 \\
+Hydraulics   & 0.695 & .390 & .341 & .182 & .143 & .350 & .226 & .464 \\
+CloverLeaf3D & 0.547 & .391 & .305 & .188 & .268 & .340 & .194 & .327 \\
+Synthetic    & 0.924 & .900 & .170 & .148 & .184 & .465 & .758 & .411 \\ \hline
+\textbf{\begin{tabular}[c]{@{}l@{}}Box \\ Average\end{tabular}} &
+  .723 &
+  .620 &
+  .323 &
+  .278 &
+  .210 &
+  & %%.419 &
+  .364 &
+  .418 \\ \hline
+\end{tabular}
+\end{table*}
+
+
+
+\if 0
+
 \begin{table*}[htb]
 \begin{center}
 \caption {Rank Participation averages.}
@@ -24,3 +64,5 @@
 
 \end{center}
 \end{table*}
+
+\fi
