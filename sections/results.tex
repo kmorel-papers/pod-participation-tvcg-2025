@@ -1,5 +1,6 @@
 \section{Results}
 
+
 \begin{figure*}[ht]
 \centering
 %\subfigure[Gantt chart for efficient execution]{
@@ -15,18 +16,22 @@
 \includegraphics[height=25mm]{./figs/GantCharts/fusion_gant-bad}
 \includegraphics[height=25mm]{./figs/RPCharts/fusion_rp-bad}
 
+
 \caption{Gantt charts (left) and participation rates (right) for two experiments on the
 fusion data set.  The top row shows an experiment that is doing productive
 work 80\% of the time and is idle 20\% of the time.
-The bottom row shows an experiment that is working 73\% of the time and idle
+The bottom row shows an experiment that is working 73\% of the time and is idle
 27\% of the time.}
 \label{fig:gant_rp}
 \end{figure*}
 
+\input{sections/participation_table}
+
 Figure~\ref{fig:gant_rp} informs execution time for two experiments on the
 fusion data set.
 %
-One is doing productive work 80\% of the time and runs for 0.071s on
+One experiment does productive work 80\% of the time.
+It runs for 0.071s on
 8 MPI tasks, meaning that it is doing 0.45s of productive work
 ($0.8 \times 0.071s \times 8$).
 %
@@ -34,47 +39,29 @@ A different approach than POD could conceivably schedule work
 and block placement so there is no idle time, i.e., productive work
 is 100\%.
 %
-In this case, it would run in 0.056s ($0.45s / 8$), which is 25\% faster.
+In this case, the approach 
+would run in 0.056s ($0.45s / 8$), a 1.25X speedup.
 %
 The other experiment does productive work only 27\% of the time over
 20.6s.
 %
 Following the same analysis, a different approach could conceivably
-run as fast as 5.5s, which is 270\% faster.
+run as fast as 5.5s, a 3.7X speedup.
 %
 These two experiments show that the potential speedups 
 going from POD to
-an improved algorithm can be quite varied: small-ish (25\%) to very large
-(270\%). 
+an improved algorithm can be quite varied: small-ish (1.25X) to very large
+(3.7X). 
 %
 
 
-\begin{table*}[htb]
-\begin{center}
-\caption {Rank Participation averages.}
-\label{table:allAvgs}
-\begin{tabular}{@{}lllllllll@{}}
-\toprule
-\textbf{Dataset} &
-  \textbf{Whole Box} &
-  \textbf{Box 50} &
-  \textbf{Box 25} &
-  \textbf{Box 10} &
-  \textbf{Box 5} &
-  \textbf{Line} &
-  \textbf{Plane} &
-  \textbf{\begin{tabular}[c]{@{}l@{}}Dataset Avg\\  (no L,P)\end{tabular}} \\ \midrule
-\multicolumn{1}{l|}{Tokamak}      & 0.835 & .790 & .239 & .241 & .176 & .320 & \multicolumn{1}{l|}{.407} & .456 \\
-\multicolumn{1}{l|}{Supernova}    & 0.614 & .626 & .562 & .630 & .278 & .324 & \multicolumn{1}{l|}{.482} & .542 \\
-\multicolumn{1}{l|}{Hydraulics}   & 0.695 & .390 & .341 & .182 & .143 & .226 & \multicolumn{1}{l|}{.464} & .350 \\
-\multicolumn{1}{l|}{CloverLeaf3D} & 0.547 & .391 & .305 & .188 & .268 & .194 & \multicolumn{1}{l|}{.327} & .340 \\
-\multicolumn{1}{l|}{Synthetic}    & 0.924 & .900 & .170 & .148 & .184 & .758 & \multicolumn{1}{l|}{.411} & .465 \\ \midrule
-\multicolumn{1}{l|}{Box Avg}      & .723  & .620 & .323 & .278 & .210 & .364 & \multicolumn{1}{l|}{.418} & .419 \\ \bottomrule
-
-\end{tabular}
-
-\end{center}
-\end{table*}
+\begin{figure*}
+  \caption{Results}
+  \centering
+    \includegraphics[width=1.0\textwidth,trim={0 11cm 0 0},clip]{figs/ResultImages}
+  \caption{Need caption}
+  \label{fig:smallMultiples}
+\end{figure*}
 
 Table~\ref{table:allAvgs} shows the average participate rate
 by data set and box size.
@@ -100,6 +87,100 @@ For CloverLeaf3D, an improved algorithm could potentially
 do {\textasciitilde}1.8X better.
 %
 
+Reading Table~\ref{table:allAvgs} left to right shows the effect of box
+size.
+%
+Again, it is expected that POD is a poor algorithm for small boxes.
+%
+That said, we found it surprising how quickly the participation rate dropped,
+in particular from 62\% for Box 50 to 32\% for Box 25.
+%
+Further, the bottom row of Figure~\ref{fig:smallMultiples} makes the results from Table~\ref{table:allAvgs} clearer,
+by illustrating the spreads in performance in box size.
+%
+It also shows the role of duration (number of steps taken).
+%
+For the most part, participation rate dropped as the number of steps
+increased, likely because particles moved towards sinks in the
+data set causing some of the MPI ranks to have no remaining work.
+%
+A few configuration had increased participation rate as the
+number of steps increased, 
+most notably the Tokamak data set with the Box 10 configuration.
+%
+This is because the tokamak spins particles around in circular patterns, but 
+particles get displaced vertically as they move, ultimately causing all MPI
+ranks to get engaged when durations become high enough.
+%
+Finally, we were surprised by the spread in participation rate in the Box 50
+plot.  
+%
+This relatively large seeding volume could result in participation rates
+above 90\% (synthetic data set) and below 20\% (CloverLeaf with long
+durations).
+
+The top row of Figure~\ref{fig:smallMultiples} presents our experiments by data set.
+%
+These plots show a surprising amount of variation with respect
+to box size.
+%
+The Supernova data set has fairly consistent participation rate for all
+box sizes but Box 5. 
+%
+For Tokamak, the Whole Box and Box 50 both have relatively high participation
+rate, but the remainder of the boxes are much lower.
+%
+Other data sets have different clustering.
+%
+In all, the underlying properties of the vector field appear to 
+significant affect performance rate as box size varies.
+%
+While this intuitively makes sense, we were surprised by the
+variation and magnitude of the effect.
+
+\begin{figure}[ht]
+\centering
+%\subfigure[Line]{
+%\label{fig:boxcentric:L}  \includegraphics[width=55mm]{./figs/BoxCentric/L}}
+%
+%\subfigure[Plane]
+%{\label{fig:boxcentric:P}  \includegraphics[width=55mm]{./figs/BoxCentric/P}}
+ \includegraphics[width=55mm]{./figs/BoxCentric/L}
+ \includegraphics[width=55mm]{./figs/BoxCentric/P}
+\caption{Seeding volume centric plots}
+\label{fig:seed-line-plane}
+\end{figure}
+
+Finally, Figure~\ref{fig:seed-line-plane} presents the special case
+of seeding along a line or along a plane.
+%
+All three (line, plane, box) correspond to seeding configurations for
+streamline plots.
+%
+Further, all three correspond to additional flow visualization
+techiniques: box with FTLE, line with stream surfaces, and plane
+with Poincar\'{e} plots.
+%
+Aside from the synthetic data set with seeds along a line (rake seeding),
+the participation rate is not above 60\%, and often is much lower.
+%
+In other words, POD appears to be a poor choice for these common
+seeding configurations.
+
+\if 0
+
+%
+For example, the Whole Box configuration performed very well for the
+synthetic data set, which spins particles throughout the volume in a loop,
+but the other 
+%
+But it performed quite poorly for Cloverleaf3D
+ shows the average participate rate
+More exploration by box
+
+More exploration by data set
+
+More exploration by line / plane
 
 Table with avgRankP for the tableau entries.
 
@@ -131,6 +212,7 @@ Section outline:
     \item We need to look at RP for other algorithms and compare.
     \item RP and Time may be in tension. RP of 1.0 but time of 3X is no good... Do we need a RP vs. Time chart?  Have clover Scatter plots.  Add a plot for Avg Time vs. Avg RP for each seeding strategy.
 \end{itemize}
+\fi
 
 
 
@@ -139,11 +221,7 @@ Section outline:
 
 
 
-
-Meow Meow
-
-
-
+\if 0
 
 \begin{figure*}[ht]
 \centering
@@ -177,17 +255,8 @@ Meow Meow
 \caption{Seeding volume centric plots}
 \label{fig:seed-boxes}
 \end{figure*}
+\fi
 
-\begin{figure*}[ht]
-\centering
-\subfigure[Line]{
-\label{fig:boxcentric:L}  \includegraphics[width=55mm]{./figs/BoxCentric/L}}
-%
-\subfigure[Plane]
-{\label{fig:boxcentric:P}  \includegraphics[width=55mm]{./figs/BoxCentric/P}}
-\caption{Seeding volume centric plots}
-\label{fig:seed-line-plane}
-\end{figure*}
 
 
 \if 0
