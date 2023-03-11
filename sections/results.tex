@@ -20,16 +20,18 @@
 \caption{Gantt charts (left) and participation rates (right) for two experiments on the
 fusion data set.  The top row shows an experiment that is doing productive
 work 80\% of the time and is idle 20\% of the time.
-The bottom row shows an experiment that is working 73\% of the time and is idle
-27\% of the time. \dave{Redo these charts for text legibility. Play with aspect ratio to optimized space.}}
+The bottom row shows an experiment that is working 27\% of the time and is idle
+73\% of the time. \dave{Redo these charts for text legibility. Play with aspect ratio to optimized space.  Point out which entries in the table these are.}
+\ken{I notice that the rate participation in these plots is given as an absolute value $[0,8]$ whereas everywhere else in the paper they are given either as a ratio $[0,1]$ or the equivalent percentage $[0\%,100\%]$. When you update the charts for legibility, the axis of these charts should be changed to match the rest of the paper.}}
 \label{fig:gant_rp}
 \end{figure*}
 
 \input{sections/participation_table}
 
-Figure~\ref{fig:gant_rp} informs execution time for two experiments on the
+Figure~\ref{fig:gant_rp} reports execution time for two experiments on the
 fusion data set.
 %
+\dave{Add refs as Fig 2(c) once figures finalized.}
 One experiment does productive work 80\% of the time.
 It runs for 0.071s on
 8 MPI tasks, meaning that it is doing 0.45s of productive work
@@ -48,18 +50,22 @@ The other experiment does productive work only 27\% of the time over
 Following the same analysis, a different approach could conceivably
 run as fast as 5.5s, a 3.7X speedup.
 %
-These two experiments show that the potential speedups 
+These two experiments demonstrate that the potential speedups 
 going from POD to
 an improved algorithm can be quite varied: small-ish (1.25X) to very large
 (3.7X). 
 %
+%Further, this sort of analysis is used in the remainder of this section.
+%
+%In particular, the rank participation averages represent the integral
+%of the participate rate figures (right side of Figure~\ref{fig:gant_rp}
+%divided by the total execution time.
 
 
 \begin{figure*}
-  \caption{Results \dave{Use linestyle for the boxes}}
   \centering
     \includegraphics[width=1.0\textwidth,trim={0 11cm 0 0},clip]{figs/ResultImages}
-  \caption{Need caption \dave{Use consistent colors for DS}}
+  \caption{Results \dave{Linestyles for each box? Bold line, line, dashed line, dotted line?} Need caption \dave{Use consistent colors for DS. Use right legend}}
   \label{fig:smallMultiples}
 \end{figure*}
 
@@ -68,9 +74,10 @@ by data set and box size.
 %
 The Box 5 results show that participation rate is very low, 
 ranging between 14.3\% and 27.8\%. 
+\ken{The text is giving participation rates as percentages whereas the figures and tables are giving them as ratios. Is this going to be confusing to readers?}
 %
 Repeating the analysis from above, a different algorithm
-could achieve as much as a {\textasciitilde}7X speedup for these cases.
+could potentially achieve as much as a {\textasciitilde}7X speedup for these cases.
 %
 This potential speedup is not a surprising result for small seeding boxes,
 which are known to run poorly in this configuration.
@@ -92,27 +99,28 @@ size.
 %
 Again, it is expected that POD is a poor algorithm for small boxes.
 %
-That said, we found it surprising how quickly the participation rate dropped,
+That said, we find it surprising how quickly the participation rate drops,
 in particular from 62\% for Box 50 to 32\% for Box 25.
 %
-Further, the bottom row of Figure~\ref{fig:smallMultiples} makes the results from Table~\ref{table:allAvgs} clearer,
+Further, the bottom row of Figure~\ref{fig:smallMultiples} makes the results from Table~\ref{table:allAvgs} clearer
 by illustrating the spreads in performance in box size.
 %
 It also shows the role of duration (number of steps taken).
 %
-For the most part, participation rate dropped as the number of steps
-increased, likely because particles moved towards sinks in the
+For the most part, participation rate drops as the number of steps
+increases, likely because particles move towards sinks in the
 data set causing some of the MPI ranks to have no remaining work.
+\ken{In some parts of the paper we use the single word `dataset' and in others we use the two words `data set'. I have no preference either way, but we should be consistent.}
 %
-A few configuration had increased participation rate as the
-number of steps increased, 
+A few configurations have increased participation rate as the
+number of steps increases, 
 most notably the Tokamak data set with the Box 10 configuration.
 %
 This is because the tokamak spins particles around in circular patterns, but 
 particles get displaced vertically as they move, ultimately causing all MPI
 ranks to get engaged when durations become high enough.
 %
-Finally, we were surprised by the spread in participation rate in the Box 50
+Finally, we are surprised by the spread in participation rate in the Box 50
 plot.  
 %
 This relatively large seeding volume could result in participation rates
@@ -120,12 +128,13 @@ above 90\% (synthetic data set) and below 20\% (CloverLeaf with long
 durations).
 
 The top row of Figure~\ref{fig:smallMultiples} presents our experiments by data set.
+\ken{Since the prose first talks about the per-box plots (bottom row) and then the per-dataset plots (top row), it would probably be easier to follow along if the two rows in Figure \ref{fig:smallMultiples} were swapped.}
 %
 These plots show a surprising amount of variation with respect
 to box size.
 %
 The Supernova data set has fairly consistent participation rate for all
-box sizes but Box 5. 
+box sizes except Box 5. 
 %
 For Tokamak, the Whole Box and Box 50 both have relatively high participation
 rate, but the remainder of the boxes are much lower.
@@ -133,7 +142,7 @@ rate, but the remainder of the boxes are much lower.
 Other data sets have different clustering.
 %
 In all, the underlying properties of the vector field appear to 
-significant affect performance rate as box size varies.
+significantly affect participation rate as box size varies.
 %
 While this intuitively makes sense, we were surprised by the
 variation and magnitude of the effect.
@@ -154,7 +163,7 @@ variation and magnitude of the effect.
 Finally, Figure~\ref{fig:seed-line-plane} presents the special case
 of seeding along a line or along a plane.
 %
-All three (line, plane, box) correspond to seeding configurations for
+All three (line, plane, box) correspond to common, practical seeding configurations for
 streamline plots.
 %
 Further, all three correspond to additional flow visualization
@@ -164,7 +173,7 @@ with Poincar\'{e} plots.
 Aside from the synthetic data set with seeds along a line (rake seeding),
 the participation rate is not above 60\%, and often is much lower.
 %
-In other words, POD appears to be a poor choice for these common
+In other words, our experiments demonstrate that POD is a poor choice for these common
 seeding configurations.
 
 \if 0

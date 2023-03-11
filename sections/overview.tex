@@ -1,31 +1,38 @@
 \section{Experimental Overview}
-Our experiments were designed to explore a diverse set of datasets, seeding strategies,
-and durations. While our study does not cover all possible factors that affect particle advection
-performance, we chose to vary these factors to explore the efficiency of the algorithm over
+Our experiments are designed to explore rank participation using a diverse set of datasets, seeding strategies,
+and durations. Although our study does not cover all possible factors that affect particle advection
+performance, we choose to vary these particular factors to explore the efficiency of the algorithm over
 a set of idealized workloads.
 
-We used a total of five datasets. All datasets were divided into 8 blocks, and each block was a $64^3$ uniform grid except for Clover, which was
-$128x128x256$ per block.
+All datasets are divided into 8 blocks, and each block is a $64^3$ uniform grid except for Clover, which is
+$128\times{}128\times{}256$ per block. All experiments are performed on a single 8 core workstation to minimize the effects of network traffic and node variability.
+This configuration represents a reasonable a best possible case;
+increasing the dataset size and the number of MPI tasks will only result in worse efficiency. Additionally, the configuration's simplicity helps us reason about the results. We used five datasets:
+%\dave{8 blocks, 8 MPI tasks and the reasons for doing it.}
+%\dave{This is a reasonable ceiling, will only get worse.  
+%***
+%This is a hard problem, simplicity helps us to understand what is going on.
+%Simple, easy to understand.}
 \begin{itemize}
-  \item \textbf{Fusion}: a torus-shaped vector field from a magnetically confined fusion simulation.
-  \item \textbf{FishTank}: a thermal hydraulics simulation of a box with two inlets and one outlet.
-  \item \textbf{Astro}: a vector field derived from the magnetic field during a supernova.
-  \item \textbf{Clover}: a hydrodynamics simulation of directional energy confined in a box.
+  \item \textbf{Tokamak}: a torus-shaped vector field from a magnetically confined fusion simulation.
+  \item \textbf{Hydraulics}: a thermal hydraulics simulation of a box with two inlets and one outlet.
+  \item \textbf{Supernova}: a vector field derived from the magnetic field during a supernova.
+  \item \textbf{CloverLeaf3D}: a hydrodynamics simulation of directional energy confined in a box.
   \item \textbf{Synthetic}: a perfectly cylindrical flow around a central axis.
 \end{itemize}
-The study used $20,000$ seeds and seven different seed placement strategies, each with different initial load balancing characteristics:
+The study uses $20,000$ seeds and seven different seed placement strategies, each with different initial load balancing characteristics:
 \begin{itemize}
     \item \textbf{Whole Box}: seeding the entire volume.
-    \item \textbf{Box 50/25/10/5}: seeding particles in 50\%, 25\%, 10\%, and 5\% of the volume.
-    \item \textbf{Line}: placing seeds on a line (stream surface).
-    \item \textbf{Plane}: planing seeds on plane (Poincare).
+    \item \textbf{Box 50/25/10/5}: seeding particles in 50\%, 25\%, 10\%, and 5\% of the spatial dimensions, e.g., Box 50 creates a volume using 50\% of each dimension ($.5^3$) resulting in a volume $0.125$ of the original size.
+    \item \textbf{Line}: placing seeds on a line (common for a stream surface).
+    \item \textbf{Plane}: placing seeds on plane (common for a Poincar\'{e} plot).
 \end{itemize}
-For particle duration (i.e., the maximum number of steps for each particle), we chose 7 different values: 10, 50, 100, 1000, 2000, and 4000.
-We ran the cross product of datasets (5), seeding strategies (7), and durations (7), for a total of 245 total experiments.
-We ran each experiment 20 times and averaged the results. \dave{do we need to mention the averaging??}
-All experiments were performed on a 8 core workstation in order to minimize the effects
-of network traffic and node variability. For software, we used the particle advection implementation in VTK-m~\cite{moreland2016vtk} with
-the serial device adapter (i.e., each MPI process used a single core), to eliminate shared-memory architectural differences.
+
+For particle duration (i.e., the maximum number of steps for each particle), we choose 7 different values: 10, 50, 100, 1000, 2000, and 4000.
+We run the cross product of datasets (5), seeding strategies (7), and durations (7), for a total of 245 experiments.
+We run each experiment 20 times and average the results. \dave{do we need to mention the averaging??}
+For software, we use the particle advection implementation in VTK-m~\cite{Pugmire2018} with
+the serial device adapter (i.e., each MPI process uses a single core) to eliminate shared-memory architectural differences.
 \dave{TODO: Add the B0, B1, B2, L, P imges in the supplemental.
 Link to the data sets. Link to repo.
 }
