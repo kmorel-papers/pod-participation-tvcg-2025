@@ -1,5 +1,14 @@
 \section{Conclusions and Future Work}
 
+This short paper provides a systematic measurement and analysis of the rank participation of the POD particle advection  algorithm across a number of data sets, seeding volumes and particle durations.
+Our experiments utilize a simple but practical setup that enables us to study some fundamentals of algorithm performance. Our minimalist setup avoids performance challenges due to network contention, GPU transfer times, and a large number of ranks.  The performance of POD  will only decrease at larger scales. As such, this can be viewed as a metric that provides a best case scenario for the algorithm.
+The performance issues with POD on certain types of workloads (e.g., small seeding volumes) are well known and show up in our results. What surprises us is how poor the performance is for these situations, and more importantly how quickly the performance degrades.
+Further, for situations where POD should perform well, (e.g,. large seeding volumes with long durations), we are surprised by the magnitude of opportunities for improvement.
+
+Although other approaches for particle advection are studied, POD is popular algorithm, remains the default method for production tools like ParaView and VisIt, and is a common choice for in situ visualization.
+The results of this paper provides a foundation to future plans to  extend our study of rank participation rates to larger workloads, higher parallelism and different algorithms.
+
+\if 0
 Talking points.
 \begin{itemize}
     \item Rank participation varies wildly over workloads, datasets.
@@ -18,3 +27,5 @@ Talking points.
 
 POD has lots of room for improvement, even for cases where it is supposed to perform well.
 Significant advantages remain to
+
+\fi

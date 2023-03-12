@@ -1,10 +1,10 @@
 \input{sections/dataset_figs} % placed here to help LaTeX
 \section{Related Work}
 
-When advecting particles in a distributed-memory parallel system (i.e., one using a Message Passing Interface (MPI) \cite{MPI} model), there are two basic approaches to the implementation.
+When advecting particles in a distributed-memory parallel system (i.e., one using a Message Passing Interface (MPI) \cite{MPI} model), there are two basic approaches to the implementation~\cite{Pugmire:HPV}.
 The first is a data parallel \emph{Parallelize over Data} (POD) approach where data is partitioned and distributed among process ranks to manage particles in those domains.
 The second is a task parallel \emph{Parallelize over Seeds} (POS) approach where particle seed placement is evenly distributed among process ranks and data are loaded on ranks as needed.
-These approaches can also be combined to form hybrid implementations \cite{Pugmire2009}.
+These approaches can also be combined to form hybrid implementations \cite{Pugmire2009,kendall2011simplified,Peterka2011:IPDPS,guo2013coupled, binyahib2019lifeline,binyahib2021hylipod}.
 We direct the reader to Zhang and Yuan \cite{Zhang2018} for an overview of recent parallel particle tracing systems.
 
 %\ken{It occurs to me that I am using POD to mean ``parallelize over data,'' but it could also mean ``parallelize over domains.'' I have also seen ``parallelize over blocks'' (POB) used. Likewise, I used POS for ``parallelize over seeds,'' but POP for ``parallelize over particles'' is also used. I don't have a strong preference on any of these, but we should pick one and be consistent.}
@@ -17,7 +17,7 @@ Particle advection in these systems uses a POS approach locally but a basic POD 
 Of note in a dual parallel system of this nature is that because the advection of many particles are batched locally, it becomes less feasible to iteratively transfer particles as they leave a process' domain.
 In our analysis of POD particle advection behavior, we assume that particle advection is batched within each rank and particle data is transferred in bundles once all local advection completes locally.
 
-Childs et al \cite{Childs2014} explore the relationship between particle advection workloads and the high performance hardware in which they are run.
+Childs et al. \cite{Childs2014} explore the relationship between particle advection workloads and the high performance hardware in which they are run.
 They conclude that powerful processors and GPUs can help with dense particle workloads, but those benefits diminish as the workload lightens.
 This paper builds on this work by taking a deeper dive into the configuration of the workload and balance of the load.
 Our study does this by holding the workload constant but changing the distribution and advection time.
