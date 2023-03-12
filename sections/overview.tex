@@ -6,7 +6,7 @@ a set of idealized workloads.
 
 All data sets are divided into 8 blocks, and each block is a $64^3$ uniform grid except for Clover, which is
 $128\times{}128\times{}256$ per block. All experiments are performed on a single 8 core workstation to minimize the effects of network traffic and node variability.
-This configuration represents a reasonable a best possible case;
+This configuration represents a reasonable best possible case;
 increasing the data set size and the number of MPI tasks will only result in worse efficiency. Additionally, the configuration's simplicity helps us reason about the results. We used five data sets:
 %\dave{8 blocks, 8 MPI tasks and the reasons for doing it.}
 %\dave{This is a reasonable ceiling, will only get worse.  
@@ -20,7 +20,7 @@ increasing the data set size and the number of MPI tasks will only result in wor
   \item \textbf{CloverLeaf3D}: a hydrodynamics simulation of directional energy confined in a box. See Figure~\ref{fig:cloverleaf}.
   \item \textbf{Synthetic}: a perfectly cylindrical flow around a central axis. See Figure~\ref{fig:syn}.
 \end{itemize}
-The study uses $20,000$ seeds and seven different seed placement strategies, each with different initial load balancing characteristics:
+The study uses 20,000 seeds and seven different seed placement strategies, each with different initial load balancing characteristics:
 \begin{itemize}
     \item \textbf{Whole Box}: seeding the entire volume.
     \item \textbf{Box 50/25/10/5}: seeding particles in 50\%, 25\%, 10\%, and 5\% of the spatial dimensions, e.g., Box 50 creates a volume using 50\% of each dimension ($.5^3$) resulting in a volume $0.125$ of the original size.

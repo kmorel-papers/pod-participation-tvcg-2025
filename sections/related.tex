@@ -15,7 +15,7 @@ Particle advection systems taking advantage of these processors have shared acce
 That said, in a high-performance computer, multiple parallel processors are joined in a cluster configuration giving rise to what is often known as an MPI+X configuration.
 Particle advection in these systems uses a POS approach locally but a basic POD approach across the process ranks of the distributed system \cite{Camp2010,Camp2013}.
 Of note in a dual parallel system of this nature is that because the advection of many particles are batched locally, it becomes less feasible to iteratively transfer particles as they leave a process' domain.
-In our analysis of POD particle advection behavior, we assume that particle advection is batched within each rank and particle data is transferred in bundles once all local advection completes locally.
+In our analysis of POD particle advection behavior, we assume that particle advection is batched within each rank and particle data is transferred in bundles once all local advection completes.
 
 Childs et al. \cite{Childs2014} explore the relationship between particle advection workloads and the high performance hardware in which they are run.
 They conclude that powerful processors and GPUs can help with dense particle workloads, but those benefits diminish as the workload lightens.
