@@ -30,12 +30,11 @@ The study uses $20,000$ seeds and seven different seed placement strategies, eac
 
 For particle duration (i.e., the maximum number of steps for each particle), we choose 7 different values: 10, 50, 100, 1000, 2000, and 4000.
 We run the cross product of datasets (5), seeding strategies (7), and durations (7), for a total of 245 experiments.
-We run each experiment 20 times and average the results. \dave{do we need to mention the averaging??}
+We run each experiment 20 times and average the results. 
+%\dave{do we need to mention the averaging??}
 For software, we use the particle advection implementation in VTK-m~\cite{Pugmire2018} with
 the serial device adapter (i.e., each MPI process uses a single core) to eliminate shared-memory architectural differences.
-\dave{TODO: Add the B0, B1, B2, L, P imges in the supplemental.
-Link to the data sets. Link to repo.
-}
+%\dave{TODO: Add the B0, B1, B2, L, P imges in the supplemental. Link to the data sets. Link to repo.}
 
 %\begin{itemize}
 %    \item Datasets: fusion, fishtank, astro, clover, syn (text below from previous papers). Each dataset has 8 blocks.

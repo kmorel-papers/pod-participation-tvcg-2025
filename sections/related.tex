@@ -7,8 +7,8 @@ The second is a task parallel \emph{Parallelize over Seeds} (POS) approach where
 These approaches can also be combined to form hybrid implementations \cite{Pugmire2009}.
 We direct the reader to Zhang and Yuan \cite{Zhang2018} for an overview of recent parallel particle tracing systems.
 
-\ken{It occurs to me that I am using POD to mean ``parallelize over data,'' but it could also mean ``parallelize over domains.'' I have also seen ``parallelize over blocks'' (POB) used. Likewise, I used POS for ``parallelize over seeds,'' but POP for ``parallelize over particles'' is also used. I don't have a strong preference on any of these, but we should pick one and be consistent.}
-\dave{Agreed. Either acronym is fine with me.}
+%\ken{It occurs to me that I am using POD to mean ``parallelize over data,'' but it could also mean ``parallelize over domains.'' I have also seen ``parallelize over blocks'' (POB) used. Likewise, I used POS for ``parallelize over seeds,'' but POP for ``parallelize over particles'' is also used. I don't have a strong preference on any of these, but we should pick one and be consistent.}
+%\dave{Agreed. Either acronym is fine with me.}
 
 Recent computer architecture introduces computer processors such as multi-core CPUs and GPUs, which themselves have a high degree of parallelism.
 Particle advection systems taking advantage of these processors have shared access to memory and thus a POS approach is a natural fit for the local parallelism there \cite{Pugmire2018}.
