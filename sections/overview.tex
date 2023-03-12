@@ -1,13 +1,13 @@
 \section{Experimental Overview}
-Our experiments are designed to explore rank participation using a diverse set of datasets, seeding strategies,
+Our experiments are designed to explore rank participation using a diverse set of data sets, seeding strategies,
 and durations. Although our study does not cover all possible factors that affect particle advection
 performance, we choose to vary these particular factors to explore the efficiency of the algorithm over
 a set of idealized workloads.
 
-All datasets are divided into 8 blocks, and each block is a $64^3$ uniform grid except for Clover, which is
+All data sets are divided into 8 blocks, and each block is a $64^3$ uniform grid except for Clover, which is
 $128\times{}128\times{}256$ per block. All experiments are performed on a single 8 core workstation to minimize the effects of network traffic and node variability.
 This configuration represents a reasonable a best possible case;
-increasing the dataset size and the number of MPI tasks will only result in worse efficiency. Additionally, the configuration's simplicity helps us reason about the results. We used five datasets:
+increasing the data set size and the number of MPI tasks will only result in worse efficiency. Additionally, the configuration's simplicity helps us reason about the results. We used five data sets:
 %\dave{8 blocks, 8 MPI tasks and the reasons for doing it.}
 %\dave{This is a reasonable ceiling, will only get worse.  
 %***
@@ -29,7 +29,7 @@ The study uses $20,000$ seeds and seven different seed placement strategies, eac
 \end{itemize}
 
 For particle duration (i.e., the maximum number of steps for each particle), we choose 7 different values: 10, 50, 100, 1000, 2000, and 4000.
-We run the cross product of datasets (5), seeding strategies (7), and durations (7), for a total of 245 experiments.
+We run the cross product of data sets (5), seeding strategies (7), and durations (7), for a total of 245 experiments.
 We run each experiment 20 times and average the results. 
 %\dave{do we need to mention the averaging??}
 For software, we use the particle advection implementation in VTK-m~\cite{Pugmire2018} with
