@@ -1,177 +1,129 @@
-% ---------------------------------------------------------------------------
-% Author guideline and sample document for EG publication using LaTeX2e input
-% D.Fellner, v1.15, Dec 14, 2018
+\documentclass[lettersize,journal]{IEEEtran}
+\usepackage{amsmath,amsfonts}
+%\usepackage{algorithmic}
+%\usepackage{algorithm}
+\usepackage{array}
+%\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{subfigure}
 
-\documentclass{egpubl}
-\usepackage{pgv2023}
- 
-% --- for  Annual CONFERENCE
-% \ConferenceSubmission   % uncomment for Conference submission
-\ConferencePaper        % uncomment for (final) Conference Paper
-% \STAR                   % uncomment for STAR contribution
-% \Tutorial               % uncomment for Tutorial contribution
-% \ShortPresentation      % uncomment for (final) Short Conference Presentation
-% \Areas                  % uncomment for Areas contribution
-% \MedicalPrize           % uncomment for Medical Prize contribution
-% \Education              % uncomment for Education contribution
-% \Poster                 % uncomment for Poster contribution
-% \DC                     % uncomment for Doctoral Consortium
-%
-% --- for  CGF Journal
-% \JournalSubmission    % uncomment for submission to Computer Graphics Forum
-% \JournalPaper         % uncomment for final version of Journal Paper
-%
-% --- for  CGF Journal: special issue
-% \SpecialIssueSubmission    % uncomment for submission to , special issue
-% \SpecialIssuePaper         % uncomment for final version of Computer Graphics Forum, special issue
-%                          % EuroVis, SGP, Rendering, PG
-% --- for  EG Workshop Proceedings
-% \WsSubmission      % uncomment for submission to EG Workshop
-\WsPaper           % uncomment for final version of EG Workshop contribution
-% \WsSubmissionJoint % for joint events, for example ICAT-EGVE
-% \WsPaperJoint      % for joint events, for example ICAT-EGVE
-% \Expressive        % for SBIM, CAe, NPAR
-% \DigitalHeritagePaper
-% \PaperL2P          % for events EG only asks for License to Publish
 
-% --- for EuroVis 
-% for full papers use \SpecialIssuePaper
-% \STAREurovis   % for EuroVis additional material 
-% \EuroVisPoster % for EuroVis additional material 
-% \EuroVisShort  % for EuroVis additional material
-
-% !! *please* don't change anything above
-% !! unless you REALLY know what you are doing
-% ------------------------------------------------------------------------
 \usepackage[T1]{fontenc}
-\usepackage{dfadobe}
 
 \usepackage[ruled,linesnumbered]{algorithm2e}
+
 \usepackage{tabularx}
 \usepackage{multirow}
+\usepackage{booktabs}
 
-\usepackage{graphicx}
-\usepackage{subfigure}
 \usepackage{hyperref}
 \usepackage{xcolor}
- \usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{diagbox}
-%\usepackage{slashbox}
+
 %%author comment commands
 \definecolor{red}{rgb}{1, 0, 0}
-
 \newcommand\dave[1] {\textcolor{red}{\textbf{Dave: #1}}}
 \newcommand\ken[1] {\textcolor{red}{\textbf{Ken: #1}}}
 
-%\usepackage{cite}  % comment out for biblatex with backend=biber
-% ---------------------------
-%\biberVersion
-\BibtexOrBiblatex
-\usepackage[
-backend=bibtex,
-style=alphabetic,
-sorting=ynt,
-backref=false
-]{biblatex}
-\addbibresource{main.bib}
-% ---------------------------  
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+% updated with editorial comments 8/9/2021
 
-
-
-% for including postscript figures
-% mind: package option 'draft' will replace PS figure by a filename within a frame
-\usepackage{graphicx}
-
-\usepackage{egweblnk} 
-% end of prologue
-
-% ---------------------------------------------------------------------
-% EG author guidelines plus sample file for EG publication using LaTeX2e input
-% D.Fellner, v2.03, Dec 14, 2018
-
-%\electronicVersion
-%\PrintedOrElectronic
-
-\title{No Participation Trophy for You: Observations on the Parallelize over Data Particle Advection Algorithm}
-%
-% for anonymous conference submission please enter your SUBMISSION ID
-% instead of the author's name (and leave the affiliation blank) !!
-% for final version: please provide your *own* ORCID in the brackets following \orcid; see https://orcid.org/ for more details.
-%
-\author[Submission 1025]{Submission 1025}
-%
-% ------------------------------------------------------------------------
-
-% if the Editors-in-Chief have given you the data, you may uncomment
-% the following five lines and insert it here
-%
-% \volume{36}   % the volume in which the issue will be published;
-% \issue{1}     % the issue number of the publication
-% \pStartPage{1}      % set starting page
-
-
-%-------------------------------------------------------------------------
 \begin{document}
 
-% uncomment for using teaser
-% \teaser{
-%  \includegraphics[width=\linewidth]{eg_new}
-%  \centering
-%   \caption{New EG Logo}
-% \label{fig:teaser}
-%}
+%\title{No Participation Trophy for You: Observations on the Parallelize over Data Particle Advection Algorithm}
+
+\title{No Participation Trophy for You: Observations on Asynchronous Parallelize over Data Particle Advection}
 
 
+
+\author{
+% Double check author list
+    \IEEEauthorblockN{Zhe Wang\IEEEauthorrefmark{1}\IEEEauthorrefmark{5}, Dave Pugmire\IEEEauthorrefmark{1}\IEEEauthorrefmark{5}, Kenneth Moreland\IEEEauthorrefmark{1}, Matthew Larsen\IEEEauthorrefmark{2}, James Kress\IEEEauthorrefmark{3}, Hank Childs\IEEEauthorrefmark{4}}
+    \\\IEEEauthorblockA{\IEEEauthorrefmark{1} Oak Ridge National Laboratory, Oak Ridge, TN, USA \\\ }
+    \IEEEauthorblockA{\IEEEauthorrefmark{2}Luminary Cloud, Inc., CA, USA \\\ }
+    \IEEEauthorblockA{\IEEEauthorrefmark{3} King Abdullah University of Science and Technology \\\ }
+    \IEEEauthorblockA{\IEEEauthorrefmark{4}University of Oregon, Eugene, OR, USA \\\ }
+    \IEEEauthorblockA{\IEEEauthorrefmark{5}These authors contributed equally to this work.}
+
+% <-this % stops a space
+%\thanks{$^*$These authors contributed equally to this work.}
+% <-this % stops a space
+\thanks{This manuscript has been authored by UT-Battelle, LLC under Contract No. DE-AC05-00OR22725 with the U.S. Department of Energy. The publisher, by accepting the article for publication, acknowledges that the U.S. Government retains a non-exclusive, paid up, irrevocable, world-wide license to publish or reproduce the published form of the manuscript, or allow others to do so, for U.S. Government purposes. 
+The DOE will provide public access to these results in accordance with the DOE Public Access Plan 
+(http://energy.gov/downloads/doe-public-access-plan).
+}
+% <-this % stops a space
+}
 
 \maketitle
-% how to add this properly
-%\def\thefootnote{*}\footnotetext{}\def\thefootnote{\arabic{footnote}}
-
 %-------------------------------------------------------------------------
+% Potential submissions
+% TPDS requirements (3-5 months)
+% https://www.computer.org/csdl/journal/td/write-for-us/15085?title=Author%20Information&periodical=IEEE%20Transactions%20on%20Parallel%20%26%20Distributed%20Systems
+% 
+
+% or ISC paper 
+% https://www.isc-hpc.com/submissions-2024.html
+% Dec 1 2023
+
 \begin{abstract}
 
-Particle advection is one of the foundational algorithms for visualization and analysis and is a major method used to gain understanding about vector fields from scientific simulations.
+Particle advection is one of the foundational algorithms for visualization and analysis and is a major method used to gain an understanding of vector fields from scientific simulations.
 Achieving efficient performance of distributed memory particle advection is notoriously difficult.
-Because of its simplicity and minimized movement of large vector field data, the Parallelize over Data (POD) algorithm has become a de facto standard, especially for in situ applications where data movement is either impossible, or very expensive.
-In this short paper we explore the efficiency of this algorithm across several representative workloads.
-Our findings demonstrate a wide range of efficiencies over the workloads, most of which are quite poor.
-We provide analysis on when this algorithm performs well and identify significant opportunities for performance gains. 
+Because of its simplicity and minimized movement of large vector field data, the \emph{Parallelize over Data} (POD) algorithm has become a de facto standard.
+In this paper, we explore the efficiency of the asynchronous POD algorithm based on a production-ready library across several representative workloads.
+Our investigation uncovers that as the number of processes increases on a large scale, the imbalances within the POD algorithm can lead to substantial adverse effects. 
+To quantify such imbalances in the asynchronous POD, we introduce the concept of \emph{rank participation rate} within this paper.
+Furthermore, we identify two factors undermining the efficiency of asynchronous POD: the first is the presence of ping-pong particles (particles passing back and forth between adjacent data blocks in high frequency); the second is the wait time for long execution particles.
+Additionally, we described solutions for the proof of concepts aimed at enhancing overall performance of asynchronous POD.
+\dave{Revisit this once the paper is finalized.}
+%A wise block allocation strategy can be helpful to improve the resource utilization efficiency for POD running in a loosely coupled \emph{in situ} manner. We also found that the loosely coupled \emph{in situ} POD algorithm needs to handle ping-pong particles (particles passing back and forth between adjacent blocks in high frequency) in a more efficient way to continue improving the performance of \emph{in situ} particle advection.
 
-%-------------------------------------------------------------------------
-%  ACM CCS 1998
-%  (see https://www.acm.org/publications/computing-classification-system/1998)
-% \begin{classification} % according to https://www.acm.org/publications/computing-classification-system/1998
-% \CCScat{Computer Graphics}{I.3.3}{Picture/Image Generation}{Line and curve generation}
-% \end{classification}
-%-------------------------------------------------------------------------
-%  ACM CCS 2012
-%   (see https://www.acm.org/publications/class-2012)
-%The tool at \url{http://dl.acm.org/ccs.cfm} can be used to generate
-% CCS codes.
-%Example:
+%has a low participation rate, it is possible to use loosely coupled \emph{in situ} manner to improve the resource utilization efficiency. A 
+% we present uniform performance model, rank perspective and particle perspective, we present multiple metrics, found several points that can be optimized further of current POD 
 
-% EGPGC website https://www.egpgv.org/2023/
+%Our findings demonstrate a wide range of efficiencies over the workloads, most of which are quite poor.
+
+%We provide analysis on when this algorithm performs well and identify significant opportunities for performance gains. 
+
+%We provide analysis on what patterns spoil POD load balancing --- including a devastating and surprisingly common ping-pong effect --- and identify significant opportunities for performance gains.
 
 
-%\printccsdesc   
 \end{abstract}  
-%-------------------------------------------------------------------------
 
-\input{sections/intro}
-\input{sections/related}
-\input{sections/overview}
-\input{sections/results}
-\input{sections/conclusions}
+\begin{IEEEkeywords}
+Scientific Visualization, Particle Advection,  Parallel over Data
+\end{IEEEkeywords}
+
+%\input{sections/EGPGVreviews}
+\input{sections/1_intro}
+\input{sections/2_related}
+\input{sections/3_model}
+\input{sections/4_exp_overview}
+\input{sections/5_results}
+%\input{sections/results-EGPGV}
+\input{sections/6_discussion}
+\input{sections/7_conclusions}
 
 %\input{sections/acknowledgment}
 
 
+% TODO lists
+% update Fig3 using weak scale efficiency figure, double check the data to make sure it makes sense
+% adding more contents in discussion about wait time section
+% scope the code implementation, this is only the POD based on vtkm, maybe other pod code have better optimization for the comm
+% addding more load imbalance paper and reorganize the intro, do not go to insitu too guickly just put in situ as one solution or use case that is influenced by load unbalance, discussing realted works for solving the load unbanlancing, then insitu
+
+% put some results to show that the collected data match with the equation for the equations from partilce's view
+% adding new figures that shows how to remove the load unbalance in the last section
+% adding several GPU runs?
 
 
-
-
-\def\refname{REFERENCES}
-\printbibliography
+\bibliographystyle{unsrt}
+\bibliography{main}
 
 \end{document}

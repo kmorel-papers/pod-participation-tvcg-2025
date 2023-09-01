@@ -1,0 +1,307 @@
+\section{Results-EGPGV}
+
+\begin{figure*}[ht]
+\centering
+%\subfigure[Gantt chart for efficient execution]{
+%\label{fig:gant:fusion}  \includegraphics[width=75mm]{./figs/GantCharts/fusion_gant}}
+%\subfigure[Participation rate for efficient execution]{\label{fig:RP:fusion}  \includegraphics[width=75mm]{./figs/RPCharts/fusion_rp}}
+
+%\includegraphics[height=25mm]{./figs/GantCharts/fusion_gant}
+%\includegraphics[height=25mm]{./figs/RPCharts/fusion_rp}
+
+%\subfigure[Gantt chart for inefficient execution]{\label{fig:gant:fusion-bad}  \includegraphics[width=75mm]{./figs/GantCharts/fusion_gant-bad}}
+%\subfigure[Participation rate for inefficient execution]{\label{fig:rp:fusion-bad}  \includegraphics[width=75mm]{./figs/RPCharts/fusion_rp-bad}}
+
+%\includegraphics[height=25mm]{./figs/GantCharts/fusion_gant-bad}
+%\includegraphics[height=25mm]{./figs/RPCharts/fusion_rp-bad}
+
+\includegraphics[height=68mm]{./figs/Gant_RP_Charts}
+\caption{Gantt charts (left) and participation rates (right) for two experiments on the
+Tokamak data set.  The top row shows an experiment with Whole Box seeding for 10 advection steps that is doing productive work 80.1\% of the time and is idle 19.1\% \ken{19.9\%?} of the time.
+The bottom row shows an experiment with Box 10 seeding for 1000 advection steps that is working 27.4\% of the time and is idle
+73.6\% of the time.}
+\label{fig:gant_rp}
+\end{figure*}
+
+\input{sections/participation_table}
+
+Figure~\ref{fig:gant_rp} reports execution time for two experiments on the
+Tokamak data set.
+%
+%\dave{Add refs as Fig 2(c) once figures finalized.}
+One experiment does productive work 80\% of the time.
+It runs for 0.071s on
+8 MPI tasks, meaning that it is doing 0.455s of productive work
+($0.81 \times 0.071s \times 8$).
+%
+A different approach than POD could conceivably schedule work
+and block placement so there is no idle time, i.e., productive work
+is 100\%.
+%
+In this case, the approach 
+would run in 0.056s ($0.455s / 8$), a 1.25X speedup.
+%
+The other experiment does productive work only 27.4\% of the time over
+20.6s.
+%
+Following the same analysis, a different approach could conceivably
+run as fast as 5.5s, a 3.7X speedup.
+%
+These two experiments demonstrate that the potential speedups 
+going from POD to
+an improved algorithm can be quite varied: small-ish (1.25X) to very large
+(3.7X). 
+%
+%Further, this sort of analysis is used in the remainder of this section.
+%
+%In particular, the rank participation averages represent the integral
+%of the participate rate figures (right side of Figure~\ref{fig:gant_rp}
+%divided by the total execution time.
+
+
+\begin{figure*}
+  \centering
+%    \includegraphics[width=1.0\textwidth,trim={0 11cm 0 0},clip]{figs/ResultImages}
+\includegraphics[width=1.0\textwidth, trim={1mm 0 0 0},clip]{figs/Box_Dataset_Result}
+  \caption{Rank participation percentages for the five data sets and five box-based seed placement. The horizonal axis in each plot is the maximum number of steps for each particle and the vertical axis is the rank participation percentage.
+  %
+The plots in the first row shows a seed placement-centric view of our experiments. Each plot for a particular box-based seed placement shows the rank participation percentage for all five data sets.
+Conversely, the second row shows a data set-centric view.
+Each plot shows the rank participation participation of each data set using all of the boxed-based seed placements.
+  }
+  \label{fig:smallMultiples}
+\end{figure*}
+
+Table~\ref{table:allAvgs} shows the average participate rate
+by data set and box size.
+%
+The Box 5 results show that participation rate is very low, 
+ranging between 14.3\% and 27.8\%. 
+%\ken{The text is giving participation rates as percentages whereas the figures and tables are giving them as ratios. Is this going to be confusing to readers?}
+%
+Repeating the analysis from above, a different algorithm
+could potentially achieve as much as a 7X speedup for these cases.
+%
+This potential speedup is not a surprising result for small seeding boxes,
+which are known to run poorly in this configuration.
+%
+That said, the Whole Box results --- a configuration where POD should excel --- are more surprising.
+%
+These show that some results match expectations, like
+the Synthetic data set with 92.4\% participation.
+%
+Others, however, are at a much lower rate: CloverLeaf3D is at 55\%,
+Supernova is at 61\%, and Hydraulics is at 70\%.
+%
+For CloverLeaf3D, an improved algorithm could potentially 
+be almost twice as fast for the supposed best case for POD.
+%
+
+Reading Table~\ref{table:allAvgs} left to right shows the effect of box
+size.
+%
+Again, it is expected that POD is a poor algorithm for small boxes.
+%
+That said, we find it surprising how quickly the participation rate drops,
+in particular from 62\% for Box 50 to 32\% for Box 25.
+%
+Further, the top row of Figure~\ref{fig:smallMultiples} makes the results from Table~\ref{table:allAvgs} clearer
+by illustrating the spreads in performance in box size.
+%
+It also shows the role of duration (number of steps taken).
+%
+For the most part, participation rate drops as the number of steps
+increases, likely because particles move toward sinks in the
+data set causing some of the MPI ranks to have no remaining work.
+%\ken{In some parts of the paper we use the single word `dataset' and in others we use the two words `data set'. I have no preference either way, but we should be consistent.}
+%
+A few configurations have increased participation rate as the
+number of steps increases, 
+most notably the Tokamak data set with the Box 10 configuration.
+%
+This is because the tokamak spins particles around in circular patterns, but 
+particles get displaced vertically as they move, ultimately causing all MPI
+ranks to get engaged when durations become high enough.
+%
+Finally, we are surprised by the spread in participation rate in the Box 50
+plot.  
+%
+This relatively large seeding volume could result in participation rates
+above 90\% (synthetic data set) and below 20\% (CloverLeaf with long
+durations).
+
+The bottom row of Figure~\ref{fig:smallMultiples} presents our experiments by data set.
+%\ken{Since the prose first talks about the per-box plots (bottom row) and then the per-dataset plots (top row), it would probably be easier to follow along if the two rows in Figure \ref{fig:smallMultiples} were swapped.}
+%
+These plots show a surprising amount of variation with respect
+to box size.
+%
+The Supernova data set has a fairly consistent participation rate for all
+box sizes except Box 5. 
+%
+For Tokamak, the Whole Box and Box 50 both have relatively high participation
+rate, but the remainder of the boxes are much lower.
+%
+Other data sets have different clustering.
+%
+In all, the underlying properties of the vector field appear to 
+significantly affect participation rate as box size varies.
+%
+Although this intuitively makes sense, we are surprised by the
+variation and magnitude of the effect.
+
+\begin{figure}[ht]
+\centering
+%\subfigure[Line]{
+%\label{fig:boxcentric:L}  \includegraphics[width=55mm]{./figs/BoxCentric/L}}
+%
+%\subfigure[Plane]
+%{\label{fig:boxcentric:P}  \includegraphics[width=55mm]{./figs/BoxCentric/P}}
+% \includegraphics[width=55mm]{./figs/BoxCentric/L}
+% \includegraphics[width=55mm]{./figs/BoxCentric/P}
+\includegraphics[width=\linewidth] {./figs/Line_Plane_Results}
+\caption{Rank participation percentages of the Line and Plane seed placements for each data set. As in Figure~\ref{fig:smallMultiples}, the horizontal axis is the maximum number of steps for each particle and the vertical axis is the rank particpation percentage.}
+
+\label{fig:seed-line-plane}
+\end{figure}
+
+Finally, Figure~\ref{fig:seed-line-plane} presents the special case
+of seeding along a line or along a plane.
+%
+All three (line, plane, box) correspond to common, practical seeding configurations for
+streamline plots.
+%
+Further, all three correspond to additional flow visualization
+techiniques: box with FTLE, line with stream surfaces, and plane
+with Poincar\'{e} plots.
+%
+Aside from the synthetic data set with seeds along a line (rake seeding),
+the participation rate is not above 60\%, and often is much lower.
+%
+In other words, our experiments demonstrate that POD is a poor choice for these common
+seeding configurations.
+
+\if 0
+
+%
+For example, the Whole Box configuration performed very well for the
+synthetic data set, which spins particles throughout the volume in a loop,
+but the other 
+%
+But it performed quite poorly for Cloverleaf3D
+ shows the average participate rate
+More exploration by box
+
+More exploration by data set
+
+More exploration by line / plane
+
+Table with avgRankP for the tableau entries.
+
+Box-based tableau.
+1 plot per datasets -- All seeding inside of it.
+1 line per seeding strategy.
+Also do the other: B: (all datasets), etc.
+Line/Plane
+
+Section outline:
+\begin{itemize}
+    \item Describe rank participation: Definition, image of several rank participations.
+    \item Table contains all of the averages for rank P.
+    \item discuss use cases: FTLE, streamline, Poincare. 
+    \begin{itemize} 
+    \item Consider adding a fusion/syn poincare case with many more steps. 10k, 20k, 50k, 100k
+    \end{itemize}
+    \item Performance from a box-centric perspective:
+    \begin{itemize}
+        \item Whole and Large box: good to ok for small number of steps.  Avgs= .723 and .620 respectively.
+        \item RP drops off significantly after Box50
+        \item Fusion and synthetic and why they do well with B,B50 and then drop off.
+    \end{itemize}
+    \item Performance from a DS perspective
+    \begin{itemize}
+        \item RP dropoff rates. Clustering of lines: supernova 2 clusters, tokamak 2, syn 2, hyrdo ? cloverleaf 2 towards the end. cloverleaf seems to converge.  Do they all converge? They seem to..  
+    \end{itemize}
+    \item Performance that is being left on the table. 
+    \item We need to look at RP for other algorithms and compare.
+    \item RP and Time may be in tension. RP of 1.0 but time of 3X is no good... Do we need a RP vs. Time chart?  Have clover Scatter plots.  Add a plot for Avg Time vs. Avg RP for each seeding strategy.
+\end{itemize}
+\fi
+
+
+
+
+
+
+
+
+
+
+\if 0
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Astro]{
+\label{fig:dscentric:astro}  \includegraphics[width=55mm]{./figs/DSCentric/astro}}
+\subfigure[Fusion]{\label{fig:dscentric:fusion}  \includegraphics[width=55mm]{./figs/DSCentric/fusion}}
+\subfigure[Fishtank]{\label{fig:dscentric:fishtank}  \includegraphics[width=55mm]{./figs/DSCentric/fishtank}}
+\\
+\subfigure[Cloverleaf]{\label{fig:dscentric:clover}  \includegraphics[width=55mm]{./figs/DSCentric/clover}}
+\subfigure[Synthetic]{\label{fig:dscentric:syn}  \includegraphics[width=55mm]{./figs/DSCentric/syn}}
+\caption{Dataset centric plots}
+\label{fig:datasets}
+\end{figure*}
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Whole Box]{
+\label{fig:boxcentric:B}  \includegraphics[width=55mm]{./figs/BoxCentric/B}}
+%
+\subfigure[Box 50]
+{\label{fig:boxcentric:B0}  \includegraphics[width=55mm]{./figs/BoxCentric/B0}}
+%
+\subfigure[Box 25]
+{\label{fig:boxcentric:B1}  \includegraphics[width=55mm]{./figs/BoxCentric/B1}}
+
+\subfigure[Box 10]
+{\label{fig:boxcentric:B2}  \includegraphics[width=55mm]{./figs/BoxCentric/B2}}
+%
+\subfigure[Box 5]
+{\label{fig:boxcentric:B3}  \includegraphics[width=55mm]{./figs/BoxCentric/B3}}
+\caption{Seeding volume centric plots}
+\label{fig:seed-boxes}
+\end{figure*}
+\fi
+
+
+
+\if 0
+
+\begin{table}[htb]
+\begin{center}
+\caption {Rank Participation averages.}
+\label{table:allAvgs}
+\begin{tabular}{llllllll|l}
+\multicolumn{1}{l|}{\textbf{Dataset}} &
+  \textbf{Whole Box} &
+  \textbf{Box 50} &
+  \textbf{Box 25} &
+  \textbf{Box 10} &
+  \textbf{Box 5} &
+  \textbf{Line} &
+  \textbf{Plane} &
+  \textbf{Avg (no L,P)} \\ \cline{1-8}
+\multicolumn{1}{l|}{Tokamak}      & 0.835 & .790 & .239 & .241 & .176 & .320 & .407 & .456 \\
+\multicolumn{1}{l|}{Supernova}    & 0.614 & .626 & .562 & .630 & .278 & .324 & .482 & .542 \\
+\multicolumn{1}{l|}{Hydraulics}   & 0.695 & .390 & .341 & .182 & .143 & .226 & .464 & .350 \\
+\multicolumn{1}{l|}{CloverLeaf3D} & 0.547 & .391 & .305 & .188 & .268 & .194 & .327 & .340 \\
+\multicolumn{1}{l|}{Synthetic}    & 0.924 & .900 & .170 & .148 & .184 & .758 & .411 & .465 \\ \hline
+Avg                               & .723  & .620 & .323 & .278 & .210 & .364 & .418 & .419
+\end{tabular}
+\end{center}
+\end{table}
+
+\fi
+
+
+

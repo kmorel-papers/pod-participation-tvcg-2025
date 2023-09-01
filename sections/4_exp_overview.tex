@@ -1,0 +1,96 @@
+\section{Experimental Overview}
+\label{sec:exp_overview}
+
+Our experiments are designed to explore the magnitude of unbalance and associated reasons of the POD particle advection algorithm using a diverse set of workloads. Subsection~\ref{subsec:model:metrics} describes metrics adopted in evaluation and Subsection~\ref{subsec:exp_setup} describes experimental setup including the data sets, workloads,  and evaluation platforms. 
+
+\subsection{Evaluation goals and metrics}
+\label{subsec:model:metrics}
+%\dave{This subsection feels like it needs to be revisited. The flow seems off. }
+%Jay: we removed some of content and make it more straightforward for this paragraph
+In order to represent the unbalance of asynchronous particle advection and show the reason that causes the unbalance, we derive multiple metrics based on the theoretical consideration discussed in Section~\ref{sec:model}. Specifically, metrics like \emph{weak scaling efficiency} and \emph{rank participation} are used to explain the relationships between poor scalability and workload unbalance. Meanwhile, \emph{Aggregated participation rate} metric facilitates comparisons of workload imbalances across diverse datasets and configurations. Furthermore, \emph{Particle statistics} can  explain the attributes of long-execution particles and what reasons cause the a longer execution time than other particles. Detailed descriptions of these metrics are listed as follows.
+
+\emph{\textbf{Weak scaling efficiency}} provides an overall view for workload's scalability. Low weak scaling efficiency indicates there exists unbalanced workload during the particle advection with the increase of number of processors.
+
+\emph{\textbf{Rank participation}} represents the ratio of the ranks involved in the particle advection. For any moment $t$, and the specific rank $r$, if the rank is in the advection stage (namely, $BO$, $A$ or $EO$ in equation~\ref{model:eq1}), the rank participation value for this rank  ($PR_r$) equals to $1$; otherwise, it is zero. The rank participation value for all ranks is $\sum_{r=1}^{N}PR_r/N$, where $N$ is the total number of ranks. Rank participation can support the case where there are different rounds number between ranks for asynchronous POD.
+
+\emph{\textbf{Aggregated participation rate}} represents the overall status of the particle participation for a specific data set (Both $x$ and $y$ axis are normalized into the range of 0 to 1). In particular, rank participation is essentially a function of time. we compute the participation rate at each time unit (ms), and then accumulated these participation rate values together.
+
+\emph{\textbf{Particle statistics}} include a series of information associated with particles shown in equation~\ref{model:eq2}, particle alive time, number of traversed compute ranks, particle termination reason, particle accumulated advection time, overhead, and wait time. We can further extract descriptive statistics from associated particle information. Analyzing these statistics metrics is helpful to get insights about the reasons causing a long particle execution time. Associated analysis results can identify the root reason of workload unbalance and guide us in choosing appropriate solutions to improve the performance of particle advection further.
+
+
+
+
+
+%There are a variety of optimization strategies~\cite{yenpure2023state} for particle advection algorithm. By efficiently identifying the magnitude of effects caused by reasons described above, we can adopt proper solutions to decrease the particle advection execution time for dedicated workload. In order to show how the reason described above influence the performance of the particle advection, we mainly focus on following metrics:
+
+
+
+
+
+% hing these analysisishest participation drop rate (RP1-RP2/size of segment). We use piecewise linear regression to segment the rank participation function. For each segment, PR1 and PR2 are two endpoints for each segment. When RP1-RP2 is large, size of segment is small, participation drop rate is large, it means there is unbalanced workload issue. 
+
+% basic particle information including alive time, termination reason, number of terminated particles for each time slot.
+
+% the accumulated wait time for the longest execution particle
+
+% variation of number of traversed blocks for all particle that hit to the maximal steps
+
+% # of blocks covered by all particles after the highest dropping of rank participation. This might change when we change from CPU to GPU
+
+
+
+\subsection{Experimental setup}
+\label{subsec:exp_setup}
+
+Our workloads consist of five different data sets, five levels of parallelism. The following five data sets with different flow characteristics are used.
+\begin{itemize}
+  \item \emph{Tokamak}: a torus-shaped vector field from a magnetically confined fusion simulation. See Figure~\ref{fig:fusion}.
+  \item \emph{Supernova}: a vector field derived from the magnetic field during a supernova. See Figure~\ref{fig:astro}.
+  \item \emph{Hydraulics}: a thermal hydraulics simulation of a box with two inlets and one outlet. See Figure~\ref{fig:fishtank}.
+  \item \emph{CloverLeaf3D}: a hydrodynamics simulation of directional energy confined in a box. See Figure~\ref{fig:cloverleaf}.
+  \item \emph{Synthetic}: a perfectly cylindrical flow around a central axis. See Figure~\ref{fig:syn}.
+\end{itemize}
+
+Each data set is sampled onto a sequence of seven multi-block data sets containing 8, 16, 32, 64 and 128 blocks, respectively.
+Each sub-block within the multi-block data set is a uniform grid of dimension $128 \times 128 \times 128$.
+This allows us to test configurations from 8 and 128 MPI ranks.
+The workload for each configuration consisted of 5000 seeds placed randomly inside each block.
+An overview of the block configuration is given in Table \ref{tab:block-layout}.
+
+\begin{table}[tb]
+\caption{Block layout configurations.}
+\label{tab:block-layout}
+\centering
+\begin{tabular}{rccr}
+\toprule
+\multicolumn{1}{c}{\textbf{Num}} & \textbf{Block} & \textbf{Total} & \multicolumn{1}{c}{\textbf{Total}} \\
+\multicolumn{1}{c}{\textbf{Ranks}} & \textbf{Layout} & \textbf{Mesh Size} & \multicolumn{1}{c}{\textbf{Particles}} \\
+\midrule
+8                  & $2 \times 2 \times 2$                 & $256 \times 256 \times 256$        & 40,000                 \\
+16                 & $2 \times 2 \times 4$                 & $256 \times 256 \times 512$        & 80,000                 \\
+32                 & $2 \times 4 \times 4$                 & $256 \times 512 \times 512$        & 160,000                \\
+64                 & $4 \times 4 \times 4$                 & $512 \times 512 \times 512$        & 320,000                \\
+128                & $4 \times 4 \times 8$                 & $512 \times 512 \times 1024$       & 640,000                \\
+
+%Jay 256 and 512 case take too long to parse we may not list this (the assocaited execution takes long time because of load unbalance)
+
+%256                & $4 \times 8 \times 8$                 & $512 \times 1024 \times 1024$      & 1,280,000              \\
+
+%512                & $8 \times 8 \times 8$                 & $1024 \times 1024 \times 1024$ & 2,560,000             \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Particles were traced using five different maximum iterations: $50$, $100$, $500$, $1000$, and $2000$ steps.
+Overall we tested ($5$ data sets $\times 5$ levels of parallelism) = $25$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use small steps value such as $50$, and streamline may use longer steps value such as $2000$. For software, we use the particle advection implementation in VTK-m~\cite{Pugmire2018} which support different types of single-core and multi-core backends.
+
+%with the serial device adapter (i.e., each MPI process uses a single core) to eliminate shared-memory architectural differences.
+
+The runs were performed on the Summit supercomputer at the Oak Ridge National Laboratory~\cite{summit}.
+Summit is a 200 PetaFLOPS supercomputer that consists of 4608 nodes. Each node contains two 22-core IBM Power9 CPUs and six NVIDIA Tesla V100 GPUs, and a Mellanox EDR 100G InfiniBand network.
+
+%To simplify the study we used on the CPUs.
+%\textbf{We need to make sure we justify this in light of the findings.... This could impact the ping-pong issues....}
+%This allowed us to study the performance of the algorithm without considering the cost of data transfers.
+
+% TODO, add GPU things and also explain how the instrument will influence the overhead of the total particle advection things

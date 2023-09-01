@@ -1,0 +1,40 @@
+% TODO, this section need to be refined further
+\section{Conclusions and Future Work}
+\label{sec:con_future}
+
+While numerous methods for particle advection have been explored, POD algorithm stands out as a widely adopted technique. It continues to serve as a default approach in production tools such as ParaView and VisIt, and is also frequently chosen in \emph{in situ} visualization settings.
+This paper uses rank participation rate to identify the scaling issue of asynchronous POD particle advection caused by poor load balance. Evaluation results show two factors that can contribute to the long execution of particles. The first one is the accumulated group size for the targeted particle during its execution. The second factor is the cost of transferring particles from adjacent data blocks.
+The discussion section outlines potential solutions aimed at mitigating the long execution particles in asynchronous POD.
+
+Our future work includes (1) presenting a general approach to assign blocks among different ranks based on content of data to decrease its load unbalance and (2) improving the asynchronous MPI protocol, such as using a dedicated thread for receiving the message in experiments, to decrease the wait time further when particle passing different data blocks.
+%This paper provides a systematic measurement and analysis of the rank participation of the POD particle advection algorithm across a number of data sets, seeding volumes and particle durations.
+%Our experiments utilize a simple but practical setup that enables us to study some fundamentals of algorithm performance. Our minimalist setup avoids performance challenges due to network contention, GPU transfer times, and a large number of ranks.  The performance of POD  will only decrease at larger scales. As such, this can be viewed as a metric that provides a best case scenario for the algorithm.
+%The performance issues with POD on certain types of workloads (e.g., small seeding volumes) are well known and show up in our results. What surprises us is how poor the performance is for these situations, and more importantly how quickly the performance degrades.
+%Further, for situations where POD should perform well, (e.g,. large seeding volumes with long durations), we are surprised by the magnitude of opportunities for improvement.
+
+
+%The results of this paper provide a foundation to future plans to  extend our study of rank participation rates to larger workloads, higher parallelism and different algorithms.
+
+\if 0
+Talking points.
+\begin{itemize}
+    \item Rank participation varies wildly over workloads, datasets.
+    \item POD has lots of room for improvement, ever for cases where it should do well. SURPRISING amount improvement.
+    \item VisIt and PV use this.
+    \item Performance is worse that we thought. Surprise is how bad it is.
+    \item The impact is for everyone. Really bad for in situ.
+    \item expected cases to be good, were not good.
+
+    
+    \item Significant performance remains on the table.
+    \item These findings can be seen as 'not to exceed' metrics: small number of ranks, no GPU transfer times, very fast MPI communication, etc.
+    \item At scale, we expect these issues to become magnified (network contention, communication path lengths, etc) and RP to drop significantly.
+    \item Areas for future work....
+\end{itemize}
+
+POD has lots of room for improvement, even for cases where it is supposed to perform well.
+Significant advantages remain to
+
+\fi
+
+% exising limitations, only consider the case when there are large numbers of traversing blocks and batch size, aoivd this case, but how to contribute to balanced sysem in quantative way, what are strategeis for assignment plans?

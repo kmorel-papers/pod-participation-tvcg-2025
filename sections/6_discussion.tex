@@ -1,0 +1,124 @@
+% Maybe follow the theritical model or metrics? to discuss this
+\section{Discussion}
+\label{sec:discussion}
+\dave{Connect back to intro. Stronger statement on the takeaway message.}
+Our analysis studies the load balancing of POD particle advection by looking at the rank participation of the parallel job.
+What we find is a surprisingly low participation rate.
+We also observe that the runtime can be extended by a ``ping-pong'' effect where particles are exchanged back and forth among a small number of processes as their trajectory loops between them.
+This ping-pong effect happens more often and with more particles than we were expecting.
+
+Although the rank participation and ping-pong effect are inextricably linked, we discuss them separately to address the features specific to each.
+
+
+\subsection{Rank Participation}
+
+The potential for load imbalance for POD particle advection has long been known.
+However, the actual effect of this load imbalance has been anecdotal at best and is often discounted as too minor or too rare of an effect to justify an implementation in production tools.
+In our quantitative study of load balance through rank participation, we find that load balance is worse than expected under conditions surmised to be favorable.
+
+As previously mentioned in the related work (\S \ref{sec:related-work}), previous investigations provide techniques, particularly hybrid POD/POS techniques \cite{Pugmire2009,kendall2011simplified,Peterka2011:IPDPS,guo2013coupled, binyahib2019lifeline,binyahib2021hylipod}, that should improve the load balancing, and we should investigate integrating these into production tools.
+That said, the problem becomes even more challenging for on node in situ visualization \cite{InSituTerminology} where mesh data placement is predetermined and mesh data movement is restricted or infeasible.
+
+The load balancing issue suggests that off node in situ (often referred to as in transit) would provide a double win over on node in situ.
+First, placing the visualization on a job with fewer processes can improve tasks with scaling or load balancing issues \cite{Kress2019}.
+Second, because the data are moved from one set of nodes to another, a repartition of the data can happen to help re-balance the work. However, these strategies requires workload anticipation based on prepossessing~\cite{nouanesengsy2011load} or information collected in real time~\cite{zhang2018dynamic,xu2022reinforcement}.
+%\ken{At one point when we were discussing how to predict which nodes would be busiest, we had a list of previous works on the subject. Where is that?}
+% Jay: we added references here
+
+% The drop of the total number of particles might need to be discussed here
+% TODO, discuss the principle to do the partition
+\begin{figure}[]
+\centering
+\label{fig:block_assign:astro}  \includegraphics[height=25mm]{./figs/GantCharts/gantt_worklet_astro.A.b128.n1.r8.B_p5000_s2000.png}
+\caption{The Gantt chart of $8$ ranks for processing $128$ data blocks for Supernova data set.} 
+\label{fig:block_assignment_astro}
+\end{figure}
+
+Figure~\ref{fig:block_assignment_astro} shows an experimental result using $128$ data blocks for the Supernova data set, which is common for in-transit (loosely coupled in-situ) visualization. We assume each rank can load multiple data blocks. The execution time is around $1.5$ times compared with \emph{in-situ} case showing in Figure~\ref{fig:scale:astro}, and only using $1/16$ ranks. The result indicates that the total cost (number of ranks $\times$ execution time) can be saved by in-transit pattern for this data set when data blocks are assigned to each rank properly.
+
+% TODO, maybe do not put it as a separate discussion point since it is more like a implementation issue, just explain it after presenting long particle execution results
+%\subsection{Wait time}
+
+% Maybe show how the accumulated wait time decrease when we use different number of recievers
+
+% When using the asynchrounous communication, the reciving rank does not know how many packets are sent out, the largest number of packets it recieves equals to the number of irecv it posts.
+% If there are multiple packets are sends to one rank, the reciever can not recieve all packtes and process assocaited particles timely.
+% In addition, current protocol will reassmable all packtes to original message when all packets arrive. This will also inrease the wait time between isend for one rank and irecv for another rank.
+
+% If there is a way to use single thread to process the communication and then disptch the work to GPU or thread pool with multiple other threads, the white gap might be decreased further.
+
+
+%analysing where the wait time come from and the tradeoff between wait time and advection time
+
+%analysing the wait time ans associated reason, maybe the tradeoff between wait time and the communication time, small wait time can increase the gang size and even decrease the total execution time
+
+% Even using the async communication, there are still some extra wait time for watiting some of particles to complete based on MPI_some, maybe using dedicated thread for commnucation can decrease this overhead. 
+
+% Increasing the particle step can make this ping-pong become more obvious 
+% ping-pong is not necessarily to casue the long execution time, we only observe ping-pong in two data sets, astro and clover has ping-pong, astro fishtank and syn do not have ping pong
+\subsection{Particle group size and ping-Pong Effect}
+\label{discus:pingpong}
+The authors have long suspected the possibility of particle rapidly passing back and forth between partitions, but never previously identified a case.
+The rank participation analysis of this paper allows us to find real cases and identify the particles involved.
+%\ken{I am assuming the results section will talk some about ping-ponging and show an example from the Astro Gantt chart.}
+%\dave{Also add an image of the particle path.}
+% Jay, we added discussion about ping-pong effects in Resutls.C.(2)
+
+We are surprised to note that the ping-pong effect is not caused by a lone particle but rather a large group of particles.
+Figure~\ref{fig:particle_num:astro} shows that the number of active particles remains high while they ping-pong on the only $2$ active processes shown in Figure~\ref{fig:scale:astro}.
+In fact, the ping-pong effect only becomes an issue when large numbers of particles are involved.
+Figure \ref{fig:particle_scatter:astro} shows a clear tail of slow ping-ponging particles, but it also shows smaller groups of particles with just as many traversed blocks, likely due to their own ping-ponging.
+However, these particles finish faster because they are in smaller groups. These results illustrates that both large group size and ping-pong effects worsen the execution time.
+
+The fact that the ping-pong effect worsens as more particles participate suggests that this is not caused by communication latency.
+An obvious problem with a large number of particles ping-ponging is that a large number of long trajectories must be computed by a small number of processes.
+However, the same could be said if a large number of particles have long, cyclic trajectories contained within a partition, yet our measurements suggest that a ping-pong is worse despite having two or more processes.
+
+The ping-ponging particles clearly have overhead in addition to the equivalent trajectory on a single partition.
+One potential overhead is the time to particle data among processes.
+However, our profiling clearly shows transfer time to be insignificant.
+Rather, we have found overheads associated with entering and leaving mesh blocks.
+Before a group of particles is batched to be advected, several arrays are allocated and organized to allow the advection to perform optimally.
+In addition, when a particle reaches the boundary of a partition, the advection algorithm must do an iterative backup operation on the step size to find the point of exist, which adds additional iterations to the algorithm.
+
+This ping-pong effect suggests a new area of investigation for particle advection on HPC systems.
+Previous investigations have rightfully focused on optimizing the advection loop as most of the computation happens there.
+However, we find that the ``insignificant'' overhead incurred during initialization and termination of the particles can accumulate greatly as particles pass through many boundaries.
+We therefore note the potential for improving large-scale particle advection by optimizing this part of the process.
+
+%We also note that a typical strategy for load balancing would be to find mesh areas with high load and divide them up among more processes \ken{reference?}.
+%However, doing so would increase the chances of incurring ping-pong and may actually make the problem worse.
+%Jay: it is a little bit hard to explain this, this will decrease the gang size and might decrease the execution time, there is a tradeoff between group size and ping-pong effects
+
+\begin{figure}[]
+\centering
+\subfigure[Duplicate]{
+\label{fig:discuss:dup}
+\includegraphics[height=60mm]{./figs/GantCharts/gantt_worklet_weak-weak-output-Dup7677.png}}
+\subfigure[Merge]{
+\label{fig:discuss:merge}
+\includegraphics[height=60mm]{./figs/GantCharts/gantt_worklet_weak-weak-output-Merge7677.png}}
+\caption{The solutions for removing particles with long execution time.} 
+\label{fig:discuss:dup_merge}
+\end{figure}
+
+Figure~\ref{fig:discuss:dup_merge} illustrates two solutions aimed at addressing particles with a long execution time for the proof of concepts. In particular, results shown in Figure~\ref{fig:discuss:dup} duplicates the block $76$ and $77$ (ranks having long execution particle) to all other blocks. Namely, rank with id $i$ will load the block with id $i$ and either block $76$ or $77$. The block duplication strategy can distribute the work evenly among all computing ranks. Figure~\ref{fig:discuss:merge} illustrates the results attained from a solution of merging blocks $76$ and $77$ into a single larger data block, resulting in $126$ blocks in total. The results show that the execution time is reduced for rank $76$ without extra wait time for passing between different blocks. 
+
+% Do not need to use a separate section to discuss the wait time, it is general IO things instead of the topic related to load balance
+%\subsection{Wait time and size of particle group}
+\dave{Need a discussion on the gang behavior.
+Discussion and takeaway / contributions need to be clear.}
+% Jay: we discussed some in the Disucssion B, maybe tring to add more information here
+
+%\begin{itemize}
+%    \item the ping-pong can be addressed in different ways than general rank participation issues
+%    \item suggested ideas
+%    \begin{itemize}
+%        \item If the problem is primarily because of the small-step, a layer of ghost cells should solve the problem
+%        \item static options: identify regions likely to have small loops (e.g., vorticity) and adjust boundaries away; add overlapping ghost zones
+%        \item dynamic options that identify ping-ponging with a fixed-length trace of previous processes: kill particles; dynamically transfer blocks
+%    \end{itemize}
+%\end{itemize}
+
+
+% Some potential analysis: high number of traversed blocks is not necessary to cause the long execution time, long execution time particles have a lorge number of traversed number 

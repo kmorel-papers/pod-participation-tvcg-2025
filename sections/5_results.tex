@@ -1,0 +1,290 @@
+\section{Results}
+\label{sec:results}
+%Outline:
+%- POD on a bunch of data, workloads
+%- general timings. discussion on scalability
+%- participation rates
+%-- these are really bad.
+%-- gantt charts (dive down, astro/clover)
+
+%Two problems exist. Participation and ping pong.
+
+This section presents evaluation results for metrics discussed in Section~\ref{sec:model}. In particular, Subsection~\ref{subsec:sca} discusses scalability for different workloads. In Subsection~\ref{subsec:participation}, we illustrate the participation rate for evaluated workloads. Then we show particles' status when they terminate for evaluated workloads in Subsection~\ref{subsec:pstatus}.
+
+\subsection{Weak scalability efficiency}
+\label{subsec:sca}
+
+%\begin{figure*}[ht]
+%\centering
+%\includegraphics[width=\linewidth]%{./figs/summary_timings}
+%\caption{Summary timings.}
+%\label{fig:summary_times}
+%\end{figure*}
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Tokamak]{
+\label{fig:scale:fusion}  \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_fusion_weakscale.pdf}}
+\subfigure[Supernova]{\label{fig:scale:astro}  \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_astro_weakscale.pdf}}
+\subfigure[Hydraulics]{\label{fig:scale:fishtank}  \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_fishtank_weakscale.pdf}}
+\subfigure[CloverLeaf3D]{\label{fig:scale:cloverleaf} \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_cloverleaf_weakscale.pdf}}
+\subfigure[Synthetic]{\label{fig:scale:syn}  \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_syn_weakscale.pdf}}
+\caption{The execution time of the particle advection filter for different datasets. The log scale (the base value is 2) is adopted for both $x$ and $y$ axis.}
+\label{fig:results:scale}
+\end{figure*}
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Tokamak]{
+\label{fig:scale:fusion_eff}  \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_fusion_weakscale_eff.pdf}}
+\subfigure[Supernova]{\label{fig:scale:astro:eff}  \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_astro_weakscale_eff.pdf}}
+\subfigure[Hydraulics]{\label{fig:scale:fishtank:eff}  \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_fishtank_weakscale_eff.pdf}}
+\subfigure[CloverLeaf3D]{\label{fig:scale:cloverleaf:eff} \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_cloverleaf_weakscale_eff.pdf}}
+\subfigure[Synthetic]{\label{fig:scale:syn:eff}  \includegraphics[width=34mm]{./figs/ScaleEfficiency/draw_syn_weakscale_eff.pdf}}
+\caption{The weak scale efficiency for evaluated data sets.}
+\label{fig:results:scale:eff}
+\end{figure*}
+
+In this experiment, we focus on quantifying the execution time of advection within the context of weak scaling. The data sets used for evaluation are depicted in Figure~\ref{fig:datasets}. Throughout the study, we maintain a fixed seed count of $5000$ per data block, while systematically varying the number of ranks and processing steps to accommodate diverse workloads. Each rank is assigned to process a single data block.
+
+The weak scale efficiency of the evaluated data sets is illustrated in Figure~\ref{fig:results:scale:eff}. This efficiency metric is derived from the ratio $T(N)/T(8)$, where $T(N)$ corresponds to the execution time of particle advection employing $N$ ranks. Notably, the weak scale efficiency of all assessed data sets demonstrates a noticeable decline as the number of ranks increases. Particularly in cases such as the Supernova and CloverLeaf3D data sets, a reduced weak scale efficiency is evident when employing a relatively high advection step count, such as $2000$.
+
+% \dave{Need much more discussion here. Need more graphs that explore weak scaling.}
+% Jay, we added assicuated weak scale efficiency figure
+
+\subsection{Rank participation rate}
+\label{subsec:participation}
+
+%\begin{figure*}[ht]
+%\centering
+%\includegraphics[width=\linewidth]%{./figs/fusion_astro_64_gantt_RP}
+%\caption{Representative Gantt chart and associated rank participation chart}
+%\label{fig:summary_gantt}
+%\end{figure*}
+
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Tokamak]{
+\label{fig:fusion}  \includegraphics[width=34mm]{./figs/GantCharts/gantt_worklet_fusion.A.b128.n4.r128.B_p5000_s2000_id582493.png}}
+\subfigure[Supernova]{\label{fig:scale:astro}  \includegraphics[width=34mm]{./figs/GantCharts/gantt_worklet_astro.A.b128.n4.r128.B_p5000_s2000_id208001.png}}
+\subfigure[Hydraulics]{\label{fig:scale:fishtank}  \includegraphics[width=34mm]{./figs/GantCharts/gantt_worklet_fishtank.A.b128.n4.r128.B_p5000_s2000_id625027.png}}
+\subfigure[CloverLeaf3D]{\label{fig:scale:cloverleaf}  \includegraphics[width=34mm]{./figs/GantCharts/gantt_worklet_clover.A.b128.n4.r128.B_p5000_s2000_id275499.png}}
+\subfigure[Synthetic]{\label{fig:scale:syn}  \includegraphics[width=34mm]{./figs/GantCharts/gantt_worklet_syn.A.b128.n4.r128.B_p5000_s2000_id365728.png}}
+\caption{Gantt charts for evaluated data sets when there are $128$ ranks and $2000$ advection steps.}
+\label{fig:results:gant}
+\end{figure*}
+
+Figure~\ref{fig:results:scale:eff} illustrates the poor weak efficiency of evaluated data sets. To identify underlying factors causing the low efficiency performance, we use Gantt charts to show detailed behaviours for each process during the particle advection.
+
+Figure~\ref{fig:results:gant} presents Gantt charts derived from five data sets, each consisting of $128$ ranks and $2000$ advection steps. In these visualizations, blue regions represent the advection time, the red regions account for both wait time and communication time, and the white region represents other associated overhead. In particular, the Gantt charts for Supernova and CloverLeaf3D data sets reveal the presence of ranks with a significantly longer execution time than others. These ranks with a long execution time cause the work unbalances and low weak scale efficiency. Conversely, Gantt charts from the remaining three data sets show more balanced workloads throughout the particle execution. To quantitatively assess the varying degree of each rank's involvement in particle advection processing over time, a suitable metric needs to be developed further.
+
+
+To evaluate the how each rank participates the computation stage of particle advection, we explore the \emph{rank participation} of the asynchronous POD particle advection algorithm.
+The rank participation is the fraction of ranks actively doing work.
+%It is defined as the number of ranks doing work divided by the total number of ranks in the parallel job.
+If $N_T$ is the total number of ranks in the parallel job and $N_A$ is the number of ranks actively doing work, then the rank participation is $N_A/N_T$.
+The rank participation can be measured instantaneously or integrated over a run.
+A rank participation of $1$ represents a perfectly load balanced operation whereas a small rank participation of $1/N_T$ means one rank is working while the rest remain idle.
+
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Tokamak]{
+\label{fig:scale:fusion}  \includegraphics[width=34mm]{./figs/Participation/rank_participation_fusion.A.b128.n4.r128.B_p5000_s2000_id582493.png}}
+\subfigure[Supernova]{\label{fig:scale:astro}  \includegraphics[width=34mm]{./figs/Participation/rank_participation_astro.A.b128.n4.r128.B_p5000_s2000_id208001.png}}
+\subfigure[Hydraulics]{\label{fig:scale:fishtank}  \includegraphics[width=34mm]{./figs/Participation/rank_participation_fishtank.A.b128.n4.r128.B_p5000_s2000_id625027.png}}
+\subfigure[CloverLeaf3D]{\label{fig:scale:cloverleaf}  \includegraphics[width=34mm]{./figs/Participation/rank_participation_clover.A.b128.n4.r128.B_p5000_s2000_id275499.png}}
+\subfigure[Synthetic]{\label{fig:scale:syn}  \includegraphics[width=34mm]{./figs/Participation/rank_participation_syn.A.b128.n4.r128.B_p5000_s2000_id365728.png}}
+\caption{Participation rates when there are $128$ ranks and $2000$ advection steps for each data sets.}
+\label{fig:results:pr}
+\end{figure*}
+%\dave{participation rate images: add charts with more ranks/steps. Can normalize the runtime so that multiple runs can be put in 1 plot.}
+% Jay: the exeuction time is a little bit different for different configurations, maybe we need double check about the proper visualization results, I tested 128 blocks with 50 steps, which has similar trend with current results. 
+
+Figure~\ref{fig:results:pr} displays the rank participation rate associated with Gantt charts (Figure~\ref{fig:results:gant}) when there are $128$ blocks and $2000$ advection steps across all examined datasets. The participation rate curve provides a straightforward insight into the ratio of ranks involved in particle advection with the progression of time. It is worth noting that we assume the rank participates in the computation when it is at the stage of before/end overhead. Among the evaluated data sets, the CloverLeaf3D experiences a substantial drop in participation rate at the outset of execution, followed by the Supernovae and Hydraulics datasets. Conversely, the Tokamak and Synthetic datasets exhibit relatively consistent and steady participation rate curves during the particle advection process.
+
+
+We further compute the \emph{aggregated rank participation} over the course of a run by integrating the participation rank curve (the area under the rank participation rate curve) across a normalized time axis. If all ranks were engaged across the entirety of the run, the aggregated participation rate would be $1.0$. 
+The aggregated rank participation rates are shown in Figure~\ref{fig:summary_RP} for all datasets examined in our study. Specifically, Tokamak and Synthetic data have high average rank participation rates, whereas Supernova and CloverLeaf3D exhibit lower participation rates when number of ranks increase from $8$ to $128$. The average participation rates are more sensitive to the number of ranks for Supernova and CloverLeaf3D data sets compared to other datasets. 
+%\dave{A lot more graphs are available for participation rate. I think more would explain what is going on. Participation rate and weak scaling are related so these need to be discussed together.}
+% Jay: we added weak scaling efficiency to further explain the results
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Tokamak]{
+\includegraphics[height=31.5mm]{./figs/Participation/rank_participation_gather_Fusion.png}
+}
+\subfigure[Supernova]{
+\includegraphics[height=31.5mm]{./figs/Participation/rank_participation_gather_Supernova.png}
+}
+\subfigure[Hydraulics]{
+\includegraphics[height=31.5mm]{./figs/Participation/rank_participation_gather_Hydraulics.png}
+}
+\subfigure[CloverLeaf3D]{
+\includegraphics[height=31.5mm]{./figs/Participation/rank_participation_gather_CloverLeaf3D.png}
+}
+\subfigure[Synthetic]{
+\includegraphics[height=31.5mm]{./figs/Participation/rank_participation_gather_Synthetic.png}
+}
+\caption{Average participation rates across all evaluated datasets.}
+\label{fig:summary_RP}
+\end{figure*}
+
+
+\subsection{Particle statistics}
+\label{subsec:pstatus}
+
+\subsubsection{Long execution particles}
+
+\begin{figure}[ht]
+\centering
+\label{fig:particle_long_exec}
+\subfigure[Long execution particle for evaluated data sets]{
+\label{fig:particle_long_exec:a}
+\includegraphics[height=50mm]{./figs/ParticleLongExec/particle_gantt_five_datasets.png}
+}
+\subfigure[Details of Hydraulics]{
+\label{fig:particle_long_exec:b}
+\includegraphics[height=18mm]{./figs/ParticleLongExec/particle_gantt_fishtank.A.b128.n4.r128.B_p5000_s2000_id625027.png}
+}
+\caption{Gantt chars of the particle with long execution time for evaluated data sets when there are $128$ blocks and $2000$ advection steps. The colored bars represent the advection time. Different color represents the different compute rank id. The white color represents other overhead and wait time. Figure~\ref{fig:particle_long_exec:b} shows a zoomed-in Gantt chart of long particle execution for Hydraulics data set.}
+\label{fig:particle_long_exec}
+\end{figure}
+
+
+
+
+% Figure 9 shows the idea of different stages of the execution time in a more straightforward way, maybe this table is useless
+
+%\begin{table*}[ht]
+%\begin{center}
+%\caption {Percentage of each stages for the representative particle with long execution time. Asynchronous MPI communication is adopted in this experiment. Before overhead, end overhead, advection time, communication time and wait time are shown in accumulated manner. \dave{add more ranks and steps. Can we display this in a graphic?}}
+%\label{tab:long_particle}
+%\begin{tabular}{llllllll}
+%\toprule
+%Data sets &  Blocks $\times$ Steps  &  Begin overhead ($N_p$) & End overhead  & Advection time &  Wait time &Communication time & Alive time/Filter time \\
+%\midrule
+%\multirow{2}{*}{Tokamak} %Fusion
+%  & 128$\times$1000 & $6.4\%$ & $9.3\%$ & $38.8\%$ & $38.5\%$ & $4.2\%$ & $9641$ms/$10564$ms\\
+%  & 128$\times$2000 & $0.6\%$ & $3.1\%$& $11.9\%$ & $82.8\%$ & $1.4\%$ & $22148$ms/$22246$ms\\
+% \midrule
+% \multirow{2}{*}{Supernova}    & 128$\times$1000 & $2.5\%$ & $14.6\%$ & $42.7\%$ & $33.0\%$ & $6.4\%$ &$38855$ms/$39900$ms\\
+%  & 128$\times$2000 & $1.2\%$ & $9.2\%$& $23.6\%$ & $61.9\%$ & $4.1\%$ & $94422$ms/$94622$ms\\
+% \midrule
+%\multirow{2}{*}{Hydraulics}   
+%  & 128$\times$1000 & $8.4\%$ & $5.8\%$& $21.1\%$ & $54.3\%$ & $2.8\%$ & $6723$ms/$7372$ms\\
+%  & 128$\times$2000 & $1.5\%$ & $3.6\%$ & $15.6\%$ & $76.9\%$ & $1.8\%$ & $6299$ms/$6825$ms \\
+% \midrule
+% \multirow{2}{*}{CloverLeaf3D} 
+%  & 128$\times$1000 & $1.2\%$ & $5.0\%$ & $15.3\%$ & $76.1\%$ & $2.2\%$ & $99073$ms/$99367$ms\\
+%  & 128$\times$2000 & $0.6\%$ & $5.0\%$& $14.8\%$ & $77.4\%$ & $2.2\%$ & $239782$ms/$240107$ms\\
+% \midrule
+% \multirow{2}{*}{Synthetic} 
+%  & 128$\times$1000 & $3.1\%$ & $15.3\%$ & $44.3\%$ & $27.7\%$ & $6.2\%$ & $18867$ms/$20839$ms\\
+%  & 128$\times$2000 & $2.2\%$ & $17.6\%$& $52.3\%$ & $20.5\%$ & $7.4\%$ & $34511$ms/$39369$ms\\
+%\bottomrule
+%\end{tabular}
+%\end{center}
+%\end{table*}
+
+
+
+% check why these particles takes so long to complete its execution
+
+
+
+Evaluation results shown in Subsection~\ref{subsec:participation} reveals the degrees of workload unbalance across evaluated data sets. As model analysis in section~\ref{subsec:model:particle}, investigating particles with long execution time can offers insights about why some particles take longer execution time than others.
+Since tracing the path for all particles will introduce a large overhead, we only trace the representative particle that has a long execution time. Our methodology for selecting these representative particles is outlined as follows:  We initially perform experiments without tracing the path of any particles. By analyzing the log files containing particle status data, we can identify the particle with the longest execution time in the first experiment, such as $p_1$. Subsequently, a second experiment is conducted with the particle tracing enabled, and $p_1$ is designated as the particle to be traced. The $p_1$ in the second experiment might not be the longest one because of the asynchronous communication\footnote{Asynchronous MPI communication can not guarantee the same sequence of particle received by each rank.}, but it is a representative one with a long execution time.
+
+In Figure~\ref{fig:particle_long_exec:a}, Gantt charts illustrate particles with a long execution time for all data sets adopted in this study. These visualizations are based on scenarios involving $128$ blocks and $2000$ advection steps. The colored bars within the charts correspond to distinct compute rank IDs. It is worth noting that when Gantt charts are relatively short in length, precision can be compromised. For instance, in Figure~\ref{fig:particle_long_exec:b}, a zoomed-in view of the Gantt chart for the Hydraulics dataset offers a more detailed perspective.
+
+\begin{figure}[ht]
+\centering
+\subfigure{
+\includegraphics[height=35mm]{./figs/Astro-pingpong}
+}
+\hspace{5mm}
+\subfigure{
+\includegraphics[height=35mm]{./figs/Clover-pingpong}
+}
+\caption{Examples of a particle that ping pongs in the Supernova and Cloverleaf3D dataset. The long execution particles are trapped into a vortex crossing two adjacent data blocks.}
+\label{fig:example_pingpong}
+\end{figure}
+
+An insightful observation derived from Figure~\ref{fig:particle_long_exec:a} is the occurrence of particles passing back and forth between two adjacent compute ranks. In particular, for Supernova and CloverLeaf3D, the long execution takes more than half of the whole execution on advecting particles between two blocks. This evaluation results indicate that removing long execution particles passing through two adjacent data blocks has the potential to improve the balance of workloads for particles, ultimately leading to a reduction in the overall execution time of particle advection. To explore and substantiate this hypothesis, we present relevant solutions in Subsection~\ref{discus:pingpong} as part of our discussion for the proof of concept.
+
+
+Another observation stemming from Figure~\ref{fig:particle_long_exec:a} is the existence of wait time for long execution particles. Each time when a tracing particle moves to a new block, it introduces extra wait time and overhead, such as getting particles and small advection steps closing to boundary. The length of accumulated wait time is influenced by configurations of asynchronous MPI protocol used in the study. The associated protocol decompose message into several small packets with fixed length, and the number of alive \texttt{MPI\_Irecv} (termed by ``receivers'' in this study) remains constant during the particle execution. The particles stored in message will be extracted and advected only when all packets are received by a receiver.
+
+Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, and other overhead on average (three runs) for a long execution particle.  The Supernova data set is adopted in this experiment, and the number of receivers changes from $64$ to $1024$. There is a tradeoff between accumulated wait time, accumulated advection time, and other overhead. When we use a large number of receivers, such as $1024$, the message will be received within fewer iterations in receivers, resulting in a reduction of accumulated wait time. However, the size of the particle group and the targeted particle increases, leading to more accumulated advection time and other overhead.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[height=50mm]{./figs/ParticleLongExec/SupernovaChangeRecvs.pdf}
+\caption{The accumulated time for different stages of long execution time of Supernova data set when there are $128$ blocks and $2000$ steps.}
+\label{fig:chage_recv}
+\end{figure}
+
+
+\subsubsection{Statistics of alive particles}
+
+\begin{figure*}[ht]
+\centering
+\subfigure[Tokamak]{\label{fig:particle_scatter:astro}  \includegraphics[height=36mm]{./figs/ParticleTermination/particles_all_dots_fusion.A.b128.n4.r128.B_p5000_s2000.png}}
+\subfigure[Supernova]{\label{fig:particle_scatter:astro}  \includegraphics[height=36mm]{./figs/ParticleTermination/particles_all_dots_astro.A.b128.n4.r128.B_p5000_s2000.png}}
+\subfigure[Hydraulics]{\label{fig:particle_scatter:astro}  \includegraphics[height=36mm]{./figs/ParticleTermination/particles_all_dots_fishtank.A.b128.n4.r128.B_p5000_s2000.png}}
+\subfigure[CloverLeaf3D]{\label{fig:particle_scatter:astro}  \includegraphics[height=36mm]{./figs/ParticleTermination/particles_all_dots_clover.A.b128.n4.r128.B_p5000_s2000.png}}
+\caption{Scatter plot of particle when they are terminated. There are $128$ ranks and $2000$ advection steps. The $x$ axis represents the ratio of particle active time to the particle advection execution time. The $y$ axis represents the number of traveled blocks for each particle. The denser colored regions represents more number of terminated particles. The larger circle corresponds to a larger accumulated group size when particle terminates.}
+\label{fig:particle_scatter}
+\end{figure*}
+
+
+% put this first, and then particle leaving time
+\begin{figure}[ht]
+\centering
+\subfigure[Tokamak]{\label{fig:particle_num:fusion}  \includegraphics[height=26mm]{./figs/ParticleTermination/existing_particles_fusion.A.b128.n4.r128.B_p5000_s2000}}
+\subfigure[Supernova]{\label{fig:particle_num:astro}  \includegraphics[height=26mm]{./figs/ParticleTermination/existing_particles_astro.A.b128.n4.r128.B_p5000_s2000}}
+\subfigure[Hydraulics]{\label{fig:particle_num:fishtank}  \includegraphics[height=26mm]{./figs/ParticleTermination/existing_particles_fishtank.A.b128.n4.r128.B_p5000_s2000}}
+\subfigure[CloverLeaf3D]{\label{fig:particle_num:astro}  \includegraphics[height=26mm]{./figs/ParticleTermination/existing_particles_clover.A.b128.n4.r128.B_p5000_s2000}}
+
+% Maybe not show the synthetic case, its histogram is similar to Tokamak, and the layout is better for 4 figures than 5 figures
+%\subfigure[Synthetic]{\label{fig:particle_num:astro}  \includegraphics[height=25mm]{./figs/ParticleTermination/existing_particles_syn.A.b128.n4.r128.B_p5000_s2000}}
+
+\caption{The colored bars represent number of terminated particles when using $128$ ranks and $2000$ advection steps. The blue curve represents number of available particles in the current time slot.}
+\label{fig:particle_num}
+\end{figure}
+
+The previous subsection discusses the execution path of long execution particles, while the current subsection presents statistics for all particles. Figure~\ref{fig:particle_scatter} provides a holistic view of statistics for all particles when they terminate. In particular, we sample the particle with sample rate $200$ and scatter associated particle statistics in the figure. For the Tokamak data set,  the number of traversed blocks remains constant at the half stage of particle execution; the long execution particles are mainly caused by the large size of the particle group. The Supernova data set indicates that both the large number of traversed blocks and group size can contribute to the long execution time. Intriguingly, particles terminating at around $60\%$ of execution time, despite sharing a similar number of traversed blocks with the particle terminating at around $100\%$ of execution time, demonstrate a smaller group size and consequently less execution time. In addition, Hydraulics and CloverLeaf3D data sets also indicate that the particles having the longest execution time are caused by a large number of traversing blocks and accumulated group size. These results are aligned with the theoretical consideration discussed in subsection~\ref{subsec:model:particle}.
+
+
+Figure~\ref{fig:particle_num} further illustrates the number of terminated particles with the change of time. The colored bar represents the number of terminated particles for each time slot, and the blue colored curve represents the number of existing particles. For Tokamak, Supernova, and Hydraulics data sets, the number of alive particles drops quickly at the early stage of the execution and then decreases gradually till the end of the particle advection. For CloverLeaf3D, the number of alive drops to $100,000$ particles and maintains this level for a long time till the end of the execution.
+
+
+%\subsection{Reasons for poor performance}
+
+
+%\begin{itemize}
+%    \item Participation rates.
+%    \begin{itemize}
+%        \item Story: problem exists, gets worse at scale for many data-sets.
+%        \item Gantt charts for 2 cases and participation plot
+%        \item Table with percentages
+%        \item summary chart: Astro: x= numsteps, y= participation. show lines for 8,16,32,64,128,... (similar to figure 3)
+%        \item insert discussion from slides on what to discuss here.
+%    \end{itemize}
+%    \item why the participation is so bad. Item 1 is ping pong.
+%    \item Ping pong
+%    \begin{itemize}
+%        \item show traces of codes, discuss paterns
+%        \item rank and particle gantt charts
+%        \item Astro has LOTS of ping pong particles. (rank particle , step charts)
+%        \item how it appears / disappears with num blocks. Show gantt chart at 8 ranks, 16, compared to 128. Consider the other charts if needed. (final rank)
+%    \end{itemize}
+%\end{itemize}
+
+
+%Two problems exist. participation, ping pong.
+%ping pong and number of blocks. astro vs. fusion/synthetic
+
+%Discuss the magnitude. how bad it hurts.

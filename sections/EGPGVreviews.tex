@@ -1,0 +1,179 @@
+\section{Reviews}
+
+
+\begin{itemize}
+    \item \textbf{R4- Summary Review}
+    \begin{itemize}
+        \item Finding that seed distribution impacts performance is obvious
+    \item test cases too narrow to draw conclusions
+    \end{itemize}
+    
+    \item {R1 - reject}
+    \begin{itemize}
+        \item Lack of contribution. Authors overstate their findings.
+        \item No surprising results.
+        \item The magnitude of the numbers are not obvious but not surprising
+        \item What should we do with this information? What is the followup research? What changes should be made?
+    \end{itemize}
+
+    \item {R2 - Borderline}
+    \begin{itemize}
+        \item Positive: Findings of sensitivity to inputs
+        \item results are not that surprising, but the magnitude of badness is surprising.
+        \item Location of the boxes need to be explored and impact on participation need to be better explored (discussion on Fig 2 and 3)
+        \item Interesting result for the community but needs some more detailed analysis.
+        \item good suggestions re: execution times and how much this matters at small scale.
+    \end{itemize}    
+
+    \item {R3- argue for accepting}
+    \begin{itemize}
+        \item Contributions of the paper are good....
+        \item plot clarity on x-axes in figures 3,4
+    \end{itemize}    
+\end{itemize}
+
+
+\subsection{Summary Review}
+I see the basic idea of good experiments for comparing used algorithms as valuable, but the contribution of this publication is rather limited as it only describes two implementations and is tested on a single computer without changing parameters there. So no general conclusion may be drawn from the work.
+
+The outcome that the speedup depends on the initial distribution of particles is nothing impressive. The quality would improve if the dependency could be formulated in a way that help to speed up the algorithms.
+
+Summary Recommendation:
+Probably reject: The reviewers argue for rejection.
+Summary Review Text:
+All reviewers agree that the contribution of the paper is limited and the results rather obvious.
+A larger study with a broader set of dataset may be beneficial for the community, but the publication is not there, yet.
+
+
+
+\subsection{R4 - coordinator}
+
+Reviewer 4 (coordinator)
+Overall Rating:
+Borderline: The strengths and weaknesses balance for this paper.
+
+Expertise: Knowledgeable
+
+Summary Review:
+The authors perform timing tests on two spatial distributions of the algorithm workload for particle advection.
+
+Contribution:
+The contribution consists of experiments with comparing two techniques by measuring the performance of particle advection.
+The contribution is valuable but rather limited to this special algorithm and I am not sure whether general assumptions can be drawn from those experiments.
+
+Clarity of Exposition:
+The exposition is clear.
+
+Technical Soundness:
+The procedure is technically sound, but rather limited to the special case as described in the contribution section of this review.
+
+Quality of References:
+Important references are present.
+Reproducibility:
+The paper could be reproduced as is.
+Evaluation:
+
+Explanation of Recommendation [Regular Submission]
+I see the basic idea of good experiments for comparing used algorithms as valuable, but the contribution of this publication is rather limited as it only describes two implementations and is tested on a single computer without changing parameters there. So no general conclusion may be drawn from the work.
+
+The outcome that the speedup depends on the initial distribution of particles is nothing impressive. The quality would improve if the dependency could be formulated in a way that help to speed up the algorithms.
+
+Summary Recommendation:
+Probably reject: The reviewers argue for rejection.
+Summary Review Text:
+All reviewers agree that the contribution of the paper is limited and the results rather obvious.
+A larger study with a broader set of dataset may be beneficial for the community, but the publication is not there, yet.
+
+
+\subsection{R1}
+Reviewer 1 (committee member)
+Overall Rating [Regular Submission]
+Probably reject: I would argue for rejecting this paper.
+Expertise [Regular Submission]
+Expert
+Summary [Regular Submission]
+In this paper, the authors compare the effects of different seed strategies for particles when parallelizing particle advection with the POD method.
+Contribution [Regular Submission]
+Lack of contribution is my crucial criticism of the submission. See below.
+Clarity of Exposition [Regular Submission]
+The paper is written well and easy to read.
+Technical Soundness [Regular Submission]
+Within its limited scope the paper is sound.
+Quality of References [Regular Submission]
+For a short paper, the references are adequate.
+Reproducibility [Regular Submission]
+It should be straight forward to reproduce the results.
+Evaluation [Regular Submission]
+I think the authors overstate the importance of their findings.
+Explanation of Recommendation [Regular Submission]
+Lack of contribution is my crucial criticism of the submission. I have a hard time understanding the contribution of the paper. Mostly, the results make sense, but nothing reported in the paper is surprising, and the results appear trivial to me and are very much what I would expect. Of course, the exact figures (utilization percentages) are not obvious, but the order of the numbers will hardly surprise people familiar with the topic. So my question is simply: Who will benefit from this result? What follow-up research will be possible? What systematic changes in existing approaches can be made to the existing software/hardware based on these findings? So far, my answer would be "none" to all of the questions above.
+
+Besides my big conceptual concern raised above, I'm surprised that the authors used such small datasets. How can you be sure that your results remain valid with real datasets?
+
+There are a few minor issues that can be fixed easily. The definition of the rank participation is a bit inconsistent. In the introduction it is defined as a quotient, explicitly saying that range is between 1/Nt and 1 but the rest of the paper uses percentages. This is no big deal but I would constantly use percentages.
+"Table 1 shows the average participate rate by data ... " should be "Table 1 shows the average participation rate by data..."
+
+
+\subsection{R2}
+Reviewer 2 (committee member)
+Overall Rating [Regular Submission]
+Borderline: The strengths and weaknesses balance for this paper.
+Expertise [Regular Submission]
+Knowledgeable
+Summary [Regular Submission]
+This article provides benchmarks of PoD approaches for particle advection algorithms, focusing on the CPU participation in a distributed environment and how it evolves regarding several parameters. The focus is set on the inherent algorithmic properties and thus the authors tries to remove most external problems, arising due to network infrastructure, jobs concurrency or data movement to the GPU.
+Contribution [Regular Submission]
+Thanks to theirs benchmarks, the authors have found that PoD approaches are sensitive to the initial seed distribution with a spectacular drop of performance for smaller seed distribution, especially for data set where these particles converge. Even is this conclusion goes into what some could expect regarding these kind of algorithms, the effect may be more impactful than initially though and is quantitatively measured here.
+Clarity of Exposition [Regular Submission]
+The article is well written as well as well illustrated. Contribution are clearly stated.
+As we will see later, some parameters are chosen but not necessarily completely justified.
+There is a minor suggestion regarding on confusing time operation that will be given in the last paragraph of this review.
+Technical Soundness [Regular Submission]
+The article is technically sound. OK.
+Quality of References [Regular Submission]
+Citation for important terms are present, previous work discussed. OK.
+Reproducibility [Regular Submission]
+The amount of details given is sound, but there some missing information that would be required for reproducibility. Without going up to the Guix like reproducibility, the source of the benchmark would be a great addition to allow one to have a look at some specific details. For example, in the case of the Box 50 / 25 / 10 / 5 (which drives the conclusion), it is not clearly stated where this boxes are initially located. From the Figure 2, it would seems the Box 10 is in a single rang initially as we see the workload going from rank to rank almost sequentially, but in Figure 3, the initial workload is often more that one rank even for Box 50 / 25 and even in some cases for 10. This is an important point.
+Evaluation [Regular Submission]
+Previous work is discussed, no comparison with other existing analogous benchmark.
+Explanation of Recommendation [Regular Submission]
+As already stated, I think the conclusion of this article is interesting for the community as it emphasize where looking for improvement would be relevant for these kind of widely used algorithm. However there are several points that would need to be addressed in my opinion:
+
+* Execution times are really small. At this scales, lots of small things may impact the result time (context switch, process launching, ... ) This is of course mitigated by the large averaging of several simulations, but sub-second benchmark may not be as reliable. Could we have some discussion about the internal variation of execution times ? The standard deviation and min / max time for example, that would help decide if those timing are relevant.
+* As stated earlier, the smaller box play an important role in the conclusion, unfortunately the box disposition is not clearly stated so it is not clear how many ranks have jobs in the initial steps. This may not be so impactful after a large number of time-step anyway.
+* I like how the datasets seems to lead to various behavior regarding the particles, could we have a small metrics on the convergence / divergence of the particles ?
+
+Minor remarks:
+
+It is stated that box larger than $64 ^ 3$ would harm efficiency, could we have a short word on why ?
+
+On the result part, we have a 80.1% which becomes 0.81 (typo)
+On this part, we have some confusing computation. If there is a 0.80 efficiency, a 100% efficient algorithm would be 100 / 80 = 1.25 times faster. I find the current explanation a bit confusing here.
+
+\subsection{R3}
+
+Reviewer 3 (committee member)
+Overall Rating [Regular Submission]
+Probably accept: I would argue for accepting this paper.
+Expertise [Regular Submission]
+Knowledgeable
+Summary [Regular Submission]
+The paper presents a performance study of the parallelize over data particle advection approach, evaluating the efficiency of this widely used technique. The study is performed on a number of different data sets, different initial particle seed configurations, and advection durations, providing a detailed evaluation of the method’s performance. The resulting load imbalance is reported for these different configurations, providing motivation for use and research of other methods. While the evaluation is run on only 8 cores this is fine, as increasing the core count/distributed run size would only increase load imbalance issues further.
+Contribution [Regular Submission]
+The contribution of the paper is the detailed performance evaluation of a known and widely used algorithm. This contribution of a detailed study/performance results seems fine for a short paper, providing a data point for other research.
+Clarity of Exposition [Regular Submission]
+The paper is well written
+Technical Soundness [Regular Submission]
+The implementation and evaluation seem to be sound.
+Quality of References [Regular Submission]
+The references seem fine for a short paper.
+Reproducibility [Regular Submission]
+The approach is well known and evaluation well described such that it should be easy to reproduce the study.
+Evaluation [Regular Submission]
+The evaluation is thorough and is the main contribution of the paper. A large number of data sets, seed configurations, and advection durations are evaluated, with detailed results reported for each configuration to inform other researchers.
+
+To make the advection over time results plots easier to read it may be worthwhile to not plot the timestamp value as a numerical value along the x-axis in Figures 3 \& 4, as this has the effect of squishing the low advection time results together and making them hard to read. These time values could instead be plotted as discrete “labels” to space them evenly along the x axis.
+Explanation of Recommendation [Regular Submission]
+The detailed performance study of a widely used algorithm contributed by this short paper is a useful contribution to the literature to provide a data point for other researchers, and is sufficient for a short paper. Thus, I lean to accept.
+
+Return to submission and reviews
