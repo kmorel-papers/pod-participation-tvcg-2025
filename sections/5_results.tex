@@ -1,13 +1,15 @@
 \section{Results}
 \label{sec:results}
-%Outline:
-%- POD on a bunch of data, workloads
-%- general timings. discussion on scalability
-%- participation rates
-%-- these are really bad.
-%-- gantt charts (dive down, astro/clover)
-
-%Two problems exist. Participation and ping pong.
+% Outline-
+% - Rank centric
+% - - Time, weak scaling.
+% - - Gantt charts
+% - - table of percentages ** Add **
+% - - participation rates
+% - Particle centric
+% - - long particle gantt
+% - - ping pong
+% - - alive particle statistics
 
 This section presents evaluation results for metrics discussed in Section~\ref{sec:model}. In particular, Subsection~\ref{subsec:sca} discusses scalability for different workloads. In Subsection~\ref{subsec:participation}, we illustrate the participation rate for evaluated workloads. Then we show particles' status when they terminate for evaluated workloads in Subsection~\ref{subsec:pstatus}.
 
@@ -77,7 +79,7 @@ The weak scale efficiency of the evaluated data sets is illustrated in Figure~\r
 
 Figure~\ref{fig:results:scale:eff} illustrates the poor weak efficiency of evaluated data sets. To identify underlying factors causing the low efficiency performance, we use Gantt charts to show detailed behaviours for each process during the particle advection.
 
-Figure~\ref{fig:results:gant} presents Gantt charts derived from five data sets, each consisting of $128$ ranks and $2000$ advection steps. In these visualizations, blue regions represent the advection time, the red regions account for both wait time and communication time, and the white region represents other associated overhead. In particular, the Gantt charts for Supernova and CloverLeaf3D data sets reveal the presence of ranks with a significantly longer execution time than others. These ranks with a long execution time cause the work unbalances and low weak scale efficiency. Conversely, Gantt charts from the remaining three data sets show more balanced workloads throughout the particle execution. To quantitatively assess the varying degree of each rank's involvement in particle advection processing over time, a suitable metric needs to be developed further.
+Figure~\ref{fig:results:gant} presents Gantt charts derived from five data sets, each consisting of $128$ ranks and $2000$ advection steps. In these visualizations, blue regions represent the advection time, the red regions account for both wait time and communication time, and the white region represents other associated overhead. In particular, the Gantt charts for Supernova and CloverLeaf3D data sets reveal the presence of ranks with a significantly longer execution time than others. These ranks with a long execution time cause the work imbalances and low weak scale efficiency. Conversely, Gantt charts from the remaining three data sets show more balanced workloads throughout the particle execution. To quantitatively assess the varying degree of each rank's involvement in particle advection processing over time, a suitable metric needs to be developed further.
 
 
 To evaluate the how each rank participates the computation stage of particle advection, we explore the \emph{rank participation} of the asynchronous POD particle advection algorithm.
@@ -135,12 +137,12 @@ The aggregated rank participation rates are shown in Figure~\ref{fig:summary_RP}
 \subsection{Particle statistics}
 \label{subsec:pstatus}
 
-\subsubsection{Long execution particles}
+\subsubsection{Long running particles}
 
 \begin{figure}[ht]
 \centering
 \label{fig:particle_long_exec}
-\subfigure[Long execution particle for evaluated data sets]{
+\subfigure[Long running particle for evaluated data sets]{
 \label{fig:particle_long_exec:a}
 \includegraphics[height=50mm]{./figs/ParticleLongExec/particle_gantt_five_datasets.png}
 }
@@ -194,7 +196,7 @@ The aggregated rank participation rates are shown in Figure~\ref{fig:summary_RP}
 
 
 
-Evaluation results shown in Subsection~\ref{subsec:participation} reveals the degrees of workload unbalance across evaluated data sets. As model analysis in section~\ref{subsec:model:particle}, investigating particles with long execution time can offers insights about why some particles take longer execution time than others.
+Evaluation results shown in Subsection~\ref{subsec:participation} reveals the degrees of workload imbalance across evaluated data sets. As model analysis in section~\ref{subsec:model:particle}, investigating particles with long execution time can offers insights about why some particles take longer execution time than others.
 Since tracing the path for all particles will introduce a large overhead, we only trace the representative particle that has a long execution time. Our methodology for selecting these representative particles is outlined as follows:  We initially perform experiments without tracing the path of any particles. By analyzing the log files containing particle status data, we can identify the particle with the longest execution time in the first experiment, such as $p_1$. Subsequently, a second experiment is conducted with the particle tracing enabled, and $p_1$ is designated as the particle to be traced. The $p_1$ in the second experiment might not be the longest one because of the asynchronous communication\footnote{Asynchronous MPI communication can not guarantee the same sequence of particle received by each rank.}, but it is a representative one with a long execution time.
 
 In Figure~\ref{fig:particle_long_exec:a}, Gantt charts illustrate particles with a long execution time for all data sets adopted in this study. These visualizations are based on scenarios involving $128$ blocks and $2000$ advection steps. The colored bars within the charts correspond to distinct compute rank IDs. It is worth noting that when Gantt charts are relatively short in length, precision can be compromised. For instance, in Figure~\ref{fig:particle_long_exec:b}, a zoomed-in view of the Gantt chart for the Hydraulics dataset offers a more detailed perspective.
@@ -208,16 +210,16 @@ In Figure~\ref{fig:particle_long_exec:a}, Gantt charts illustrate particles with
 \subfigure{
 \includegraphics[height=35mm]{./figs/Clover-pingpong}
 }
-\caption{Examples of a particle that ping pongs in the Supernova and Cloverleaf3D dataset. The long execution particles are trapped into a vortex crossing two adjacent data blocks.}
+\caption{Examples of a particle that ping pongs in the Supernova and Cloverleaf3D dataset. The long running particles are trapped into a vortex crossing two adjacent data blocks.}
 \label{fig:example_pingpong}
 \end{figure}
 
-An insightful observation derived from Figure~\ref{fig:particle_long_exec:a} is the occurrence of particles passing back and forth between two adjacent compute ranks. In particular, for Supernova and CloverLeaf3D, the long execution takes more than half of the whole execution on advecting particles between two blocks. This evaluation results indicate that removing long execution particles passing through two adjacent data blocks has the potential to improve the balance of workloads for particles, ultimately leading to a reduction in the overall execution time of particle advection. To explore and substantiate this hypothesis, we present relevant solutions in Subsection~\ref{discus:pingpong} as part of our discussion for the proof of concept.
+An insightful observation derived from Figure~\ref{fig:particle_long_exec:a} is the occurrence of particles passing back and forth between two adjacent compute ranks. In particular, for Supernova and CloverLeaf3D, the long execution takes more than half of the whole execution on advecting particles between two blocks. This evaluation results indicate that removing long running particles passing through two adjacent data blocks has the potential to improve the balance of workloads for particles, ultimately leading to a reduction in the overall execution time of particle advection. To explore and substantiate this hypothesis, we present relevant solutions in Subsection~\ref{discus:pingpong} as part of our discussion for the proof of concept.
 
 
-Another observation stemming from Figure~\ref{fig:particle_long_exec:a} is the existence of wait time for long execution particles. Each time when a tracing particle moves to a new block, it introduces extra wait time and overhead, such as getting particles and small advection steps closing to boundary. The length of accumulated wait time is influenced by configurations of asynchronous MPI protocol used in the study. The associated protocol decompose message into several small packets with fixed length, and the number of alive \texttt{MPI\_Irecv} (termed by ``receivers'' in this study) remains constant during the particle execution. The particles stored in message will be extracted and advected only when all packets are received by a receiver.
+Another observation stemming from Figure~\ref{fig:particle_long_exec:a} is the existence of wait time for long running particles. Each time when a tracing particle moves to a new block, it introduces extra wait time and overhead, such as getting particles and small advection steps closing to boundary. The length of accumulated wait time is influenced by configurations of asynchronous MPI protocol used in the study. The associated protocol decompose message into several small packets with fixed length, and the number of alive \texttt{MPI\_Irecv} (termed by ``receivers'' in this study) remains constant during the particle execution. The particles stored in message will be extracted and advected only when all packets are received by a receiver.
 
-Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, and other overhead on average (three runs) for a long execution particle.  The Supernova data set is adopted in this experiment, and the number of receivers changes from $64$ to $1024$. There is a tradeoff between accumulated wait time, accumulated advection time, and other overhead. When we use a large number of receivers, such as $1024$, the message will be received within fewer iterations in receivers, resulting in a reduction of accumulated wait time. However, the size of the particle group and the targeted particle increases, leading to more accumulated advection time and other overhead.
+Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, and other overhead on average (three runs) for a long running particle.  The Supernova data set is adopted in this experiment, and the number of receivers changes from $64$ to $1024$. There is a tradeoff between accumulated wait time, accumulated advection time, and other overhead. When we use a large number of receivers, such as $1024$, the message will be received within fewer iterations in receivers, resulting in a reduction of accumulated wait time. However, the size of the particle group and the targeted particle increases, leading to more accumulated advection time and other overhead.
 
 \begin{figure}[ht]
 \centering
@@ -255,7 +257,7 @@ Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, a
 \label{fig:particle_num}
 \end{figure}
 
-The previous subsection discusses the execution path of long execution particles, while the current subsection presents statistics for all particles. Figure~\ref{fig:particle_scatter} provides a holistic view of statistics for all particles when they terminate. In particular, we sample the particle with sample rate $200$ and scatter associated particle statistics in the figure. For the Tokamak data set,  the number of traversed blocks remains constant at the half stage of particle execution; the long execution particles are mainly caused by the large size of the particle group. The Supernova data set indicates that both the large number of traversed blocks and group size can contribute to the long execution time. Intriguingly, particles terminating at around $60\%$ of execution time, despite sharing a similar number of traversed blocks with the particle terminating at around $100\%$ of execution time, demonstrate a smaller group size and consequently less execution time. In addition, Hydraulics and CloverLeaf3D data sets also indicate that the particles having the longest execution time are caused by a large number of traversing blocks and accumulated group size. These results are aligned with the theoretical consideration discussed in subsection~\ref{subsec:model:particle}.
+The previous subsection discusses the execution path of long running particles, while the current subsection presents statistics for all particles. Figure~\ref{fig:particle_scatter} provides a holistic view of statistics for all particles when they terminate. In particular, we sample the particle with sample rate $200$ and scatter associated particle statistics in the figure. For the Tokamak data set,  the number of traversed blocks remains constant at the half stage of particle execution; the long running particles are mainly caused by the large size of the particle group. The Supernova data set indicates that both the large number of traversed blocks and group size can contribute to the long execution time. Intriguingly, particles terminating at around $60\%$ of execution time, despite sharing a similar number of traversed blocks with the particle terminating at around $100\%$ of execution time, demonstrate a smaller group size and consequently less execution time. In addition, Hydraulics and CloverLeaf3D data sets also indicate that the particles having the longest execution time are caused by a large number of traversing blocks and accumulated group size. These results are aligned with the theoretical consideration discussed in subsection~\ref{subsec:model:particle}.
 
 
 Figure~\ref{fig:particle_num} further illustrates the number of terminated particles with the change of time. The colored bar represents the number of terminated particles for each time slot, and the blue colored curve represents the number of existing particles. For Tokamak, Supernova, and Hydraulics data sets, the number of alive particles drops quickly at the early stage of the execution and then decreases gradually till the end of the particle advection. For CloverLeaf3D, the number of alive drops to $100,000$ particles and maintains this level for a long time till the end of the execution.

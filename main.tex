@@ -27,7 +27,8 @@
 %%author comment commands
 \definecolor{red}{rgb}{1, 0, 0}
 \newcommand\dave[1] {\textcolor{red}{\textbf{Dave: #1}}}
-\newcommand\ken[1] {\textcolor{red}{\textbf{Ken: #1}}}
+\newcommand\ken[1] {\textcolor{purple}{\textbf{Ken: #1}}}
+\newcommand\james[1] {\textcolor{orange}{\textbf{James: #1}}}
 
 \hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
 % updated with editorial comments 8/9/2021
@@ -42,10 +43,11 @@
 
 \author{
 % Double check author list
-    \IEEEauthorblockN{Zhe Wang\IEEEauthorrefmark{1}\IEEEauthorrefmark{5}, Dave Pugmire\IEEEauthorrefmark{1}\IEEEauthorrefmark{5}, Kenneth Moreland\IEEEauthorrefmark{1}, Matthew Larsen\IEEEauthorrefmark{2}, James Kress\IEEEauthorrefmark{3}, Hank Childs\IEEEauthorrefmark{4}}
+    \IEEEauthorblockN{Zhe Wang\IEEEauthorrefmark{1}\IEEEauthorrefmark{5},, Kenneth Moreland\IEEEauthorrefmark{1}, Matthew Larsen\IEEEauthorrefmark{2}, James Kress\IEEEauthorrefmark{3}, Hank Childs\IEEEauthorrefmark{4},
+     David Pugmire\IEEEauthorrefmark{1}\IEEEauthorrefmark{5}}
     \\\IEEEauthorblockA{\IEEEauthorrefmark{1} Oak Ridge National Laboratory, Oak Ridge, TN, USA \\\ }
     \IEEEauthorblockA{\IEEEauthorrefmark{2}Luminary Cloud, Inc., CA, USA \\\ }
-    \IEEEauthorblockA{\IEEEauthorrefmark{3} King Abdullah University of Science and Technology \\\ }
+    \IEEEauthorblockA{\IEEEauthorrefmark{3} King Abdullah University of Science \& Technology (KAUST), Saudi Arabia \\\ }
     \IEEEauthorblockA{\IEEEauthorrefmark{4}University of Oregon, Eugene, OR, USA \\\ }
     \IEEEauthorblockA{\IEEEauthorrefmark{5}These authors contributed equally to this work.}
 
@@ -76,10 +78,9 @@ Particle advection is one of the foundational algorithms for visualization and a
 Achieving efficient performance of distributed memory particle advection is notoriously difficult.
 Because of its simplicity and minimized movement of large vector field data, the \emph{Parallelize over Data} (POD) algorithm has become a de facto standard.
 In this paper, we explore the efficiency of the asynchronous POD algorithm based on a production-ready library across several representative workloads.
-Our investigation uncovers that as the number of processes increases on a large scale, the imbalances within the POD algorithm can lead to substantial adverse effects. 
-To quantify such imbalances in the asynchronous POD, we introduce the concept of \emph{rank participation rate} within this paper.
-Furthermore, we identify two factors undermining the efficiency of asynchronous POD: the first is the presence of ping-pong particles (particles passing back and forth between adjacent data blocks in high frequency); the second is the wait time for long execution particles.
-Additionally, we described solutions for the proof of concepts aimed at enhancing overall performance of asynchronous POD.
+Our investigation uncovers that as the number of processes increases on a large scale, the imbalances within the POD particle advection can lead to substantial adverse effects such as increasing algorithm's execution time and wasting computing resources.
+To quantify such imbalances in the asynchronous POD, we introduce the concept of \emph{rank participation} within this paper.
+Furthermore, we identify two factors undermining the efficiency of asynchronous POD: the first is the large group size along advection path for long execution particles; the second is presence of ping-pong particles (particles passing back and forth between adjacent data blocks in high frequency). Additionally, we described solutions for the proof of concepts aimed at enhancing overall performance of asynchronous POD.
 \dave{Revisit this once the paper is finalized.}
 %A wise block allocation strategy can be helpful to improve the resource utilization efficiency for POD running in a loosely coupled \emph{in situ} manner. We also found that the loosely coupled \emph{in situ} POD algorithm needs to handle ping-pong particles (particles passing back and forth between adjacent blocks in high frequency) in a more efficient way to continue improving the performance of \emph{in situ} particle advection.
 
@@ -104,7 +105,8 @@ Scientific Visualization, Particle Advection,  Parallel over Data
 \input{sections/2_related}
 \input{sections/3_model}
 \input{sections/4_exp_overview}
-\input{sections/5_results}
+%\input{sections/5_results}
+\input{sections/5-1_results}
 %\input{sections/results-EGPGV}
 \input{sections/6_discussion}
 \input{sections/7_conclusions}
@@ -113,13 +115,21 @@ Scientific Visualization, Particle Advection,  Parallel over Data
 
 
 % TODO lists
-% update Fig3 using weak scale efficiency figure, double check the data to make sure it makes sense
-% adding more contents in discussion about wait time section
-% scope the code implementation, this is only the POD based on vtkm, maybe other pod code have better optimization for the comm
-% addding more load imbalance paper and reorganize the intro, do not go to insitu too guickly just put in situ as one solution or use case that is influenced by load unbalance, discussing realted works for solving the load unbanlancing, then insitu
 
-% put some results to show that the collected data match with the equation for the equations from partilce's view
-% adding new figures that shows how to remove the load unbalance in the last section
+% Improve table 2, come up with a good solution for representing it, Np, separate column, before overhead, use second at the last column, use alive time, update column titles (updated)
+
+
+% explain how the term in equation 2 is measured
+
+% Why hydraulics so fast, figure 13 can show some ideas, number of active particles is more than hydaulics, hydraulics, a lot of them drops, few of hydaulics goes to the maxstep, these can reveal some underlying reasons
+
+% Figure 8 
+% I propose title becomes "Total number of advection steps" and each data point gets a dot. differenc color,  adding dots for each exp (updated)
+
+% Update figure 14 and figure 15, fix the title, style etc
+
+% Improve figure 11
+
 % adding several GPU runs?
 
 

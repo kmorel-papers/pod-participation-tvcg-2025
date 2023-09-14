@@ -1,67 +1,70 @@
 \section{Introduction}
 
 Particle advection is a foundational algorithm for the visualization and analysis of flow fields.
-Particle advection in scientific visualization starts with a vector field representing the velocity of a fluid and traces the trajectories that massless particles would take if carried by this fluid.
+Particle advection in fluid flow visualization starts with a vector field representing the velocity of a fluid and traces the trajectories that massless particles would take if carried by this fluid.
 These trajectories can be used directly to represent the flow as streamlines, but they also form the basis of numerous other flow visualization algorithms including stream surfaces \cite{Hultquist1992,Wijk1993}, Lagrangian coherent surfaces \cite{Guo2016}, and Poincar\'{e} plots \cite{Loeffelmann1998,Sanderson2010}.
 
 Tracing particles can be computationally expensive, and although the trajectories of particles are independent of each other, efficient parallel processing of trajectory computations can be difficult.
 The most common approach to parallel particle advection over distributed memory ranks (such as in an MPI job \cite{MPI}) is \emph{Parallelize over Data} (POD), which assigns a partition of the flow field
 (a ``block'') to each compute rank and pushes trajectory computation to the rank containing the particle's position.
-POD is popular because it simplifies the data distribution and execution of the algorithm, and it also minimizes data movement, which is particularly crucial for in situ visualization \cite{Sane2021}.
-It also matches the data distribution model commonly used by data parallel software frameworks for scientific visualization \cite{Moreland2013:TVCG}, so POD is the default algorithm used by scalable visualization tools such as ParaView \cite{ParaView}, VisIt \cite{VisIt} and Ascent~\cite{larsen2022ascent}.
+POD is popular because it simplifies the data distribution and execution of the algorithm, and it also minimizes data movement, which is particularly crucial for \emph{in situ} visualization \cite{Sane2021}.
+POD also matches the data distribution model commonly used by data parallel software frameworks for scientific visualization \cite{Moreland2013:TVCG}. Therefore, POD is the default algorithm used by scalable visualization tools such as ParaView \cite{ParaView}, VisIt \cite{VisIt} and Ascent~\cite{larsen2022ascent}.
 
 Although straightforward to implement and sometimes efficient, POD can become slow when algorithm configurations or data sets lead to unbalanced particle advection workloads.
+The fundamental problem with POD is that the division of work is dictated by the structure of the velocity field rather than the amount of computation to be done.
+This can occur for a variety of reasons, including the following.
+First, seed placement in a small region of the overall volume will limit the number of ranks that can participate in performing work. Additional ranks will only get work to do as the seeds propagate through the volume. This is of course dependent on the nature of the velocity field and some ranks may see little or no work.
+Second, if the velocity field contains one or more sinks, the particles will be attracted to these data blocks, and hence ranks, that contain these features.
+Even if the initial seed locations are distributed throughout the entire volume, the particles, and hence the work to advect them, become concentrated by the ranks with sink features that collect them.
+%Even if the initial seed locations are distributed throughout the entire volume, the seeds, and hence the work, will be performed by the ranks that contain the features in the velocity field.
+%\ken{Suggested change starting from ``the seeds'': the particles, and hence the work to advect them, become concentrated by the ranks with sink features that collect them.}
+% Jay, this sentence is updated
+
 %
-One well-known scenario for poor performance 
-is when particles are
-all seeded within a small region of the overall 
-volume, 
-limiting the compute ranks that can perform 
-advection steps.
+%One well-known scenario for poor performance is when particles are all seeded within a small region of the overall volume, limiting the compute ranks that can perform advection steps. Other compute ranks can only become involved in the calculation if the particles advect for long enough durations that they move into their blocks. The flip side of this scenario is where particles are initially seeded within a large region of the overall  volume, but the nature of the vector field moves the particles to all be in the same, small subset of the blocks. In this scenario, the execution starts off engaging many compute ranks, but the number engaged drops as particles dvect for longer and longer durations. This happens in practice with sinks in the flow field.
+
+A common way to identify and understand unbalanced workloads is to create a Gantt chart for the execution per rank. Breaking down the execution time on each rank to show computation, communication, and idle time provides a visual representation of the task and the overall distribution (i.e. balance or imbalance) of work (such as results shown in Figure~\ref{fig:model:rankgantt}).
+Gantt charts have been widely used for the study of particle advection~\cite{Peterka2011:IPDPS, Camp2010, Camp2013}
+and load balance optimization strategies~\cite{zhang2018dynamic,xu2022reinforcement}. However, relying solely on visual inspection becomes inefficient when dealing with large-scale experiments and when comparing results across different datasets with varied configurations.
+
+%\ken{I don't know where Figure 1 is defined in the LaTeX, but it is in a strange position. Is it supposed to be a teaser? If the formatting does not support a teaser, it is probably better to put it later where it is refereneced.}
+% Jay: the position of the figure is updated
+
+%\james{The following two sentences repeat each other. The contributions of this paper are, in this paper we...}
+% Jay: we rephreased the description
+The contributions of this paper are described below.
 %
-Other compute ranks can only become involved in
-the calculation if 
-the particles advect for long enough durations that
-they move into their blocks.
-%
-The flip side of this scenario is where
-particles are initially seeded within a large
-region of the overall volume, but the nature of
-the vector field moves the particles to all
-be in the same, small subset of the blocks.
-%
-In this scenario, the execution starts off
-engaging many compute ranks, but the number
-engaged drops as particles advect for
-longer and longer durations.
-%
-This happens in practice with sinks in the flow field.
+We introduce a novel metric called \emph{rank participation} to effectively quantify the evolving workload imbalances of particle advection over time. This metric serves as an efficient tool for measuring the degree of associated imbalance between different workloads on the same dataset as well as among different datasets. We additionally introduce the concept of \emph{aggregated rank participation} to facilitate the comparison of workload imbalances across diverse datasets and their associated settings.
+The challenges of the POD algorithm at scale are well known~\cite{EuroVisSTAR2023}.
+In using these metrics we find that the POD algorithm can be efficient for some select cases, but that that the participation rates are much worse than expected for the majority  of the configurations we tried.
 
-%the measurement of the load unbalance, distinguish the performance model for execution time and the unbalanced
-Typical identification of unbalance for particle advection is to break down each rank's execution into distinct stages, such as computation and communication, and then construct individual Gantt charts for each rank. By aligning Gantt charts for each rank, we can visually identify the degree of unbalance within the particle advection and the ranks that run for a long time. Gantt charts that provide execution insights for each rank are commonly employed in related works discussing the performance evaluation of particle advection~\cite{Peterka2011:IPDPS} and load balance optimization strategies~\cite{zhang2018dynamic,xu2022reinforcement}. However, relying solely on visual inspection becomes inefficient when dealing with large-scale experiments and when comparing results across different datasets with varied configurations.
+Once identified, it becomes imperative to understand the underlying issues to poor performance and how to avoid them.
+Using both particle- and rank-centric analysis we detect two primary factors, which to the best of our understanding have not been described in the literature.
+First, the number of particles in a group that are processed together on a rank can significantly increase the overall time.
+Second, the overhead (not the communication itself) costs of transferring particles between processes grows unexpectedly.  We have identified cases where particles repeatedly circulate among blocks (which we term as ping-pong particles in this work) and have dramatic effects on performance.
 
-In this paper, we introduce a novel metric called \emph{rank participation rate} to effectively quantify the evolving workload imbalances of particle advection over time. This metric serves as a efficient tool for measuring the degree of associated imbalance between various datasets. Moreover, we introduce the concept of \emph{aggregated participation rates} to facilitate the comparison of workload imbalances across diverse datasets and their associated settings.
-
-Upon detecting issues of workload imbalance of the particle advection for a specific dataset, it becomes imperative to uncover the root reason for these issues and how to avoid them. Through systematically analysing particles terminated at the rank with the longest execution time, we detected two primary factors causing these particles to have a longer time than others. The first factor is the large group size along the advection path each time the particle passes a block; the second factor is the number of traversing times between different blocks. To vividly illustrate these phenomena, we introduce the concept of "ping-pong effects," a metaphorical representation that indicates particles oscillating back and forth between adjacent blocks within the context of this paper. These findings can motivate the solution to optimize the particle advection and avoid the imbalance of particle advection. In summary, our contributions in this paper are:
+%Upon detecting issues of workload imbalance of the particle advection for a specific dataset, it becomes imperative to understand the cause of these issues and understand how to avoid them. Through systematically analysing particles terminated at the rank with the longest execution time, we detected two primary factors causing these particles to have a longer time than others. The first factor is the large group size along the advection path each time the particle passes a block; the second factor is the number of traversing times between different blocks. To vividly illustrate these phenomena, we introduce the concept of "ping-pong effects," a metaphorical representation that indicates particles oscillating back and forth between adjacent blocks within the context of this paper. These findings can motivate the solution to optimize the particle advection and avoid the imbalance of particle advection. In summary, our contributions in this paper are:
 
 
 
-\begin{enumerate}
+%\begin{enumerate}
+%\item We use rank participation value and aggregated rank participation to identify the imbalance of asynchronous POD particle advection algorithm. 
 
-\item We use rank participation rate and aggregated rank participation to identify the imbalance of asynchronous POD particle advection algorithm. 
-
-%\item We systematically measure the terms of the aforementioned performance model for a production ready particle advection system and use rank participation to express the magnitude of unbalance in particle advection. \ken{This feels like we are mashing together 2 related but separate concepts. The performance models and rank participation are two completely separate things and I would say measure different things. Rank participation is a measure of the load balance whereas the performance models break the runtime down to determine slowdowns.}
+%\item We systematically measure the terms of the aforementioned performance model for a production ready particle advection system and use rank participation to express the magnitude of imbalance in particle advection. \ken{This feels like we are mashing together 2 related but separate concepts. The performance models and rank participation are two completely separate things and I would say measure different things. Rank participation is a measure of the load balance whereas the performance models break the runtime down to determine slowdowns.}
 % Jay: we refine the introduction and contribution to decrease some confusions
 
 %\ken{statistics? like mean/stddev?} 
-\item After analyzing the execution phases of particles terminating at the longest execution rank, we reveal two factors causing long execution particles: the large particle group size along the integration path, and the ping-pong effects.
+%\item After analyzing the execution phases of particles terminating at the longest execution rank, we reveal two factors causing long running particles: the large particle group size along the integration path, and the ping-pong effects.
 
-\item We discuss experimental results and suggest possible strategies, with proof of concepts, to motivate the future research for alleviating the unbalance in asynchronous parallel particle advection.
+%\item We discuss experimental results and suggest possible strategies, with proof of concepts, to motivate the future research for alleviating the imbalance in asynchronous parallel particle advection.
 
-\item \dave{Contribution of particle transfer overhead needs to be discussed.}
-\end{enumerate}
+%\item \dave{Contribution of particle transfer overhead needs to be discussed.}
+%\end{enumerate}
 
-The rest of the paper is organized as follows: Section~\ref{sec:related-work} discusses the background and related work. In Section~\ref{sec:model}, we elaborate on the theoretical consideration for understanding particle execution time from the ranks's perspective and the particle's perspective. Then discuss metrics used to show the magnitude of imbalance of asynchronous POD particle advection. After presenting experimental settings in Section~\ref{sec:exp_overview}, we detail evaluation results in Section~\ref{sec:results}. In Section~\ref{sec:discussion}, we discuss approaches that can relieve the workload unbalance based on evaluation results. Lastly, we conclude the paper and discuss future work in Section~\ref{sec:con_future}.
+The rest of the paper is organized as follows: Section~\ref{sec:related-work} discusses the background and related work. In Section~\ref{sec:model}, we elaborate on the theoretical consideration for understanding particle execution time from the ranks's perspective and the particle's perspective. Section~\ref{sec:exp_overview} presents evaluation metrics and experimental settings. After this, in Section~\ref{sec:results}, we detail evaluation results. In Section~\ref{sec:discussion}, we discuss approaches that can relieve the workload imbalance based on evaluation results. Finally, we conclude the paper and discuss future work in Section~\ref{sec:con_future}.
+
+%\james{While this paragraph is probably fine, I found it odd each time I read it that the flow changed in the middle. Every sentence starts with a section except for sentence about section IV and V}
+% Jay, the paragraph is rephrased
 
 %Unbalanced workloads increases idle time of processes and decreasing resource utilization efficiency. Static~\cite{nouanesengsy2011load} and dynamic workload redistribution algorithms~\cite{} have studies to decrease the unbalance of flow field analysis based on particle advection.
 
@@ -72,7 +75,7 @@ The rest of the paper is organized as follows: Section~\ref{sec:related-work} di
 
 % (TODO) Need to talk about participation rate, long queue times, and ping pong. 
 
-%By analysing each stage of particle advection in a tightly coupled \emph{in situ} setting, this work derives \emph{rank participation rate} for measuring the imbalance of particle advection workload. By tracing particle with long execution time, we discussed how the particle traversing back and forth between adjacent blocks worsen the imbalance of particle advection. We also discusses how these discoveries can be used to design an efficient loosely coupled \emph{in situ} particle advection algorithm.
+%By analysing each stage of particle advection in a tightly coupled \emph{in situ} setting, this work derives \emph{rank participation value} for measuring the imbalance of particle advection workload. By tracing particle with long execution time, we discussed how the particle traversing back and forth between adjacent blocks worsen the imbalance of particle advection. We also discusses how these discoveries can be used to design an efficient loosely coupled \emph{in situ} particle advection algorithm.
 
 
 

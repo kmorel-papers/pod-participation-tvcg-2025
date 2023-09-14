@@ -1,13 +1,13 @@
 \section{Experimental Overview}
 \label{sec:exp_overview}
 
-Our experiments are designed to explore the magnitude of unbalance and associated reasons of the POD particle advection algorithm using a diverse set of workloads. Subsection~\ref{subsec:model:metrics} describes metrics adopted in evaluation and Subsection~\ref{subsec:exp_setup} describes experimental setup including the data sets, workloads,  and evaluation platforms. 
+Our experiments are designed to explore the magnitude of imbalance and associated reasons of the POD particle advection algorithm using a diverse set of workloads. Subsection~\ref{subsec:model:metrics} describes metrics adopted in evaluation and Subsection~\ref{subsec:exp_setup} describes experimental setup including the data sets, workloads,  and evaluation platforms. 
 
 \subsection{Evaluation goals and metrics}
 \label{subsec:model:metrics}
 %\dave{This subsection feels like it needs to be revisited. The flow seems off. }
 %Jay: we removed some of content and make it more straightforward for this paragraph
-In order to represent the unbalance of asynchronous particle advection and show the reason that causes the unbalance, we derive multiple metrics based on the theoretical consideration discussed in Section~\ref{sec:model}. Specifically, metrics like \emph{weak scaling efficiency} and \emph{rank participation} are used to explain the relationships between poor scalability and workload unbalance. Meanwhile, \emph{Aggregated participation rate} metric facilitates comparisons of workload imbalances across diverse datasets and configurations. Furthermore, \emph{Particle statistics} can  explain the attributes of long-execution particles and what reasons cause the a longer execution time than other particles. Detailed descriptions of these metrics are listed as follows.
+In order to represent the imbalance of asynchronous particle advection and show the reason that causes the imbalance, we derive multiple metrics based on the theoretical consideration discussed in Section~\ref{sec:model}. Specifically, metrics like \emph{weak scaling efficiency} and \emph{rank participation} are used to explain the relationships between poor scalability and workload imbalance. Meanwhile, \emph{Aggregated participation rate} metric facilitates comparisons of workload imbalances across diverse datasets and configurations. Furthermore, \emph{Particle statistics} can  explain the attributes of long-execution particles and what reasons cause the a longer execution time than other particles. Detailed descriptions of these metrics are listed as follows.
 
 \emph{\textbf{Weak scaling efficiency}} provides an overall view for workload's scalability. Low weak scaling efficiency indicates there exists unbalanced workload during the particle advection with the increase of number of processors.
 
@@ -15,7 +15,7 @@ In order to represent the unbalance of asynchronous particle advection and show 
 
 \emph{\textbf{Aggregated participation rate}} represents the overall status of the particle participation for a specific data set (Both $x$ and $y$ axis are normalized into the range of 0 to 1). In particular, rank participation is essentially a function of time. we compute the participation rate at each time unit (ms), and then accumulated these participation rate values together.
 
-\emph{\textbf{Particle statistics}} include a series of information associated with particles shown in equation~\ref{model:eq2}, particle alive time, number of traversed compute ranks, particle termination reason, particle accumulated advection time, overhead, and wait time. We can further extract descriptive statistics from associated particle information. Analyzing these statistics metrics is helpful to get insights about the reasons causing a long particle execution time. Associated analysis results can identify the root reason of workload unbalance and guide us in choosing appropriate solutions to improve the performance of particle advection further.
+\emph{\textbf{Particle statistics}} include a series of information associated with particles shown in equation~\ref{model:eq2}, particle alive time, number of traversed compute ranks, particle termination reason, particle accumulated advection time, overhead, and wait time. We can further extract descriptive statistics from associated particle information. Analyzing these statistics metrics is helpful to get insights about the reasons causing a long particle execution time. Associated analysis results can identify the root reason of workload imbalance and guide us in choosing appropriate solutions to improve the performance of particle advection further.
 
 
 
@@ -41,6 +41,9 @@ In order to represent the unbalance of asynchronous particle advection and show 
 
 \subsection{Experimental setup}
 \label{subsec:exp_setup}
+
+% streamline figures for evaluated data sets
+\input{sections/dataset_figs}
 
 Our workloads consist of five different data sets, five levels of parallelism. The following five data sets with different flow characteristics are used.
 \begin{itemize}
@@ -82,7 +85,7 @@ An overview of the block configuration is given in Table \ref{tab:block-layout}.
 \end{table}
 
 Particles were traced using five different maximum iterations: $50$, $100$, $500$, $1000$, and $2000$ steps.
-Overall we tested ($5$ data sets $\times 5$ levels of parallelism) = $25$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use small steps value such as $50$, and streamline may use longer steps value such as $2000$. For software, we use the particle advection implementation in VTK-m~\cite{Pugmire2018} which support different types of single-core and multi-core backends.
+Overall we tested ($5$ data sets $\times 5$ levels of parallelism $\times 5$ advection steps) = $125$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use small steps value such as $50$, and streamline may use longer steps value such as $2000$. For software, we use the particle advection implementation in VTK-m~\cite{Pugmire2018} which support different types of single-core and multi-core backends.
 
 %with the serial device adapter (i.e., each MPI process uses a single core) to eliminate shared-memory architectural differences.
 

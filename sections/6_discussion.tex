@@ -25,16 +25,7 @@ Second, because the data are moved from one set of nodes to another, a repartiti
 %\ken{At one point when we were discussing how to predict which nodes would be busiest, we had a list of previous works on the subject. Where is that?}
 % Jay: we added references here
 
-% The drop of the total number of particles might need to be discussed here
-% TODO, discuss the principle to do the partition
-\begin{figure}[]
-\centering
-\label{fig:block_assign:astro}  \includegraphics[height=25mm]{./figs/GantCharts/gantt_worklet_astro.A.b128.n1.r8.B_p5000_s2000.png}
-\caption{The Gantt chart of $8$ ranks for processing $128$ data blocks for Supernova data set.} 
-\label{fig:block_assignment_astro}
-\end{figure}
 
-Figure~\ref{fig:block_assignment_astro} shows an experimental result using $128$ data blocks for the Supernova data set, which is common for in-transit (loosely coupled in-situ) visualization. We assume each rank can load multiple data blocks. The execution time is around $1.5$ times compared with \emph{in-situ} case showing in Figure~\ref{fig:scale:astro}, and only using $1/16$ ranks. The result indicates that the total cost (number of ranks $\times$ execution time) can be saved by in-transit pattern for this data set when data blocks are assigned to each rank properly.
 
 % TODO, maybe do not put it as a separate discussion point since it is more like a implementation issue, just explain it after presenting long particle execution results
 %\subsection{Wait time}
@@ -65,9 +56,9 @@ The rank participation analysis of this paper allows us to find real cases and i
 % Jay, we added discussion about ping-pong effects in Resutls.C.(2)
 
 We are surprised to note that the ping-pong effect is not caused by a lone particle but rather a large group of particles.
-Figure~\ref{fig:particle_num:astro} shows that the number of active particles remains high while they ping-pong on the only $2$ active processes shown in Figure~\ref{fig:scale:astro}.
+Figure~\ref{fig:particle_num} with Supernova data set shows that the number of active particles remains high while they ping-pong on the only $2$ active processes shown in Figure~\ref{fig:scale} with Supernova data set.
 In fact, the ping-pong effect only becomes an issue when large numbers of particles are involved.
-Figure \ref{fig:particle_scatter:astro} shows a clear tail of slow ping-ponging particles, but it also shows smaller groups of particles with just as many traversed blocks, likely due to their own ping-ponging.
+Figure \ref{fig:particle_scatter} with Supernova data set shows a clear tail of slow ping-ponging particles, but it also shows smaller groups of particles with just as many traversed blocks, likely due to their own ping-ponging.
 However, these particles finish faster because they are in smaller groups. These results illustrates that both large group size and ping-pong effects worsen the execution time.
 
 The fact that the ping-pong effect worsens as more particles participate suggests that this is not caused by communication latency.
@@ -90,6 +81,23 @@ We therefore note the potential for improving large-scale particle advection by 
 %However, doing so would increase the chances of incurring ping-pong and may actually make the problem worse.
 %Jay: it is a little bit hard to explain this, this will decrease the gang size and might decrease the execution time, there is a tradeoff between group size and ping-pong effects
 
+
+
+\subsection{Potential solutions for avoiding long running particles}
+
+% TODO, mention the scope of this work, just discuss potential solution and associated chalenges based on evaluation results
+
+% TODO, another solution is the early termination checking
+
+% todo explanin scope of this work
+
+% explain how these soluctions are comed up with
+
+The factors discussed in the paper about long running particles can shed light on several potential solutions for improving the load balance of particle advection.
+
+% decrase the pink colored region
+As a proof of concept, we execute particle advection using $128$ data blocks for the Supernova data set, which is common for in-transit (loosely coupled in-situ)\cite{InSituTerminology} visualization. We assume each rank can load multiple data blocks. By carefully designing the data blocks mapped onto each rank, the execution time is around $1.5$ times compared with \emph{in-situ} case shown in Figure~\ref{fig:results:gantt}, and only using $1/16$ ranks. The result indicates that the total cost (number of ranks $\times$ execution time) can be saved by an in-transit pattern for this data set when data blocks are assigned to each rank properly. The research challenge in this direction is to efficiently find a strategy to map the data blocks into different ranks for varied data sets with minimal cost.
+
 \begin{figure}[]
 \centering
 \subfigure[Duplicate]{
@@ -102,7 +110,9 @@ We therefore note the potential for improving large-scale particle advection by 
 \label{fig:discuss:dup_merge}
 \end{figure}
 
-Figure~\ref{fig:discuss:dup_merge} illustrates two solutions aimed at addressing particles with a long execution time for the proof of concepts. In particular, results shown in Figure~\ref{fig:discuss:dup} duplicates the block $76$ and $77$ (ranks having long execution particle) to all other blocks. Namely, rank with id $i$ will load the block with id $i$ and either block $76$ or $77$. The block duplication strategy can distribute the work evenly among all computing ranks. Figure~\ref{fig:discuss:merge} illustrates the results attained from a solution of merging blocks $76$ and $77$ into a single larger data block, resulting in $126$ blocks in total. The results show that the execution time is reduced for rank $76$ without extra wait time for passing between different blocks. 
+Figure~\ref{fig:discuss:dup_merge} illustrates two solutions by merging and duplicating data blocks. In particular, results shown in Figure~\ref{fig:discuss:dup} duplicates the block $76$ and $77$ (ranks having long running particle) to all other blocks. Namely, rank with id $i$ will load the block with id $i$ and either block $76$ or $77$. The block duplication strategy can distribute the work evenly among all computing ranks. Figure~\ref{fig:discuss:merge} illustrates the results attained from a solution of merging blocks $76$ and $77$ into a single larger data block, resulting in $126$ blocks in total. The results show that the execution time is reduced for rank $76$ without extra wait time for passing between different blocks. 
+
+Another solution is to detect particles that are trapped in a vortex and terminate them when they travel back along the vertex. The early termination strategy is adopted by Peterka et al.~\cite{Peterka2011:IPDPS}. Their work only terminates particle that is in the same block at the end of the round. We need to record the particle path and analyze associated coordinates to detect if they are ping-pong particles. However, adding extra metadata to each particle and detecting if they need to be terminated will also add extra overhead for particle advection.
 
 % Do not need to use a separate section to discuss the wait time, it is general IO things instead of the topic related to load balance
 %\subsection{Wait time and size of particle group}

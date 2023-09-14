@@ -3,7 +3,7 @@
 This section describes a framework for considering
 the execution time for a given particle advection
 workload.
-Subsection~\ref{subsec:model:algorithm} briefly discusses the algorithm we adopted for particle advection. This theoretical framework lays a foundation to explain the unbalance of particle advection.
+Subsection~\ref{subsec:model:algorithm} briefly discusses the algorithm we adopted for particle advection. This theoretical framework lays a foundation to explain the imbalance of particle advection.
 In particular, the execution time of a particle advection process running on a large scale is modeled in two ways.
 The first manner described in Subsection~\ref{subsec:model:rank} assumes there are $\#R$ ranks executing particle advection. The total execution time for the entire particle advection depends on the rank that has the longest execution time.
 The second manner assumes the workload is made up of $\#P$ particles,
@@ -42,12 +42,14 @@ Algorithm~\ref{pvalgorithm} illustrates the pseudocode of the particle advection
 \begin{figure}[ht]
 \centering
 \subfigure[Sync MPI]{
-\includegraphics[width=41mm]{./figs/GantCharts/gantt_worklet_visreader_test_astro_data_sync.png}
+\includegraphics[width=65mm]{./figs/GantCharts/gantt_worklet_visreader_test_astro_data_sync.png}
 }
 \subfigure[Async MPI]{
-\includegraphics[width=41mm]{./figs/GantCharts/gantt_worklet_visreader_test_astro_data_async.png}
+\includegraphics[width=65mm]{./figs/GantCharts/gantt_worklet_visreader_test_astro_data_async.png}
 }
-\caption{Example Gantt charts of particle advection for Supernova data set. There are $8$ data blocks (one data block per rank), $5000$ particles per rank and $1000$ advection steps per particle.}
+\caption{Example Gantt charts of particle advection for Supernova data set. There are $8$ data blocks (one data block per rank), $5000$ particles per rank and $1000$ advection steps per particle. \ken{I note that some Gantt charts, like this one, use pink as the "comm/wait" time whereas others (the per particle charts) use white as "comm/wait". These should be made consistent. I personally think white makes the most sense for "comm/wait". Can we switch the colors for "comm/wait" and "other"?}
+\textcolor{red}{Jay: figure 7 is updated to use same style, it is a little bit hard to switch color here, because we could not measure all overhead perfectly, such as the "if condition" and conditions in "while loop", etc, we can only measure the advection time and communication/wait time accurately now, so we try to use the space with no color (white color) to represent other overhead.}
+}
 \label{fig:model:rankgantt}
 \end{figure}
 
@@ -130,7 +132,7 @@ In addition, When a group of particles traverse a large number of blocks in diff
 % 2 answer where the unbalance come from, if there is no other particles on advection path, it is also not good, balanced system contains the less variance between all particles' execution time
 
 Either longer or shorter $T_p$ can harm the balance of particle advection.
-The large variation of $T_p$ can increase the unbalance of particle advection in the system. If a particle has large batch size among advection path, and a long traversing block sequence at the same time, its execution time will be significantly than other particles. Avoiding these long execution particles can contribute to a balanced particle advection system and decrease the total execution time.
+The large variation of $T_p$ can increase the imbalance of particle advection in the system. If a particle has large batch size among advection path, and a long traversing block sequence at the same time, its execution time will be significantly than other particles. Avoiding these long running particles can contribute to a balanced particle advection system and decrease the total execution time.
 
 % Single factor may not necessary casue the unbalance
 
