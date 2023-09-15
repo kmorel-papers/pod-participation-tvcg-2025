@@ -97,3 +97,31 @@ Summit is a 200 PetaFLOPS supercomputer that consists of 4608 nodes. Each node c
 %This allowed us to study the performance of the algorithm without considering the cost of data transfers.
 
 % TODO, add GPU things and also explain how the instrument will influence the overhead of the total particle advection things
+
+\subsection{New section in experiment overview?}
+\hank{Does all of this discussion that begins results actually belong in experiment overview?}
+
+The rank-centric data was collected by recording a time-stamp each time the algorithm transitioned from one state to another. For example, during each round timestamps were collected for the begin and start of each round as well as for subtasks within the round (e.g., advection ($A$), communication ($C$), etc). Timestamps were synchronized so that comparisons across all of the ranks is possible.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=3in]{./figs/advectTimingDetail}
+\caption{Detail of timings for Eq2.}
+\label{fig:advectDetailTimings}
+\end{figure}
+
+\dave{Insert text to describe how timings were captured in the figure above.}
+
+The particle-centric data was collected in two different ways. The first was to capture bulk data for all of the particles. This included the number of blocks a particle traverses, termination time and reason for termination.
+Second, we provided the ability to specify a unique id to collect detailed information for a single particle.  In this mode, each rank will check the particles being processed and record additional information for the particle. In addition to recording the bulk data listed above, it records which ranks are traversed and  timestamps to record when a particle is communicated, when it it received and when it processed after communication.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=3in]{./figs/particleFlowDiagram}
+\caption{Particle-centric state diagram. \dave{Also needs to address the wait due to  multiple packets.}}
+\label{fig:particleFlowDiagram}
+\end{figure}
+
+All of the collected data was held in memory and written to log files after algorithm execution was complete. To verify that our instrumentation does not significantly alter runtime behaviour, the experiments were run both with and without collecting this data. We found that the overhead for collecting this data was at most $2.8\%$.
+%Data from slide 162
+
