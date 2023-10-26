@@ -15,14 +15,26 @@
 
 \usepackage[T1]{fontenc}
 
-\usepackage[ruled,linesnumbered]{algorithm2e}
+%\usepackage[ruled,linesnumbered]%{algorithm2e}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
 \usepackage{tabularx}
 \usepackage{multirow}
 \usepackage{booktabs}
 
 \usepackage{hyperref}
-\usepackage{xcolor}
+%\usepackage{xcolor}
+\usepackage[dvipsnames,svgnames]{xcolor}
+
+\usepackage{algcompatible}
+\usepackage{algorithm}
+\usepackage{tikz}
+\usetikzlibrary{arrows,calc,intersections}
+\usepackage{graphicx}
+\newcommand\tikzmark[1]{%
+  \tikz[overlay,remember picture,baseline] \coordinate (#1);}
+
 
 %%author comment commands
 \definecolor{red}{rgb}{1, 0, 0}
@@ -31,6 +43,7 @@
 \newcommand\hank[1] {\textcolor{blue}{\textbf{Hank: #1}}}
 \newcommand\ken[1] {\textcolor{purple}{\textbf{Ken: #1}}}
 \newcommand\james[1] {\textcolor{orange}{\textbf{James: #1}}}
+\newcommand\matt[1] {\textcolor{olive}{\textbf{Matt: #1}}}
 
 \hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
 % updated with editorial comments 8/9/2021
@@ -45,11 +58,11 @@
 
 \author{
 % Double check author list
-    \IEEEauthorblockN{Zhe Wang\IEEEauthorrefmark{1}\IEEEauthorrefmark{5},, Kenneth Moreland\IEEEauthorrefmark{1}, Matthew Larsen\IEEEauthorrefmark{2}, James Kress\IEEEauthorrefmark{3}, Hank Childs\IEEEauthorrefmark{4},
+    \IEEEauthorblockN{Zhe Wang\IEEEauthorrefmark{1}\IEEEauthorrefmark{5}, Kenneth Moreland\IEEEauthorrefmark{1}, Matthew Larsen\IEEEauthorrefmark{2}, James Kress\IEEEauthorrefmark{3}, Hank Childs\IEEEauthorrefmark{4},
      David Pugmire\IEEEauthorrefmark{1}\IEEEauthorrefmark{5}}
-    \\\IEEEauthorblockA{\IEEEauthorrefmark{1} Oak Ridge National Laboratory, Oak Ridge, TN, USA \\\ }
+    \\\IEEEauthorblockA{\IEEEauthorrefmark{1}Oak Ridge National Laboratory, Oak Ridge, TN, USA \\\ }
     \IEEEauthorblockA{\IEEEauthorrefmark{2}Luminary Cloud, Inc., CA, USA \\\ }
-    \IEEEauthorblockA{\IEEEauthorrefmark{3} King Abdullah University of Science \& Technology (KAUST), Saudi Arabia \\\ }
+    \IEEEauthorblockA{\IEEEauthorrefmark{3}King Abdullah University of Science \& Technology (KAUST), Saudi Arabia \\\ }
     \IEEEauthorblockA{\IEEEauthorrefmark{4}University of Oregon, Eugene, OR, USA \\\ }
     \IEEEauthorblockA{\IEEEauthorrefmark{5}These authors contributed equally to this work.}
 
@@ -80,9 +93,9 @@ Particle advection is one of the foundational algorithms for visualization and a
 Achieving efficient performance of distributed memory particle advection is notoriously difficult.
 Because of its simplicity and minimized movement of large vector field data, the \emph{Parallelize over Data} (POD) algorithm has become a de facto standard.
 In this paper, we explore the efficiency of the asynchronous POD algorithm based on a production-ready library across several representative workloads.
-Our investigation uncovers that as the number of processes increases on a large scale, the imbalances within the POD particle advection can lead to substantial adverse effects such as increasing algorithm's execution time and wasting computing resources.
+Our investigation uncovers that as the number of processes increases on a large scale, the imbalances within the POD particle advection can lead to substantial adverse effects such as increasing the algorithm's execution time and wasting computing resources.
 To quantify such imbalances in the asynchronous POD, we introduce the concept of \emph{rank participation} within this paper.
-Furthermore, we identify two factors undermining the efficiency of asynchronous POD: the first is the large group size along advection path for long execution particles; the second is presence of ping-pong particles (particles passing back and forth between adjacent data blocks in high frequency). Additionally, we described solutions for the proof of concepts aimed at enhancing overall performance of asynchronous POD.
+Furthermore, we identify two factors undermining the efficiency of asynchronous POD: the first is the effect large particle bundles have on the particles it contains and the particles waiting to use resources the bundle is on; the second is presence of ping-pong particles (particles passing back and forth between adjacent data blocks in high frequency). Additionally, we describe proof of concept solutions aimed at enhancing overall performance of asynchronous POD.
 \dave{Revisit this once the paper is finalized.}
 %A wise block allocation strategy can be helpful to improve the resource utilization efficiency for POD running in a loosely coupled \emph{in situ} manner. We also found that the loosely coupled \emph{in situ} POD algorithm needs to handle ping-pong particles (particles passing back and forth between adjacent blocks in high frequency) in a more efficient way to continue improving the performance of \emph{in situ} particle advection.
 
@@ -107,30 +120,40 @@ Scientific Visualization, Particle Advection,  Parallel over Data
 \input{sections/2_related}
 \input{sections/3_model}
 \input{sections/4_exp_overview}
-%\input{sections/5_results}
-\input{sections/5-2_results}
+\input{sections/5_results}
+
+% Jay: we merge the 5-2_results into 5_results and try to continue and organize results in a format towards to a version that we can submit
+%\input{sections/5-2_results}
 %\input{sections/results-EGPGV}
 \input{sections/6_discussion}
 \input{sections/7_conclusions}
 
 %\input{sections/acknowledgment}
 
+% TODO lists (Jay)
 
-% TODO lists
+% update algorithm, merge fig3 into it (Dave will do that)
 
-% Improve table 2, come up with a good solution for representing it, Np, separate column, before overhead, use second at the last column, use alive time, update column titles (updated)
+% define each metric in a better way, start from where to where and end from where to where (Dave will do that)
 
+% Go through section 3 to see if the content looks good
 
-% explain how the term in equation 2 is measured
+% Update all the tick of the paper, labeling the axis by second instead of ms. make them consistent
 
-% Why hydraulics so fast, figure 13 can show some ideas, number of active particles is more than hydaulics, hydraulics, a lot of them drops, few of hydaulics goes to the maxstep, these can reveal some underlying reasons
+% Explain EO in better way, what happend during EO, to make them comparatively large (there are two operations during EO stage that go through all particles, which increase the EO)
 
-% Figure 8 
-% I propose title becomes "Total number of advection steps" and each data point gets a dot. differenc color,  adding dots for each exp (updated)
+% Add exp to show the cloverleaf3d's dehaviours in merge and duplicate use cases. (ok)
 
-% Update figure 14 and figure 15, fix the title, style etc
+% Refine the title and style shown in Fig13 and Fig14 (one legend)
 
-% Improve figure 11
+% revise the results section after hank's updates
+
+% define the previous gang size in a better way
+
+% add exp results that can show how generic approach can help to improve the resource allocation (there are some data, but data is not good)
+
+% add exp results based on terminating particle when there are ping-pong (ok)
+
 
 % adding several GPU runs?
 

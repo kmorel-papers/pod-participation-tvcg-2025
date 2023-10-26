@@ -31,7 +31,7 @@ This leads to observations that form the rest of this section.
 \subsection{Slowest Particle}
 
 
-Table~\ref{tab:long_particle} shows data collected from the slowest particle for each of configurations involving 128 ranks and $2000$ steps.
+Table~\ref{tab:long_particle} shows data collected from the slowest particle for each of the configurations involving 128 ranks and $2000$ steps.
 %
 The table is organized according to Equation~\ref{model:eq2}. 
 %
@@ -71,9 +71,8 @@ This is explored in Section~\ref{sec:eo}.
 Figure~\ref{fig:particle_long_exec} shows Gantt charts of an individual particle for a workload of 128 blocks and 2000 advection steps for all datasets.
 %The bars in the chart are colored by the rank ID where the particle resides. The width of the bar indicates how long the particle is on a given rank for advection. The spaces between each bar indicate that a particle is waiting to be processed (e.g., being communicated, waiting in the queue for processing, etc). 
 %
-Consider the CloverLeaf3D Gantt Chart.
-%
-It shows the particle bouncing between a few MPI ranks (colored purple, dark blue,
+Consider the CloverLeaf3D Gantt Chart,
+which shows a particle bouncing between a few MPI ranks (colored purple, dark blue,
 and dark green) before ultimately bouncing back and forth between a ``green''
 MPI rank and a ``yellow'' MPI rank.
 %
@@ -133,10 +132,21 @@ Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, a
 
 \clearpage
 
+
+\begin{figure*}[ht]
+\centering
+\includegraphics[width=180mm]{./figs/ParticleTermination/particles_all_dots_statistics_all.png}
+% There are some issues in prev gang size, we only measure one previous gang, there are actually multiple gangs
+\caption{Visualization of statistics when particle terminated with $128$ ranks and $2000$ advection steps. In particular, Subfigure (a.1)-(a.5) shows alive time of sampled particles (sample rate is $100$) in ascending order for evaluated data sets. Subfigure (b.1)-(b.5) shows accumulated group size of particles sorting by their alive time. Subfigure (c.1)-(c.5) shows accumulated previous group size of particles sorting by their alive time. Subfigure (d.1)-(d.5) shows number of traversed blocks for particles sorting by their alive time.}
+\label{fig:particle_statistics_details}
+\end{figure*}
+
+
+% Maybe considering removing this scatter plot 
 \begin{figure*}[ht]
 \centering
 \includegraphics[width=180mm]{./figs/ParticleTermination/particles_all_dots_all.png}
-\caption{Scatter plot of particle when they are terminated. There are $128$ ranks and $2000$ advection steps. The $x$ axis represents the ratio of particle active time to the particle advection execution time. The $y$ axis represents the number of traveled blocks for each particle. The denser colored regions represents more number of terminated particles. The larger circle corresponds to a larger accumulated group size when particle terminates.}
+\caption{Scatter plot of particle when they are terminated. There are $128$ ranks and $2000$ advection steps. The $x$ axis represents the ratio of particle active time to the particle advection execution time. The $y$ axis represents the number of traveled blocks for each particle. The denser colored regions represents more number of terminated particles. The larger circle corresponds to a larger accumulated group size when particle terminates. \dave{Different way to plot the gang size?}}
 \label{fig:particle_scatter}
 \end{figure*}
 
@@ -161,7 +171,7 @@ This section considers why the overall alive time varies so much, ranging from
 of the model do not vary nearly as much.
 %
 One crucial aspect is the load on a given MPI rank.
-(\hank{we need more statistics on this!})
+(\hank{we need more statistics on this!} \matt{what about measuring the total time of longest particle, but without any other particles?} -- \dave{Matt, This is a very interesting idea... and easy to run.})
 %
 Another aspect is particles terminating early, whether
 because they exit the domain, because they enter a sink, or
@@ -218,6 +228,7 @@ Synthetic  & $26.2\%$  & $12.7\%$ & $61.1\%$  \\
 
 \james{What is the takeaway here? The paragraph describes what we can see, but not what we learn. Short takeaway and a forward reference to the discussion if necessary}
 \textcolor{red}{Jay, we added some take away information, maybe need to discuss more}
+\matt{How about: since groups have a large influence on the overall time, this needs to be studied in greater depth. At the extreme, this is a ``streaming'' system that attempts to minimize the group effect in multi-core scenarios.}
 
 Figure~\ref{fig:particle_num} further illustrates the number of terminated particles over time. The colored bar represents the number of terminated particles for each time slot, and the blue colored curve represents the number of active particles. For Tokamak, Supernova, and Hydraulics data sets, the number of active particles drops quickly at the early stage of the execution and then decreases gradually till the end of the particle advection. For CloverLeaf3D, the number of alive drops to $100,000$ particles and maintains this level throughout the course of execution.
 
@@ -248,6 +259,7 @@ Particles exhibiting this behaviour are shown in Figures~\ref{fig:example_pingpo
 We provide a more detailed analysis and explore methods to alleviate this situation later in Section~\ref{discus:pingpong}.
 
 \hank{I am unhappy with this.  More quantification.  Also quantification of End Overhead.}
+\dave{We need to discuss the small-step issue as well.}
 
 \clearpage
 \section{Results: Opportunities for Improvement}
@@ -323,7 +335,8 @@ A rank participation of $1$ represents a perfectly load balanced operation where
 \begin{figure*}[ht]
 \centering
  
-%\includegraphics[width=180mm]{./figs/GantCharts/rank_gantt_all.png}
+%\includegraphics[width=180mm]
+%{./figs/GantCharts/rank_gantt_all.png}
 \caption{Gantt charts for evaluated data sets when there are $128$ ranks and $2000$ advection steps. \hank{Hank removed image so his PDF would compile.  It should not be removed permanently.  And Hank meant to add it back in so no one would see he did this -- whoops.}}
 \label{fig:results:gantt} 
 \end{figure*}
@@ -334,8 +347,9 @@ A rank participation of $1$ represents a perfectly load balanced operation where
 
 \begin{figure*}[ht]
 \centering
-\label{fig:scale}  \includegraphics[width=180mm]{./figs/Participation/rank_participation_all.pdf}
+\includegraphics[width=180mm]{./figs/Participation/rank_participation_all.pdf}
 \caption{Participation rates when there are $128$ ranks and $2000$ advection steps for evaluated data sets.}
+\label{fig:scale}
 \label{fig:results:pr}
 \end{figure*}
 

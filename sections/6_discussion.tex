@@ -49,28 +49,34 @@ Second, because the data are moved from one set of nodes to another, a repartiti
 % ping-pong is not necessarily to casue the long execution time, we only observe ping-pong in two data sets, astro and clover has ping-pong, astro fishtank and syn do not have ping pong
 \subsection{Particle group size and ping-Pong Effect}
 \label{discus:pingpong}
-The authors have long suspected the possibility of particle rapidly passing back and forth between partitions, but never previously identified a case.
+\ken{I note that some sections capitalize all words while others capitalize only the first word. This section heading does it wrong either way. Someone should go through the headings and make sure they have consistent capitalization.}
+
+The authors have long suspected the possibility of particles rapidly passing back and forth between partitions, but never previously identified a case.
 The rank participation analysis of this paper allows us to find real cases and identify the particles involved.
 %\ken{I am assuming the results section will talk some about ping-ponging and show an example from the Astro Gantt chart.}
 %\dave{Also add an image of the particle path.}
 % Jay, we added discussion about ping-pong effects in Resutls.C.(2)
 
-We are surprised to note that the ping-pong effect is not caused by a lone particle but rather a large group of particles.
-Figure~\ref{fig:particle_num} with Supernova data set shows that the number of active particles remains high while they ping-pong on the only $2$ active processes shown in Figure~\ref{fig:scale} with Supernova data set.
+We are surprised to note that the ping-pong effect is not caused by a lone particle but rather by a large group of particles.
+Consider the Gantt chart for the CloverLeaf3D data in Figure~\ref{fig:results:gantt}, which shows the majority of execution time spent in a ping-pong between two ranks. \ken{Can we identify these ranks?}
+We can further see from Figure~\ref{fig:particle_num} that this is not a single particle but around 100,000 particles.
 In fact, the ping-pong effect only becomes an issue when large numbers of particles are involved.
-Figure \ref{fig:particle_scatter} with Supernova data set shows a clear tail of slow ping-ponging particles, but it also shows smaller groups of particles with just as many traversed blocks, likely due to their own ping-ponging.
-However, these particles finish faster because they are in smaller groups. These results illustrates that both large group size and ping-pong effects worsen the execution time.
+Looking again at the CloverLeaf3D Gantt chart in Figure~\ref{fig:results:gantt} we see a second pair of ranks in a ping-pong. \ken{Can we identify these ranks?}
+These particles finish faster because they are in smaller groups.
+This smaller group size can be observed by the smaller dip of active particles about midway through the CloverLeaf3D chart of Figure~\ref{fig:particle_num}.
+These results illustrates that both large group size and ping-pong effects worsen the execution time.
+\ken{This paragraph originally used Supernova as the illustrative example. However, the results for CloverLeaf3D more clearly demonstrate this behavior. If I have somehow misspoken, we can convert back.}
 
 The fact that the ping-pong effect worsens as more particles participate suggests that this is not caused by communication latency.
 An obvious problem with a large number of particles ping-ponging is that a large number of long trajectories must be computed by a small number of processes.
-However, the same could be said if a large number of particles have long, cyclic trajectories contained within a partition, yet our measurements suggest that a ping-pong is worse despite having two or more processes.
+However, the same could be said if a large number of particles have long, cyclic trajectories contained within a partition, yet our measurements suggest that a ping-pong is worse despite having two or more processes to divide the work.
 
-The ping-ponging particles clearly have overhead in addition to the equivalent trajectory on a single partition.
-One potential overhead is the time to particle data among processes.
+The ping-ponging particles clearly have more overhead than the equivalent trajectory on a single partition.
+One potential overhead is the time to transfer particle data between processes.
 However, our profiling clearly shows transfer time to be insignificant.
 Rather, we have found overheads associated with entering and leaving mesh blocks.
 Before a group of particles is batched to be advected, several arrays are allocated and organized to allow the advection to perform optimally.
-In addition, when a particle reaches the boundary of a partition, the advection algorithm must do an iterative backup operation on the step size to find the point of exist, which adds additional iterations to the algorithm.
+In addition, when a particle reaches the boundary of a partition, the advection algorithm must do an iterative backup operation on the step size to find the point of exit, which adds additional iterations to the algorithm.
 
 This ping-pong effect suggests a new area of investigation for particle advection on HPC systems.
 Previous investigations have rightfully focused on optimizing the advection loop as most of the computation happens there.
@@ -93,26 +99,72 @@ We therefore note the potential for improving large-scale particle advection by 
 
 % explain how these soluctions are comed up with
 
-The factors discussed in the paper about long running particles can shed light on several potential solutions for improving the load balance of particle advection.
+The factors discussed in this paper about long-running particles can shed light on several potential solutions for improving the load balance and running time of particle advection.
+We propose some hypotheses for potential future research that could improve the overall runtime of parallel particle advection by reducing the times of the longest-running particles.
 
+\begin{comment}
+\ken{I don't understand this paragraph.}
 % decrase the pink colored region
-As a proof of concept, we execute particle advection using $128$ data blocks for the Supernova data set, which is common for in-transit (loosely coupled in-situ)\cite{InSituTerminology} visualization. We assume each rank can load multiple data blocks. By carefully designing the data blocks mapped onto each rank, the execution time is around $1.5$ times compared with \emph{in-situ} case shown in Figure~\ref{fig:results:gantt}, and only using $1/16$ ranks. The result indicates that the total cost (number of ranks $\times$ execution time) can be saved by an in-transit pattern for this data set when data blocks are assigned to each rank properly. The research challenge in this direction is to efficiently find a strategy to map the data blocks into different ranks for varied data sets with minimal cost.
+As a proof of concept, we execute particle advection using $128$ data blocks for the Supernova data set, which is common for in-transit (loosely coupled in-situ)\cite{InSituTerminology} visualization.
+\ken{I changed the example in Section \ref{discus:pingpong} to use CloverLeaf3D instead of Supernova. I believe CloverLeaf better demonstrates the ping-pong issue and has more to potentially gain by these improvements. Would it be hard to do these executions with CloverLeaf3D instead of Supernova?}
+We assume each rank can load multiple data blocks. By carefully designing the data blocks mapped onto each rank, the execution time is around $1.5$ times compared with \emph{in-situ} case shown in Figure~\ref{fig:results:gantt}, and only using $1/16$ ranks.
+The result indicates that the total cost (number of ranks $\times$ execution time) can be saved by an in-transit pattern for this data set when data blocks are assigned to each rank properly.
+The research challenge in this direction is to efficiently find a strategy to map the data blocks into different ranks for varied data sets with minimal cost.
+\end{comment}
 
-\begin{figure}[]
+\begin{figure*}[htb]
 \centering
-\subfigure[Duplicate]{
-\label{fig:discuss:dup}
-\includegraphics[height=60mm]{./figs/GantCharts/gantt_worklet_weak-weak-output-Dup7677.png}}
-\subfigure[Merge]{
-\label{fig:discuss:merge}
-\includegraphics[height=60mm]{./figs/GantCharts/gantt_worklet_weak-weak-output-Merge7677.png}}
-\caption{The solutions for removing particles with long execution time.} 
+\label{fig:discuss:dupmerge}
+\includegraphics[width=160mm]{./figs/GantCharts/rank_gantt_all_merge_duplicate.png}
+\caption{The solutions for removing particles with long execution time for Supernova and CloverLeaf3D data set. ``Supernova (Duplicate)'' shows the Gantt chart after duplicating block 76 and 77 to all other ranks using Supernova data set. ``Supernova (Merge)'' shows the Gantt chart after merging block 76 and 77 into one large data block using Supernova data set. Similarly, ``CloverLeaf3D (Duplicate)'' shows the Gantt chart after duplicating block 53 and 45 to all other ranks using CloverLeaf3D data set. ``CloverLeaf3D (Merge)'' shows the Gantt chart after merging block 53 and 45 into one large data block using CloverLeaf3D data set. } 
 \label{fig:discuss:dup_merge}
+\end{figure*}
+
+Consider that one of the problems with ping-ponging is that a small number of ranks do extra work with the ping-pong overhead.
+We hypothesize that we can increase load balance and reduce overall runtime by dividing this overhead among more processes.
+This can be done by duplicating problematic blocks.
+Figure~\ref{fig:discuss:dup} demonstrates this idea for the Supernova data set.
+\ken{In Section \ref{discus:pingpong} I changed the discussion from using Supernova to CloverLeaf3D. I think CloverLeaf3D will better demonstrate the ideas here. Would it be possible to repeat Figure \ref{fig:discuss:dup_merge} except using CloverLeaf3D instead of Supernova?}
+\textcolor{red}{Jay: Both results from Supernova and CloverLeaf3D have been added into Fig~\ref{fig:discuss:dup_merge}}
+Using our post hoc knowledge from the previous experiments, we duplicate blocks $76$ and $77$ (the ranks having the longest running particles) to all other blocks.
+That is, each rank with id $i$ will load the block with id $i$ and either block $76$ or block $77$.
+Two observations can be made from Figure~\ref{fig:discuss:dup}.
+First, ranks 76 and 77 are no longer ping-ponging and no longer the bottleneck of the operation.
+Instead, the runtime is limited by the next longest ping-pong.
+Second, we see a significant amount of overhead distributed among all the ranks in the first part of the runtime. This is the ping-ponging of particles in blocks $76$ and $77$, but now the overhead is distributed among all the ranks instead of just 2.
+Of course, the research challenge is identifying and duplicating the necessary data without post hoc knowledge.
+
+Another problem we identified with ping-ponging is that a small loop over blocks adds significant overhead during block transition.
+Thus, we further hypothesize that we can improve runtime by mitigating or removing this overhead.
+One way to do this is to merge blocks or otherwise repartition to remove the ping-ponging altogether.
+Figure~\ref{fig:discuss:merge} demonstrates this by merging the problematic blocks $76$ and $77$. Rank $76$ is modified to hold the merged $76$-$77$ block.
+In this case, when particles enter rank $76$, they stay there until termination.
+Doing so removes the ping-ponging, and once again the runtime is limited by the next longest ping-pong.
+What is particularly interesting in this case is the observation that rank $76$ is now single-handedly advecting the majority of the path for these 100,000 particles. \ken{Note: this 100,000 number actually comes from CloverLeaf3D.}
+One would think this would lead to less balance and longer runtimes, but it instead reduces the overall runtime by removing overhead.
+Once again, the research challenge is identifying and repartitioning the data without post hoc knowledge.
+
+\begin{comment}
+Figure~\ref{fig:discuss:dup_merge} illustrates two solutions by merging and duplicating data blocks. In particular, results shown in Figure~\ref{fig:discuss:dup} duplicates the block $76$ and $77$ (ranks having long running particle) to all other blocks. Namely, rank with id $i$ will load the block with id $i$ and either block $76$ or $77$. The block duplication strategy can distribute the work evenly among all computing ranks. Figure~\ref{fig:discuss:merge} illustrates the results attained from a solution of merging blocks $76$ and $77$ into a single larger data block, resulting in $126$ blocks in total. The results show that the execution time is reduced for rank $76$ without extra wait time for passing between different blocks. 
+\end{comment}
+
+Another solution is to detect particles that are trapped in a vortex and terminate them when they travel back along the vortex.
+The early termination strategy is adopted by Peterka et al.~\cite{Peterka2011:IPDPS}.
+Their work only terminates a particle that is in the same block at the end of the round.
+We need to record the particle path and analyze associated coordinates to detect if they are ping-pong particles.
+Figure~\ref{fig:discuss:earlyterm} shows results of early termination for Supernova and CloverLeaf3D as a proof of concepts. We terminate particles that traversing between two adjacent blocks two time, such as $id1, id2, id1, id2, id1, id2$. After using the early termination strategy, the speed of particle execution is around $4.3$X faster for Supernova data set and $4.9$X faster for CloverLeaf3D data set than default setting shown in Figure~\ref{fig:results:gantt}, respectively.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=80mm]{./figs/GantCharts/rank_gantt_all_earlyterm.png}
+\caption{Gantt chart of Supernova and CloverLeaf3D data set with the early termination strategy.} 
+\label{fig:discuss:earlyterm}
 \end{figure}
 
-Figure~\ref{fig:discuss:dup_merge} illustrates two solutions by merging and duplicating data blocks. In particular, results shown in Figure~\ref{fig:discuss:dup} duplicates the block $76$ and $77$ (ranks having long running particle) to all other blocks. Namely, rank with id $i$ will load the block with id $i$ and either block $76$ or $77$. The block duplication strategy can distribute the work evenly among all computing ranks. Figure~\ref{fig:discuss:merge} illustrates the results attained from a solution of merging blocks $76$ and $77$ into a single larger data block, resulting in $126$ blocks in total. The results show that the execution time is reduced for rank $76$ without extra wait time for passing between different blocks. 
+Other edge cases of early termination need to be considered in future work, such as ping-pong particle that traverses multiple blocks. Besides, if a particle is advected in a spiral line through multiple blocks, it should not be identified as a ping-pong particle.
+Adding extra metadata to each particle and detecting if they need to be terminated will also add extra overhead for particle advection. These overheads need to be evaluated in future work.
 
-Another solution is to detect particles that are trapped in a vortex and terminate them when they travel back along the vertex. The early termination strategy is adopted by Peterka et al.~\cite{Peterka2011:IPDPS}. Their work only terminates particle that is in the same block at the end of the round. We need to record the particle path and analyze associated coordinates to detect if they are ping-pong particles. However, adding extra metadata to each particle and detecting if they need to be terminated will also add extra overhead for particle advection.
+\ken{Repartition to fewer nodes / in transit? I think I deleted a paragraph on that, but the paragraph did not make sense because it seemed to be referring to numbers that were not reported.}
 
 % Do not need to use a separate section to discuss the wait time, it is general IO things instead of the topic related to load balance
 %\subsection{Wait time and size of particle group}

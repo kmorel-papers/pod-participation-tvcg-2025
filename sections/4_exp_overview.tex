@@ -1,21 +1,26 @@
 \section{Experimental Overview}
 \label{sec:exp_overview}
 
-Our experiments are designed to explore the magnitude of imbalance and associated reasons of the POD particle advection algorithm using a diverse set of workloads. Subsection~\ref{subsec:model:metrics} describes metrics adopted in evaluation and Subsection~\ref{subsec:exp_setup} describes experimental setup including the data sets, workloads,  and evaluation platforms. 
+Our experiments are designed to explore the magnitude of imbalance and associated reasons of the POD particle advection algorithm using a diverse set of workloads. Subsection~\ref{subsec:model:metrics} describes the metrics adopted in our evaluation and Subsection~\ref{subsec:exp_setup} describes the experimental setup including the data sets, workloads,  and evaluation platforms. 
 
 \subsection{Evaluation goals and metrics}
 \label{subsec:model:metrics}
 %\dave{This subsection feels like it needs to be revisited. The flow seems off. }
 %Jay: we removed some of content and make it more straightforward for this paragraph
-In order to represent the imbalance of asynchronous particle advection and show the reason that causes the imbalance, we derive multiple metrics based on the theoretical consideration discussed in Section~\ref{sec:model}. Specifically, metrics like \emph{weak scaling efficiency} and \emph{rank participation} are used to explain the relationships between poor scalability and workload imbalance. Meanwhile, \emph{Aggregated participation rate} metric facilitates comparisons of workload imbalances across diverse datasets and configurations. Furthermore, \emph{Particle statistics} can  explain the attributes of long-execution particles and what reasons cause the a longer execution time than other particles. Detailed descriptions of these metrics are listed as follows.
+To represent the imbalance of asynchronous particle advection and show the reason that causes the imbalance, we derive multiple metrics based on the theoretical consideration discussed in Section~\ref{sec:model}. Specifically, metrics like \emph{weak scaling efficiency} and \emph{rank participation} are used to explain the relationships between poor scalability and workload imbalance. Meanwhile, the \emph{aggregated participation rate} metric facilitates comparisons of workload imbalances across diverse datasets and configurations. Furthermore, \emph{particle statistics} can explain the attributes of long-execution particles and what reasons cause a longer execution time than other particles. Detailed descriptions of these metrics are listed as follows.
 
-\emph{\textbf{Weak scaling efficiency}} provides an overall view for workload's scalability. Low weak scaling efficiency indicates there exists unbalanced workload during the particle advection with the increase of number of processors.
+\emph{\textbf{Weak scaling efficiency}} provides an overall view for a workload's scalability. Low weak scaling efficiency indicates there exists an unbalanced workload during the particle advection with an increase in the number of processors.
 
-\emph{\textbf{Rank participation}} represents the ratio of the ranks involved in the particle advection. For any moment $t$, and the specific rank $r$, if the rank is in the advection stage (namely, $BO$, $A$ or $EO$ in equation~\ref{model:eq1}), the rank participation value for this rank  ($PR_r$) equals to $1$; otherwise, it is zero. The rank participation value for all ranks is $\sum_{r=1}^{N}PR_r/N$, where $N$ is the total number of ranks. Rank participation can support the case where there are different rounds number between ranks for asynchronous POD.
+\emph{\textbf{Rank participation}} represents the ratio of busy ranks involved in the particle advection.
+For any moment $t$ and the specific rank $r$, if the rank is in the advection stage (namely, $BO$, $A$ or $EO$ in equation~\ref{model:eq1}), the rank participation value for this rank  ($PR_r$) equals to $1$; otherwise, it is zero. The rank participation value for all ranks is $\sum_{r=1}^{N}PR_r/N$, where $N$ is the total number of ranks.
+Given that rank participation is measured at an instantaneous time $t$, can support the case where asynchronous POD has unaligned rounds.
 
-\emph{\textbf{Aggregated participation rate}} represents the overall status of the particle participation for a specific data set (Both $x$ and $y$ axis are normalized into the range of 0 to 1). In particular, rank participation is essentially a function of time. we compute the participation rate at each time unit (ms), and then accumulated these participation rate values together.
+\emph{\textbf{Aggregated participation rate}} represents the overall status of the particle participation for a complete particle advection run and is measured as the average rank participation over the run.
+If rank participation is represented as a continuous function over the time of the run, then the aggregated participation rate is the area under this curve divided by the time of the run.
+In practice, the rank participation is measured a discrete intervals, and these measurements are averaged.
 
-\emph{\textbf{Particle statistics}} include a series of information associated with particles shown in equation~\ref{model:eq2}, particle alive time, number of traversed compute ranks, particle termination reason, particle accumulated advection time, overhead, and wait time. We can further extract descriptive statistics from associated particle information. Analyzing these statistics metrics is helpful to get insights about the reasons causing a long particle execution time. Associated analysis results can identify the root reason of workload imbalance and guide us in choosing appropriate solutions to improve the performance of particle advection further.
+
+\emph{\textbf{Particle statistics}} include a series of information associated with particles shown in equation~\ref{model:eq2}: particle alive time, number of traversed compute ranks, particle termination reason, particle accumulated advection time, overhead, and wait time. We can further extract descriptive statistics from associated particle information. Analyzing these statistics metrics is helpful to get insights about the reasons causing a long particle execution time. Associated analysis results can identify the root reason of workload imbalance and guide us in choosing appropriate solutions to improve the performance of particle advection further.
 
 
 
@@ -45,7 +50,7 @@ In order to represent the imbalance of asynchronous particle advection and show 
 % streamline figures for evaluated data sets
 \input{sections/dataset_figs}
 
-Our workloads consist of five different data sets, five levels of parallelism. The following five data sets with different flow characteristics are used.
+Our workloads are varied in the flow data, the amount of partitioning and parallelism, and the maximum iteration length. The following five data sets with different flow characteristics are used.
 \begin{itemize}
   \item \emph{Tokamak}: a torus-shaped vector field from a magnetically confined fusion simulation. See Figure~\ref{fig:fusion}.
   \item \emph{Supernova}: a vector field derived from the magnetic field during a supernova. See Figure~\ref{fig:astro}.
@@ -54,10 +59,10 @@ Our workloads consist of five different data sets, five levels of parallelism. T
   \item \emph{Synthetic}: a perfectly cylindrical flow around a central axis. See Figure~\ref{fig:syn}.
 \end{itemize}
 
-Each data set is sampled onto a sequence of seven multi-block data sets containing 8, 16, 32, 64 and 128 blocks, respectively.
-Each sub-block within the multi-block data set is a uniform grid of dimension $128 \times 128 \times 128$.
-This allows us to test configurations from 8 and 128 MPI ranks.
-The workload for each configuration consisted of 5000 seeds placed randomly inside each block.
+Each data set is sampled onto a sequence of five multi-block data sets containing 8, 16, 32, 64 and 128 blocks, respectively.
+Each block within the multi-block data set is a uniform grid of dimension $128 \times 128 \times 128$.
+This allows us to test configurations from 8 to 128 MPI ranks.
+The workload for each configuration consists of 5000 seeds placed randomly inside each block.
 An overview of the block configuration is given in Table \ref{tab:block-layout}.
 
 \begin{table}[tb]
@@ -84,13 +89,13 @@ An overview of the block configuration is given in Table \ref{tab:block-layout}.
 \end{tabular}
 \end{table}
 
-Particles were traced using five different maximum iterations: $50$, $100$, $500$, $1000$, and $2000$ steps.
-Overall we tested ($5$ data sets $\times 5$ levels of parallelism $\times 5$ advection steps) = $125$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use small steps value such as $50$, and streamline may use longer steps value such as $2000$. For software, we use the particle advection implementation in VTK-m~\cite{Pugmire2018} which support different types of single-core and multi-core backends.
+Particles are traced using five different maximum iterations: $50$, $100$, $500$, $1000$, and $2000$ steps.
+Overall we test ($5$ data sets $\times 5$ levels of parallelism $\times 5$ advection steps) = $125$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use short iterations such as $50$ whereas streamline is more likely to use longeriterations such as $2000$. For the implementation, we use the particle advection in VTK-m~\cite{Pugmire2018}, which supports different types of single-core and multi-core backends.
 
 %with the serial device adapter (i.e., each MPI process uses a single core) to eliminate shared-memory architectural differences.
 
 The runs were performed on the Summit supercomputer at the Oak Ridge National Laboratory~\cite{summit}.
-Summit is a 200 PetaFLOPS supercomputer that consists of 4608 nodes. Each node contains two 22-core IBM Power9 CPUs and six NVIDIA Tesla V100 GPUs, and a Mellanox EDR 100G InfiniBand network.
+Summit is a 200 PetaFLOPS supercomputer that consists of 4608 nodes. Each node contains two 22-core IBM Power9 CPUs and six NVIDIA Tesla V100 GPUs, and a Mellanox EDR 100G InfiniBand network~\cite{Vazhkudai2018}.
 
 %To simplify the study we used on the CPUs.
 %\textbf{We need to make sure we justify this in light of the findings.... This could impact the ping-pong issues....}
@@ -98,17 +103,36 @@ Summit is a 200 PetaFLOPS supercomputer that consists of 4608 nodes. Each node c
 
 % TODO, add GPU things and also explain how the instrument will influence the overhead of the total particle advection things
 
-\subsection{New section in experiment overview?}
+%\subsection{New section in experiment overview?}
+\subsection{Analysis data collection}
+The code described in Algorithm~\ref{pvalgo} was instrumented with a number of timers and counters which were used to collect data from both a rank-centric and particle-centric perspective.
+For the rank-centric analysis, timers and counters were used to collect data associated with each sub-task within the algorithm. These are the \emph{Initialization} (highlighted in gray), \emph{Begin Overhead} (in coral), \emph{Advection} (in green), \emph{End Overhead} (in blue) and \emph{Communication} (in yellow).
+The timers recorded the time spent in each phase and the counters were used to quantify such things as the total number of rounds, number of particles processed, number of particles sent and received, etc.
+
+For the particle-centric analysis, the timers and counters were used to collect data in two different ways. The first was to capture bulk data for all of the particles. This included the number of blocks a particle traverses, termination time and reason for termination.
+Second, we provided the ability to specify a unique ID to collect detailed information for a single particle.  In this mode, each rank will check the particles being processed and record additional information if the particle ID is found. In addition to recording the bulk data listed above, it records which ranks are traversed and timestamps to record when a particle is sent and received.
+We identify the longest-running particle was determined by running the test case and recording the termination time for each particle. The test case was re-run using the ID for the longest-running particle to collect particle-specific information.
+
+All of the collected data was held in memory and written to log files after the algorithm execution was complete. To verify that our instrumentation does not significantly alter runtime behavior, the experiments were run both with and without collecting this data. We found that the overhead for collecting this data was at most $2.8\%$.
+%Data from slide 162
+
+
+
+\begin{comment}
+
 \hank{Does all of this discussion that begins results actually belong in experiment overview?}
 
-The rank-centric data was collected by recording a time-stamp each time the algorithm transitioned from one state to another. For example, during each round timestamps were collected for the begin and start of each round as well as for subtasks within the round (e.g., advection ($A$), communication ($C$), etc). Timestamps were synchronized so that comparisons across all of the ranks is possible.
+In order to collect metrics discussed in Subsection~\ref{subsec:model:metrics}, we developed a tracer library that can record the time spent on each stage of the particle advection and information associated with particles. The recorded information is organized in the format of a log entry. Associated log entries are stored in memory and dumped into files when particle advection completes.
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=3in]{./figs/advectTimingDetail}
-\caption{Detail of timings for Eq2.}
-\label{fig:advectDetailTimings}
-\end{figure}
+% Three types of log
+% Time trace
+% Long execution particle
+% Particle statistics
+
+The first type of log entry is in the format of \texttt{Event Timestamp}. The log entry is collected each time when the algorithm transitioned from one state to another. For example, during each round timestamps were collected for the begin and start of each round as well as for subtasks within the round (e.g., advection ($A$), communication ($C$), etc). Timestamps were synchronized so that comparisons across all of the ranks is possible.
+
+
+
 
 \dave{Insert text to describe how timings were captured in the figure above.}
 
@@ -124,4 +148,5 @@ Second, we provided the ability to specify a unique id to collect detailed infor
 
 All of the collected data was held in memory and written to log files after algorithm execution was complete. To verify that our instrumentation does not significantly alter runtime behaviour, the experiments were run both with and without collecting this data. We found that the overhead for collecting this data was at most $2.8\%$.
 %Data from slide 162
+\end{comment}
 

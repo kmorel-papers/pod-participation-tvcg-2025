@@ -1,94 +1,110 @@
 \section{Theoretical Considerations}
 \label{sec:model}
-This section describes a framework for considering
-the execution time for a given particle advection
-workload.
-Subsection~\ref{subsec:model:algorithm} briefly discusses the algorithm we adopted for particle advection. This theoretical framework lays a foundation to explain the imbalance of particle advection.
-In particular, the execution time of a particle advection process running on a large scale is modeled in two ways.
-The first manner described in Subsection~\ref{subsec:model:rank} assumes there are $\#R$ ranks executing particle advection. The total execution time for the entire particle advection depends on the rank that has the longest execution time.
-The second manner assumes the workload is made up of $\#P$ particles,
-each of which advects until their termination
-condition is reached (a fixed number of
-steps, exited the problem domain, etc.). The model that views entire particle advection as workloads composed of abundant particles is described in Subsection~\ref{subsec:model:particle}.
-%Lastly, Subsection~\ref{subsec:model:particle} describes metrics evaluated in this paper based on the performance model of particle advection.
+The section describes the framework used to analyze the execution time for a parallel particle advection workload.
+Subsection~\ref{subsec:model:algorithm} describes the algorithm used in this study. 
+Following this we provide a theoretical foundation for the imbalance on particle advection methods from two different viewpoints: a rank-based perspective (Section~\ref{subsec:model:rank}) and a particle-based perspective (Section~\ref{subsec:model:particle}).
+From a rank-based perspective, the total execution time depends on the process that has the longest execution time. From a particle-based perspective, the total execution time depends on the individual particle that takes the longest time to terminate.
+Each viewpoint provides different types of insights into the nature of the problem and provides a basis for performing analysis.
 
 
 \subsection{Particle advection algorithm}
 \label{subsec:model:algorithm}
 
-\SetKwComment{Comment}{/* }{ */}
-\begin{algorithm}
-\label{pvalgorithm}
-\caption{Skeleton pseudocode of particle advection executed by each process}
-loading data set and generating seeds\;
-\While{not all particles are terminated}{
+\input{sections/algorithm}
 
-\If{ok to get available particles}{
-advection for particles in corresponding block\;
-updating particle status\;
-}
+Algorithm~\ref{pvalgo} contains the pseudocode for performing parallel particle advection used in this paper.
+It uses the parallelize over data (POD) scheme where the data blocks are spatially partitioned across a set of processes. Each rank performs the advection for each particle that passes through the block it is assigned. 
+During initialization, each rank assigns the particles contained in the local block to a variable called activeQueue (Line~\ref{pvalgo:I1}) and then a global count of the number of particles across all processes is computed (Line~\ref{pvalgo:I2}).
 
-communication\;
-updating particle status\;
-}
-\end{algorithm}
+Following initialization, the algorithm executes a while loop until all of the particles terminate or exit the global bounds of the data. The while loop consists of two phases: computation and communication.
+%
+%Each process has a local queue of particles that exit the local data ($P_{out}$ on Line~\ref{pvalgo:EO1}), and $N_T$, a counter for the number of locally terminated particles (Line~\ref{pvalgo:EO2}.
+%
 
-Algorithm~\ref{pvalgorithm} illustrates the pseudocode of the particle advection algorithm~\cite{Pugmire2018} we adopted in this paper. Line 1 is the initialized time used for particle advection. Line 2 to Line 9 indicates the main loop to execute the particle advection. In particular, the algorithm first retrieves the particle information associated with one data block in the current rank in Line 3; it then executes the advection operation for these particles using the RK4 solver. The advection step can be executed in either a single-core or multi-core manner. The particle status is updated for the particles which are terminated after the advection. For the sender process, the communication step in Line 7 gets the outgoing particle and sends it to the destination using \texttt{MPI\_Send} operation; for the receiver process, it executes the \texttt{MPI\_Recv} operation. The communication operation can also be executed in an asynchronous way. Since the particle can be sent from any rank during the particle advection, each rank maintains a fixed number of \textit{receivers} for receiving MPI messages from any source, and each receiver uses \texttt{MPI\_Irecv} to receive a packet with a fixed length. When a specific receiver complete the message processing, it then call another \texttt{MPI\_Irecv}. \texttt{MPI\_Isend} is adopted in send process, and the whole MPI message is divided into packets with same length. The number of \texttt{MPI\_Isend} is determined by the total message size divided by the packet size. \texttt{MPI\_Test} and \texttt{MPI\_Waitsome} is used to monitor the completion of requests. When there are no works for the current rank and terminated particles are less than total number of particles, \texttt{MPI\_Waitsome} is used, otherwise, \texttt{MPI\_Test} are used to check status of all requests. Completed requests will be removed from the requests buffer. The particle status will be updated after the communication when there are new particles come into the current rank.
-\dave{Come back to this now that we have a probe implementation.}
-% TODO, maybe mention that we use the multiple packets to send and recv particle and associated information. or mention it at the experimental section
+The computation phase is performed if the rank has any work.
+If the activeQueue is not empty, a VTK-m worklet is initialized with the set of particles (Line~\ref{pvalgo:BO1}).
+Execution of the worklet will advance each particle by solving the differential equation (using the Runge-Kutta 4 method~\cite{NumericalRecipesInC}) to compute the path (Line~\ref{pvalgo:A1}).
+Each particle is advected until a termination criterion is met (i.e., the maximum number of iterations, or the particle enters a zero-velocity region-- a sink), or it exits the spatial domain of the data block.
+In the code, when a particle is advected towards the boundary of a block, the RK4 method will fail because not all of the samples for the specified step size can be computed.
+For each particle near the boundary, a binary search algorithm is used to reduce the step size to within epsilon of the block boundary. Then a small Euler step is taken to push the particles in $P_{out}$ into the neighboring block (Lines~\ref{pvalgo:A2}-~\ref{pvalgo:A4})
+Next, the particles exiting the block, $P_{out}$, and the number of terminations are extracted from the advection Result (Lines~\ref{pvalgo:EO1},~\ref{pvalgo:EO2}) and the activeQueue is cleared (Line~\ref{pvalgo:EO3}).
+
+
+Following computation, the communication phase is performed using asynchronous message passing with MPI~\cite{mpi40}.
+The first step is to send particles in the $P_{out}$ queue to their destinations. The destination rank can be determined from the location of the particle in $P_{out}$. The particles being sent to each destination are bundled together and sent using the asynchronous \texttt{MPI\_Isend}  call (Line~\ref{pvalgo:C1}).
+The second step is to update the global counter for the locally terminated particles (Line~\ref{pvalgo:C2}).
+If $P_{out}$ is empty or $N_{term}$ is zero, then the operations are both no-ops.
+The third step (Line~\ref{pvalgo:C3}) is to receive any incoming particles that have been sent by other ranks. This is done using \texttt{MPI\_Iprobe} which will indicate if any messages have arrived from other ranks.
+If any messages have asynchronously arrived, the \texttt{MPI\_Irecv} call is used to receive them. These incoming particles are added to the activeQueue (Line~\ref{pvalgo:C4}) for processing during the next iteration of the loop.
+
+
+
+
 
 \subsection{Rank centric model}
+\label{subsec:model:rank}
+
+
+In this section, we describe the model for the execution time of the particle advection from a process or rank-centric perspective.
+Using the terminology in previous works~\cite{Peterka2011:IPDPS, Pugmire:HPV}, each iteration of the while loop (Lines~\ref{pvalgo:whileBegin}-~\ref{pvalgo:whileEnd} in Algorithm~\ref{pvalgo}) is called a \emph{round}.
+In each round, a group of particles is advected and communicated between different ranks. For a specific rank $r$ that takes $N_r$ rounds to complete, the execution time, $T_r$ can be formulated as:
+
+\begin{equation} 
+T_r = I_{r}+ \sum\limits_{i=1}^{N_r} \left [ BO_r^{i}+A_{r}^i+EO_r^{i}  +C_{r}^i+W_{r}^i \right ] \\ 
+\label{model:eq1}
+\end{equation}
+\noindent
+For a particular rank $r$ at the $i^{th}$ round, each term is defined below. For clarity, the line numbers specified below are in reference to those in  Algorithm~\ref{pvalgo}.
+\begin{itemize}
+    \item $I_r$ is the time for initialization. (Lines~\ref{pvalgo:I1}-~\ref{pvalgo:I2})
+    
+    \item $BO_r^{i}$  denotes ''begin overhead'', the overhead required to initialize a worklet with a batch of particles. This overhead includes the time to select active particles and create the necessary data structures within the worklet for particle advection. (Line~\ref{pvalgo:BO1}).
+    
+    \item $A_{r}^i$ denotes the time to advect a batch of particles until they terminate or leave the data block during round $i$. As described above in Section~\ref{subsec:model:algorithm}, for particles existing the data block, the step size is reduced to place the particle within epsilon of the block boundary and then an Euler step is taken to push it outside the data block (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
+    
+    \item $EO_r^{i}$ denotes ''end overhead'', the overhead required to determine the status of each particle (i.e., determining the particles that leave the block and those that terminate) and clearing the activeQueue (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}).
+    
+    \item $C_{r}^i$ represents the time to exchange particles and update the global counter. This includes serializing the particles into a message, sending it over the network and deserialization. (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C3}).
+    \item $W_{r}^i$ represents the time spent when a rank has no work to perform. When using asynchronous communication this term is very difficult to compute so we merge $C_{r}^i$ and $W_{r}^i$ into a single term, $CW_{r}^i$ that captures the communication and wait time. \dave{should we defer this CW combination to later? or as last comment in this subsection?}
+\end{itemize}
+
+\dave{I wonder if this paragraph should be moved to the results section.}
+It is observed that $EO_r^{i}$ is not influenced by the length of the particle trajectories (unlike $A_{r}^i$), however, it can be impacted by the number of particles that exit the domain boundary. This is because each particle that exits the data block necessitates extra processing to move the particle to the boundary.
+
+The total execution time for the entire
+workload, $T_{total}$ is the 
+execution time for the rank with the longest execution time.
+\begin{equation}
+   T_{total} = \max (T_1,  \ldots, T_{r}) \nonumber
+\end{equation}
+
+\begin{comment}
 \label{subsec:model:rank}
 \begin{figure}[ht]
 \centering
 \subfigure[Sync MPI]{
-\includegraphics[width=65mm]{./figs/GantCharts/gantt_worklet_visreader_test_astro_data_sync.png}
+\includegraphics[width=65mm]{./figs/GantCharts/gantt_chart_rank_visreader_test_astro_data_sync.png}
 }
 \subfigure[Async MPI]{
-\includegraphics[width=65mm]{./figs/GantCharts/gantt_worklet_visreader_test_astro_data_async.png}
+\includegraphics[width=65mm]{./figs/GantCharts/gantt_chart_rank_visreader_test_astro_data_async.png}
 }
-\caption{Example Gantt charts of particle advection for Supernova data set. There are $8$ data blocks (one data block per rank), $5000$ particles per rank and $1000$ advection steps per particle. \ken{I note that some Gantt charts, like this one, use pink as the "comm/wait" time whereas others (the per particle charts) use white as "comm/wait". These should be made consistent. I personally think white makes the most sense for "comm/wait". Can we switch the colors for "comm/wait" and "other"?}
-\textcolor{red}{Jay: figure 7 is updated to use same style, it is a little bit hard to switch color here, because we could not measure all overhead perfectly, such as the "if condition" and conditions in "while loop", etc, we can only measure the advection time and communication/wait time accurately now, so we try to use the space with no color (white color) to represent other overhead.}
-}
+\caption{Example Gantt charts of particle advection for the Supernova data set. There are $8$ data blocks (one data block per rank), $5000$ particles per rank and $2000$ advection steps per particle. }
+%\ken{I note that some Gantt charts, like this one, use pink as the "comm/wait" time whereas others (the per particle charts) use white as "comm/wait". These should be made consistent. I personally think white makes the most sense for "comm/wait". Can we switch the colors for "comm/wait" and "other"?}
+%\ken{I don't understand this argument. Lots of charts include an "other" category, and it is rarely if ever colored the background color. Making the processor idle time the background color makes the most sense.}
+% Jay: figure is updated, the style of subsequent figures will be udpated soon
+
 \label{fig:model:rankgantt}
 \end{figure}
 
-We follow the convention of terminology in previous work~\cite{Peterka2011:IPDPS} and use \emph{round} to represent a loop iteration for executing the particle advection. In each round, a bunch of particles are advected and communicated between different ranks~\cite{nouanesengsy2011load}. For a specific rank $r$, it takes $N_r$ rounds to complete particle advection. Its execution time of executing the particle advection algorithm can be described as:
 
-\begin{multline} 
-\label{model:eq1}
-\begin{gathered}
-T_r = I_{r}+ \sum\limits_{i=1}^{N_r} \left [ BO_r^{i}+A_{r}^i+EO_r^{i}  +C_{r}^i+W_{r}^i \right ] \\ 
- \end{gathered}
-\end{multline}
-\noindent
-For a particular rank with id $r$ at the $i^{th}$ round:
-\begin{itemize}
-    \item $I_r$ represents 
-    the time consumed by initialization work.
-    \item $BO_r^{i}$ represents the overhead 
-     for executing particle advection for a bunch of particles (``BO'' means ``begin overhead'') for rank $r$. These overhead include select active particles and creating necessary data structure for executing particle advection.
-    \item $A_{r}^i$ represents the timer of execution actual advection steps for a bunch of particles.
-    \item $EO_r^{i}$ represents the overhead for particle (``EO'' means ``end overhead'') These overhead including updating metadata for particle advection.
-    \item $C_{r}^i$ represents the communication overhead of sending/receiving particles,
-    i.e., encoding it as a message, sending
-    it over a network, and decoding the message.
-    \item $W_{r}^i$ represents the time spent waiting on other ranks
-    before advection begins (the rank can be idle to wait for new communication to come in). It is worth noting that $C_{r}^i$ and $W_{r}^i$ will be merged into one term $CW_{r}^i$ when we using the synchronous MPI communication.
-\end{itemize}
-In addition, the total execution time for the entire
-workload, $T_{total}$ is the 
-execution time for the rank with the longest execution time, i.e.,
-\begin{equation}
-   T_{total} = \max (T_r) \nonumber
-\end{equation}
+Figure~\ref{fig:model:rankgantt} illustrates a proof of concept for Gantt charts of each computing rank. When using synchronous MPI communication, each rank has same number of rounds; however, the number of rounds are different among ranks when using the asynchronous MPI protocol for POD.
+We cannot compare the workload for each round between different processes discussed in related works~\cite{nouanesengsy2011load}. \ken{Uh, what?}
 
-%\dave{Total time is max $T_r$}
-
-Figure~\ref{fig:model:rankgantt} illustrates Gantt chart of each computing ranks for a proof of concept. When using synchronous MPI communication, each rank has same number of rounds; however, the number of rounds are different among each ranks when using asynchronous MPI protocol for POD. We can not compare the workload for each round between different processes discussed in related works~\cite{nouanesengsy2011load}. 
-
-Gantt chart based on rank centric model is intuitive to show the workload balance between different rank (such as rank $0$ and rank $2$ shown in Figure~\ref{fig:model:rankgantt}). The common reason is that particle are gathered to dedicated block, and associated ranks need to process more particle than others. However, it is hard to quantify the unbalanced workload using rank centric model. In particular, for particles having same advection steps, me might ask why some particles have long execution time than other particles during the particle advection, and what are reasons cause associated overhead. This question drives us to consider the workload of particle advection from the perspective of each particle.
-
+Gantt charts based on the rank-centric model are intuitive for showing the workload balance between different ranks.
+For example, Figure~\ref{fig:model:rankgantt} shows that the system starts balanced, but the load becomes concentrated on ranks $0$ and $2$ by the end.
+Load imbalance shown by these these Gantt charts indicates that particles are gathered to a subset of blocks, and the associated ranks need to process more particles than others.
+However, it is hard to quantify the unbalanced workload using the rank-centric model. In particular, for particles having the same number of advection steps, we might ask why some particles have longer execution time than others during the particle advection. This question drives us to consider the workload of particle advection from the perspective of each particle.
+\end{comment}
 
 \subsection{Particle centric model}
 \label{subsec:model:particle}
@@ -105,34 +121,51 @@ Gantt chart based on rank centric model is intuitive to show the workload balanc
 %\label{fig:particle_gantt}
 %\end{figure}
 
-
-When a particle is advection across data blocks within a given dataset, its trajectory follows a sequence of blocks denoted as $B_1, B_2, \ldots, B_{Np}$. If particle with an index of $p$ traverses a total $N_p$ blocks throughout whole particle advection, the execution time for particle $p$ can be formulated as:
-
-\begin{multline} 
-\label{model:eq2}
-\begin{gathered}
-T_p = I_{p}+ \sum\limits_{i=1}^{N_p} \left [ BO_p^{i}+A_{p}^i+EO_p^{i}  +C_{p}^i+W_{p}^i \right ] \\ 
- \end{gathered}
-\end{multline}
-
-$I_p$ means the initialization time for start processing the particle group where particle $p$ located in. $BO(EO)_p^{i}$ represents the ``begin(end) overhead'' of processing particle group where particle $p$ located in when it is at its $i^{th}$ compute rank. $A_p^{i}$ represents the time for executing advection step for the particle group containing particle $p$. $C_p^{i}$ represents the time for executing advection step for sending/receiving particle group containing particle $p$ through network. $W_p^{i}$ represents the time waiting for in memory. For example, when the receiver rank is occupied by computation task, it can not start to receive the particle sent from other ranks and particle $p$ need to wait in memory. Further, the total execution time for the entire
-workload, $T_{total}$ is simply the 
-execution time for the slowest particle, i.e.,
+As a particle is advected throughout a given dataset, it traverses through a sequence of blocks. Given a particle with index $p$ that travels through a total of $N_p$ blocks (i.e., $B_1$, \ldots , $B_{N_p}$), the execution time, $T_p$ can be formulated as:
 
 \begin{equation}
-   T_{total} = \max (T_p)
+T_p = I_{p}+ \sum\limits_{i=1}^{N_p} \left [ BO_p^{i}+A_{p}^i+EO_p^{i}  +C_{p}^i+W_{p}^i \right ]
+\label{model:eq2}
+\end{equation}
+The terms in the particle centric model are similar to those of the rank centric model. As such we describe them with much less detail. The line numbers refer to those in Algorithm~\ref{pvalgo}.
+
+\begin{itemize}
+    \item $I_p$ is the time for initialization of the group of particles where $p$ begins (Lines~\ref{pvalgo:I1}-~\ref{pvalgo:I2}).
+    \item $BO_p^{i}$ (Line~\ref{pvalgo:BO1}) and $EO_p^{i}$ (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}) represent the begin overhead and end overhead, respectively, of processing the group where particle $p$ is located when being processed in the $i^{th}$ block sequence.
+    \item $A_p^{i}$ represents the time for computing the paths for the particle group containing particle $p$ (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
+    \item $C_p^{i}$ represents the time for communicating particle $p$, along with any other particles in the group (Line~\ref{pvalgo:C1}.
+    \item $W_p^{i}$ represents the time waiting for the next rank to receive particle $p$. For example, when the receiver rank is occupied by another computation task, it can not start to receive the particle sent from other ranks, and particle $p$ needs to wait. As in the rank centric model, because asynchronous communication is being used it is difficult to compute the wait time and so these are both merged into a single term, $CW_p^{i}$ (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C4}) that captures the communication and wait time.
+\end{itemize}
+
+The total execution time for the entire
+workload, $T_{total}$ is simply the 
+execution time for the slowest particle.
+
+\begin{equation}
+   T_{total} = \max (T_1, T_2, \ldots, T_p, \ldots) \nonumber
 \end{equation}
 
-Equation~\ref{model:eq2} indicates multiple reasons that can cause a long execution time for a particle.
-For a particle that pass the $i^{th}$ block along its path, the minimal value of $A_{p}^i$ is the situation where there is only one particle of this block. However, in practice, the dedicated block also need to process other particles at same time. The extra particles processed by this block increase the value of $A_{p}^i$. Therefore, the large batch size during the particle advection path indicates the large value of $\sum A_{p}$, and therefore increase the particle execution time. Besides, since the process holding the receiving process might be occupied, the targeted particle need to wait for the completion of the particle advection in the previous round to use the corresponding computation resource. Therefore, the large batch size along path can also increase the wait time.  
+It's important to note that Algorithm~\ref{pvalgo} processes groups of particles together. This is desirable to keep processors busy and to minimize the amount of communication. Because of this, the execution time is a function of the time to computation for the individual particle \emph{and} the computation of the other particles in the same group.
 
-In addition, When a group of particles traverse a large number of blocks in different ranks, these particles will incur the extra overhead associated with advecting a block of particles, such as getting active particles, updating particle status, small advection steps\footnote{When particle is advected close to boundary of the current block, the RK4 method might fail with the original advection step, we dynamically find smaller step and advect particle as close to the boundary as possible.}, and communication costs.
+
+\dave{I wonder if the text below should go into the discussion section. Consider ending this section here.}
+A particle $p$ passing through block $i$ has a minimal value of $A_{p}^i$ if it is being processed alone.
+However, in practice a particle is usually bundled with other particles that have arrived at the same block at the same time.
+Such behavior is desirable to keep processors busy, but when too many particles are bundled, $A_{p}^i$ grows as particle $p$ must wait for its fellow particles to also complete before it can move to the next processor.
+This delay can compound the value of $\sum A_{p}$.
+%For a particle that passes the $i^{th}$ block along its path, the minimal value of $A_{p}^i$ is the situation where there is only one particle of this block. However, in practice, the dedicated block also need to process other particles at same time. The extra particles processed by this block increase the value of $A_{p}^i$. Therefore, the large batch size during the particle advection path indicates the large value of $\sum A_{p}$, and therefore increase the particle execution time. Besides, since the process holding the receiving process might be occupied, the targeted particle need to wait for the completion of the particle advection in the previous round to use the corresponding computation resource. Therefore, the large batch size along path can also increase the wait time.  
+
+Additionally, when a group of particles traverses a large number of blocks, these particles will incur the extra $BO_p^{i}$ and $EO_p^{i}$ overhead associated with entering and exiting a block.
+Paths traversing many blocks also incur more overall $C_p^{i}$ communication and $W_p^{i}$ wait time.
+%, such as getting active particles, updating particle status, small advection steps\footnote{When particle is advected close to boundary of the current block, the RK4 method might fail with the original advection step, we dynamically find smaller step and advect particle as close to the boundary as possible.}, and communication costs.
 
 
 % 2 answer where the unbalance come from, if there is no other particles on advection path, it is also not good, balanced system contains the less variance between all particles' execution time
 
-Either longer or shorter $T_p$ can harm the balance of particle advection.
-The large variation of $T_p$ can increase the imbalance of particle advection in the system. If a particle has large batch size among advection path, and a long traversing block sequence at the same time, its execution time will be significantly than other particles. Avoiding these long running particles can contribute to a balanced particle advection system and decrease the total execution time.
+%Either longer or shorter $T_p$ can harm the balance of particle advection.
+A large variation of $T_p$ among particles indicates an imbalance of particle advection in the system.
+When a particle has large batch size among its advection path and a long traversing block sequence at the same time, its execution time will be significantly larger than other particles.
+Avoiding these long running particles can contribute to a more balanced particle advection system and decrease the total execution time.
 
 % Single factor may not necessary casue the unbalance
 

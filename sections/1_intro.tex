@@ -11,10 +11,10 @@ POD is popular because it simplifies the data distribution and execution of the 
 POD also matches the data distribution model commonly used by data parallel software frameworks for scientific visualization \cite{Moreland2013:TVCG}. Therefore, POD is the default algorithm used by scalable visualization tools such as ParaView \cite{ParaView}, VisIt \cite{VisIt} and Ascent~\cite{larsen2022ascent}.
 
 Although straightforward to implement and sometimes efficient, POD can become slow when algorithm configurations or data sets lead to unbalanced particle advection workloads.
-The fundamental problem with POD is that the division of work is dictated by the structure of the velocity field rather than the amount of computation to be done.
+The fundamental problem with POD is that the division of work is dictated by the structure of the velocity field rather than the amount of computation to be done, and thus work becomes unbalanced when particles distribute themselves unevenly to velocity field blocks.
 This can occur for a variety of reasons, including the following.
 First, seed placement in a small region of the overall volume will limit the number of ranks that can participate in performing work. Additional ranks will only get work to do as the seeds propagate through the volume. This is of course dependent on the nature of the velocity field and some ranks may see little or no work.
-Second, if the velocity field contains one or more sinks, the particles will be attracted to these data blocks, and hence ranks, that contain these features.
+Second, if the velocity field contains one or more sinks, the particles will be attracted to these data blocks, and hence ranks that contain these features.
 Even if the initial seed locations are distributed throughout the entire volume, the particles, and hence the work to advect them, become concentrated by the ranks with sink features that collect them.
 %Even if the initial seed locations are distributed throughout the entire volume, the seeds, and hence the work, will be performed by the ranks that contain the features in the velocity field.
 %\ken{Suggested change starting from ``the seeds'': the particles, and hence the work to advect them, become concentrated by the ranks with sink features that collect them.}
@@ -36,12 +36,12 @@ The contributions of this paper are described below.
 %
 We introduce a novel metric called \emph{rank participation} to effectively quantify the evolving workload imbalances of particle advection over time. This metric serves as an efficient tool for measuring the degree of associated imbalance between different workloads on the same dataset as well as among different datasets. We additionally introduce the concept of \emph{aggregated rank participation} to facilitate the comparison of workload imbalances across diverse datasets and their associated settings.
 The challenges of the POD algorithm at scale are well known~\cite{EuroVisSTAR2023}.
-In using these metrics we find that the POD algorithm can be efficient for some select cases, but that that the participation rates are much worse than expected for the majority  of the configurations we tried.
+In using these metrics we find that the POD algorithm can be efficient for some select cases, but that the participation rates are much worse than expected for the majority of the configurations we try.
 
-Once identified, it becomes imperative to understand the underlying issues to poor performance and how to avoid them.
+Once identified, it becomes imperative to understand the underlying issues of poor performance and how to avoid them.
 Using both particle- and rank-centric analysis we detect two primary factors, which to the best of our understanding have not been described in the literature.
 First, the number of particles in a group that are processed together on a rank can significantly increase the overall time.
-Second, the overhead (not the communication itself) costs of transferring particles between processes grows unexpectedly.  We have identified cases where particles repeatedly circulate among blocks (which we term as ping-pong particles in this work) and have dramatic effects on performance.
+Second, the overhead (not the communication itself) of transferring particles between processes grows unexpectedly.  We have identified cases where particles repeatedly circulate among blocks (which we term as ping-pong particles in this work) and have dramatic effects on performance.
 
 %Upon detecting issues of workload imbalance of the particle advection for a specific dataset, it becomes imperative to understand the cause of these issues and understand how to avoid them. Through systematically analysing particles terminated at the rank with the longest execution time, we detected two primary factors causing these particles to have a longer time than others. The first factor is the large group size along the advection path each time the particle passes a block; the second factor is the number of traversing times between different blocks. To vividly illustrate these phenomena, we introduce the concept of "ping-pong effects," a metaphorical representation that indicates particles oscillating back and forth between adjacent blocks within the context of this paper. These findings can motivate the solution to optimize the particle advection and avoid the imbalance of particle advection. In summary, our contributions in this paper are:
 
@@ -62,6 +62,7 @@ Second, the overhead (not the communication itself) costs of transferring partic
 %\end{enumerate}
 
 The rest of the paper is organized as follows: Section~\ref{sec:related-work} discusses the background and related work. In Section~\ref{sec:model}, we elaborate on the theoretical consideration for understanding particle execution time from the ranks's perspective and the particle's perspective. Section~\ref{sec:exp_overview} presents evaluation metrics and experimental settings. After this, in Section~\ref{sec:results}, we detail evaluation results. In Section~\ref{sec:discussion}, we discuss approaches that can relieve the workload imbalance based on evaluation results. Finally, we conclude the paper and discuss future work in Section~\ref{sec:con_future}.
+\ken{What about Section 6?}
 
 %\james{While this paragraph is probably fine, I found it odd each time I read it that the flow changed in the middle. Every sentence starts with a section except for sentence about section IV and V}
 % Jay, the paragraph is rephrased

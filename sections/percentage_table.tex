@@ -2,31 +2,50 @@
 %\ken{Throughout the paper the terms from Equations \ref{model:eq1} and \ref{model:eq2} ($BO$, $EO$, etc.), but here they are spelled out (and where did $N_p$ come from?). As much as I like spelling things out, it would be more clear to be consistent (as well as save space in the table).}
 % Jay: the title of each column in figure is updated this table is used to show detailed information in Figure 9 (more graphic manner)
 
+
 \begin{table*}[ht]
 \begin{center}
-\caption {Percentage of each stages for the representative particle with long running time. $BO$ and $EO$ represent before overhead and end overhead, respectively.
-\hank{Need $N_p$}
+\caption{Percentage of each stages for the representative particle with long running time. $BO$ and $EO$ represent before overhead and end overhead, respectively. ``Sending time'' represents percentage of time in sending particles between processes within accumulated ``Comm and wait time''. The initialization time is too small which is neglected in this table.
 }
 \label{tab:long_particle}
 \begin{tabular}{lllllllll}
 \toprule
-Data sets &  Blocks $\times$ Steps  & Initialization &  $BO$  & $EO$  & Advection  &  Comm and Wait (Send Time)   & Unmeasured time & Alive time \\
-\midrule
-\multirow{1}{*}{Tokamak} 
-  & 128$\times$2000  & $0.2\%$ & $1.2\%$ & $8.5\%$& $34.1\%$ & $51.4\%$ ($0.7\%$) & $4.6\%$ & $19.0$(s) \\
-\midrule
-\multirow{1}{*}{Supernova} 
-  & 128$\times$2000  & $<0.1\%$ & $2.1\%$ & $17.6\%$& $23.6\%$ & $60.9\%$ & $5.1\%$ & $93.3$(s) \\
-\midrule
-\multirow{1}{*}{Hydraulics} 
-  & 128$\times$2000  &$0.5\%$ & $1.9\%$ & $6.8\%$ & $26.3\%$ & $60.6\%$($0.7\%$) & $3.9\%$ & $6.5$(s)  \\
-\midrule
-\multirow{1}{*}{CloverLeaf3D} 
-  & 128$\times$2000  & $<0.1\%$ & $0.7\%$ & $5.3\%$ & $16.2\%$ & $75.3\%$($0.4\%$) & $2.6\%$ & $233.6$(s) \\
-\midrule
-\multirow{1}{*}{Synthetic} 
-  & 128$\times$2000  & $<0.1\%$ & $2.2\%$ & $17.9\%$ & $53.9\%$ & $17.0\%$($1.3\%$) & $8.8\%$ & $33.6$(s) \\
+\multirow{2}{*}{Dataset} & \multirow{2}{*}{Np} & \multirow{2}{*}{BO} & \multirow{2}{*}{EO} & \multicolumn{2}{l}{Advection}& \multicolumn{2}{l}{Comm and Wait}& \multirow{2}{*}{$T_p$ (second)} \\ \cmidrule{5-8}&&&& \multicolumn{1}{l}{Total} & Small steps & \multicolumn{1}{l}{Total} & Sending particles &                     \\ \midrule
+Tokmak                   & 122                 & 4\%                 & 14\%                & \multicolumn{1}{l}{54\%}  & 0.02\%         & \multicolumn{1}{l}{29\%}  & 8\%               & 19.4                         \\ \midrule
+Supernova                & 275                 & 6\%                 & 21\%                & \multicolumn{1}{l}{58\%}  & <0.01\%         & \multicolumn{1}{l}{15\%}  & 22\%              & 97.2                         \\ \midrule
+Hydraulics               & 213                 & 5\%                 & 11\%                & \multicolumn{1}{l}{45\%}  & 0.10\%         & \multicolumn{1}{l}{39\%}  & 5\%               & 5.9                          \\ \midrule
+CloverLeaf3D             & 186                 & 6\%                 & 21\%                & \multicolumn{1}{l}{59\%}  & <0.01\%         & \multicolumn{1}{l}{15\%}  & 22\%              & 235.6                        \\ \midrule
+Synthetic                & 192                 & 5\%                 & 21\%                & \multicolumn{1}{l}{58\%}  & 0.01\%         & \multicolumn{1}{l}{16\%}  & 23\%              & 46.8                         \\ 
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table*}
+
+% \begin{table*}[ht]
+% \begin{center}
+% \caption {Percentage of each stages for the representative particle with long running time. $BO$ and $EO$ represent before overhead and end overhead, respectively. ``Sending time'' represents percentage of time in sending particles between processes within accumulated ``Comm and wait time''. The initialization time is too small which is neglected in this table.
+% %\hank{Need $N_p$}
+% }
+% \label{tab:long_particle}
+% \begin{tabular}{lllllll}
+% \toprule
+% Data sets  & $N_p$   &  $BO$  & $EO$  & Advection  &  Comm and wait (Sending time)    & $T_p$(second) \\
+% \midrule
+% \multirow{1}{*}{Tokamak} 
+%   &  $122$ & $4\%$ & $14\%$& $54\%$ & $29\%$ ($8\%$) & $19.4$ \\
+% \midrule
+% \multirow{1}{*}{Supernova} 
+%   &  $275$ & $6\%$ & $21\%$& $58\%$ & $15\%$ ($22\%$) & $97.2$ \\
+% \midrule
+% \multirow{1}{*}{Hydraulics} 
+%   &  $213$ & $5\%$ & $11\%$ & $45\%$ & $39\%$ ($5\%$) & $5.9$  \\
+% \midrule
+% \multirow{1}{*}{CloverLeaf3D} 
+%   & $186$ & $6\%$ & $21\%$ & $59\%$ & $15\%$ ($22\%$) & $235.6$ \\
+% \midrule
+% \multirow{1}{*}{Synthetic} 
+%   & $192$ & $5\%$ & $21\%$ & $58\%$ & $16\%$ ($23\%$) & $46.8$ \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+% \end{table*}
