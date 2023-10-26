@@ -32,12 +32,12 @@ The second row of figures show weak scaling efficiency of all evaluated data set
 \end{figure*}
 
 
-Figure~\ref{fig:results:scale} shows the total execution time for a weak scaling run on each of the five data sets. As described above, we maintain a fixed seed count of $5000$ for each data block, and assignment of one block per rank. As such, the number of ranks and the number of blocks is the same. The number of steps varies between $50$ and $2000$.
+Figure~\ref{fig:results:scale} shows the total execution time for a weak scaling run on each of the five data sets. As described above, we maintain a fixed count of $5000$ seeds per data block, and assign one block per rank. As such, the number of ranks and the number of blocks is the same. The number of steps varies between $50$ and $2000$.
 
 The weak scaling efficiency for each experiment is shown in (a.2) to (e.2) in Figure~\ref{fig:results:scale}.
 The weak scale efficiency for a run with $N$ ranks is defined as the ratio $T(N)/T(8)$. $T(8)$ is time to execute an experiment with $8$ ranks (the lowest level of concurrency) and $T(N)$ is the time to execute an experiment with $N$ ranks.
 This is consistent with a unit-cost-based efficiency \cite{Moreland2015:ISC} using the 8-rank case as a base and recognizing that the problem size increases proportionally to the number of ranks.
-Perfect scaling gives an efficiency value of $1$ for all $N
+Perfect scaling gives an efficiency value of $1$ for all $N$.
 The weak scaling efficiency over all experiments significantly declines as the number of ranks increases, even for cases that are ideal for the POD algorithm (i.e. Tokamak and Synthetic).
 Additionally, the efficiency drops as the number of advection steps grows and is particularly pronounced in the Supernova and CloverLeaf3D data sets.
 
