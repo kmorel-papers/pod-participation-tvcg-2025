@@ -292,6 +292,45 @@ Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, a
 
 Alive time is the sum of all of the factors in Equation~\ref{model:eq2}. 
 %
+Despite having the same amount of work to do, the alive time varies
+tremendously, from 5.9s for the Hydraulics data set to 235.6s for
+the CloverLeaf3D data set.
+%
+This is not attributable to ping pongs, either, as $N_p$ is relatively
+similar across the data sets and even higher for Hydraulics than for
+CloverLeaf3D.
+%
+Rather, the issue is the load on a given MPI rank.
+%
+When the slowest particle arrives at an MPI rank for the CloverLeaf3D
+configuration, it is getting processed in groups as large as almost one
+million particles.
+%
+The green and yellow rectangles for Cloverleaf 
+in Figure~\ref{fig:particle_long_exec} are as wide as they are
+because that is the time it takes to process not only the slowest particle,
+but also all of the particles it arrived with.
+%
+So while a given MPI rank is working diligently on advecting particles,
+these particles are not moving on quickly since there are so many to process.
+%
+Further, the issue is not that the particles are being processed in atomic
+groups;
+we experimented with communication schemes that sent smaller batches to other
+MPI ranks when they were completed and found the overall execution time did 
+not change much.
+%
+Instead, the issue is that a given MPI rank cannot process an incoming particle
+quickly because so many others arrived before it, and it has to wait
+in line.
+%
+In contrast, the fastest experiment, Hydraulics, has very small groups
+sizes, on the order of ten thousand.
+%
+Figure~\ref{fig:particle_statistics_details} shows the group sizes across
+all configurations; these group sizes correlative closely with total alive time.
+
+\if 0
 Further, the dominant terms of advection and waiting were 
 discussed in the last section.
 %
@@ -308,6 +347,7 @@ they enter a zero-velocity location.
 %
 This section considers early termination, which has the further
 benefit of reducing load on a given MPI rank.
+\fi
 
 
 
