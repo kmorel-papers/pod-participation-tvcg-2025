@@ -32,7 +32,9 @@ The second row of figures show weak scaling efficiency of all evaluated data set
 \end{figure*}
 
 
-Figure~\ref{fig:results:scale} shows the total execution time for a weak scaling run on each of the five data sets. As described above, we maintain a fixed count of $5000$ seeds per data block, and assign one block per rank. As such, the number of ranks and the number of blocks is the same. The number of steps varies between $50$ and $2000$.
+Figure~\ref{fig:results:scale} shows the total execution time for a weak scaling run on each of the five data sets. 
+As described above, we maintain a fixed count of $5000$ seeds per data block, and the number of steps varies between $50$ and $2000$.
+We also assign one block per rank, so the total number of ranks and blocks is the same. 
 
 The weak scaling efficiency for each experiment is shown in (a.2) to (e.2) in Figure~\ref{fig:results:scale}.
 The weak scale efficiency for a run with $N$ ranks is defined as the ratio $T(N)/T(8)$. $T(8)$ is time to execute an experiment with $8$ ranks (the lowest level of concurrency) and $T(N)$ is the time to execute an experiment with $N$ ranks.
@@ -130,34 +132,60 @@ The overall execution time for an algorithm is only as fast as the slowest
 particle, i.e., the particle that takes the longest
 to complete execution.
 %
-Our analysis of performance begins by considering the time spent for 
-the slowest particle over a variety of configurations.
+This section focuses on the slowest particle for the configurations with 128 ranks and $2000$ steps.
 %
-This leads to observations that form the rest of this section.
+There are five such configurations, one for each data set.
+%
+The results are showing in Figure~\ref{fig:particle_long_exec} and Table~\ref{tab:long_particle}.
+%
+Of note, the slowest particle is non-deterministic, as
+the time it takes for a given particle to complete can change slightly from
+run to run, meaning the slowest one experiment may get edged out by
+another particle in the next experiment.
+%
+For these results, we ran an experiment to identify the slowest particle for that
+run,
+and then re-ran the experiment with diagnostic information for that particle.
+%
 
-Table~\ref{tab:long_particle} shows data collected from the slowest particle for each of configurations involving 128 ranks and $2000$ steps.
+
+Table~\ref{tab:long_particle} is organized according to Equation~\ref{model:eq2}. 
 %
-The table is organized according to Equation~\ref{model:eq2}. 
+This table reveals two interesting trends.
 %
-There are several interesting trends that require more investigation.
+%First, advection and communication and wait time take a significant
+%amount of time.
 %
-First, advection and communication and wait time take a significant
-amount of time.
-%
-While this is not unexpected, the magnitudes are surprising.
-%
-This is explored in Subsection~\ref{sec:adv_and_wait}.
+%While this is not unexpected, the magnitudes are surprising.
+%%
+%This is explored in Subsection~\ref{sec:adv_and_wait}.
 %
 %
-Second, the variation in alive time varies considerably.
+First, the variation in alive time varies considerably.
 %
 This is explored in Subsection~\ref{sec:variation}.
 %
-Third, ``end overhead'' (EO) is taking a significant portion of the
+Second, ``end overhead'' (EO) is taking a significant portion of the
 overall execution time.
 %
 This is explored in Subsection~\ref{sec:eo}.
 %
+
+Figure~\ref{fig:particle_long_exec} informs the pattern followed by the slowest particle
+in each configuration.
+%
+In all cases, the amount of solid color (processing
+by an MPI rank) is greater than the amount of white (idle time between MPI ranks),
+which is consistent with Table~\ref{tab:long_particle}.
+%
+For the CloverLeaf3D data set, the long particle spends most of its time back
+and forth between the ``green'' and ``yellow'' MPI ranks.
+%
+We refer to this phenomenon as a ``ping pong,'' and explore it further
+in Section~\ref{which}.
+%
+For the Tokamak and Synthetic data sets, more MPI ranks are involved, although
+the particle travels in a loop between them.
 
 
 
@@ -170,6 +198,7 @@ This is explored in Subsection~\ref{sec:eo}.
 \end{figure*}
 
 
+\if 0
 \subsubsection{Advection and Wait Times}
 \label{sec:adv_and_wait}
 \textcolor{red}{ TODO, need to discuss figure 9 figure 10 and figure 11}
@@ -254,6 +283,7 @@ Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, a
 %\label{fig:particle_scatter}
 %\end{figure*}
 
+\fi
 
 
 % TODO, this is actually belongs to the particle statisitcs, put it into last section of experiment
