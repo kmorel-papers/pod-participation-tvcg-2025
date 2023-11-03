@@ -58,11 +58,11 @@ For a particular rank $r$ at the $i^{th}$ round, each term is defined below. For
 \begin{itemize}
     \item $I_r$ is the time for initialization. (Lines~\ref{pvalgo:I1}-~\ref{pvalgo:I2})
     
-    \item $BO_r^{i}$  denotes ''begin overhead'', the overhead required to initialize a worklet with a batch of particles. This overhead includes the time to select active particles and create the necessary data structures within the worklet for particle advection. (Line~\ref{pvalgo:BO1}).
+    \item $BO_r^{i}$  denotes ``begin overhead'', the overhead required to initialize a worklet with a batch of particles. This overhead includes the time to select active particles and create the necessary data structures within the worklet for particle advection. (Line~\ref{pvalgo:BO1}).
     
-    \item $A_{r}^i$ denotes the time to advect a batch of particles until they terminate or leave the data block during round $i$. As described above in Section~\ref{subsec:model:algorithm}, for particles existing the data block, the step size is reduced to place the particle within epsilon of the block boundary and then an Euler step is taken to push it outside the data block (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
+    \item $A_{r}^i$ denotes the time to advect a batch of particles until they terminate or leave the data block during round $i$. As described above in Section~\ref{subsec:model:algorithm}, for particles existing in the data block, the step size is reduced to place the particle within the epsilon of the block boundary, and then an Euler step is taken to push it outside the data block (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
     
-    \item $EO_r^{i}$ denotes ''end overhead'', the overhead required to determine the status of each particle (i.e., determining the particles that leave the block and those that terminate) and clearing the activeQueue (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}).
+    \item $EO_r^{i}$ denotes ``end overhead'', the overhead required to determine the status of each particle (i.e., determining the particles that leave the block and those that terminate) and clearing the activeQueue (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}).
     
     \item $C_{r}^i$ represents the time to exchange particles and update the global counter. This includes serializing the particles into a message, sending it over the network and deserialization. (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C3}).
     \item $W_{r}^i$ represents the time spent when a rank has no work to perform. When using asynchronous communication this term is very difficult to compute so we merge $C_{r}^i$ and $W_{r}^i$ into a single term, $CW_{r}^i$ that captures the communication and wait time. \dave{should we defer this CW combination to later? or as last comment in this subsection?}
@@ -134,7 +134,7 @@ The terms in the particle centric model are similar to those of the rank centric
     \item $BO_p^{i}$ (Line~\ref{pvalgo:BO1}) and $EO_p^{i}$ (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}) represent the begin overhead and end overhead, respectively, of processing the group where particle $p$ is located when being processed in the $i^{th}$ block sequence.
     \item $A_p^{i}$ represents the time for computing the paths for the particle group containing particle $p$ (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
     \item $C_p^{i}$ represents the time for communicating particle $p$, along with any other particles in the group (Line~\ref{pvalgo:C1}.
-    \item $W_p^{i}$ represents the time waiting for the next rank to receive particle $p$. For example, when the receiver rank is occupied by another computation task, it can not start to receive the particle sent from other ranks, and particle $p$ needs to wait. As in the rank centric model, because asynchronous communication is being used it is difficult to compute the wait time and so these are both merged into a single term, $CW_p^{i}$ (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C4}) that captures the communication and wait time.
+    \item $W_p^{i}$ represents the time waiting for the next rank to receive particle $p$. For example, when the receiver rank is occupied by another computation task, it can not start to receive the particle sent from other ranks, and particle $p$ needs to wait. As in the rank-centric model(subsection~\ref{subsec:model:rank}),  asynchronous communication causes difficulty in separating the wait time from communication time, and so $C_p^{i}$ and $W_p^{i}$ are merged into a single term, $CW_p^{i}$ (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C4}) that captures the communication and wait time.
 \end{itemize}
 
 The total execution time for the entire

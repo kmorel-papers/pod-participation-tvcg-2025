@@ -1,7 +1,7 @@
 \section{Experimental Overview}
 \label{sec:exp_overview}
 
-Our experiments are designed to explore the magnitude of imbalance and associated reasons of the POD particle advection algorithm using a diverse set of workloads. Subsection~\ref{subsec:model:metrics} describes the metrics adopted in our evaluation and Subsection~\ref{subsec:exp_setup} describes the experimental setup including the data sets, workloads,  and evaluation platforms. 
+Our experiments are designed to explore the magnitude of imbalance and associated reasons for the POD particle advection algorithm using a diverse set of workloads. Subsection~\ref{subsec:model:metrics} describes the metrics adopted in our evaluation, and Subsection~\ref{subsec:exp_setup} describes the experimental setup, including the data sets, workloads, and evaluation platforms. Subsection~\ref{subsec:exp_data_collection} details how associated metrics used for analysis data are collected in experiments.
 
 \subsection{Evaluation goals and metrics}
 \label{subsec:model:metrics}
@@ -20,7 +20,7 @@ If rank participation is represented as a continuous function over the time of t
 In practice, the rank participation is measured a discrete intervals, and these measurements are averaged.
 
 
-\emph{\textbf{Particle statistics}} include a series of information associated with particles shown in equation~\ref{model:eq2}: particle alive time, number of traversed compute ranks, particle termination reason, particle accumulated advection time, overhead, and wait time. We can further extract descriptive statistics from associated particle information. Analyzing these statistics metrics is helpful to get insights about the reasons causing a long particle execution time. Associated analysis results can identify the root reason of workload imbalance and guide us in choosing appropriate solutions to improve the performance of particle advection further.
+\emph{\textbf{Particle statistics}} include a series of information associated with particles shown in equation~\ref{model:eq2}: particle alive time, number of traversed compute ranks, particle termination reason, particle accumulated advection time, overhead, and wait time. By analyzing these statistics metrics, we can explain why some particles run a longer time than others. Associated analysis results can identify the root reason for workload imbalance and guide us in choosing appropriate solutions to improve the performance of particle advection further.
 
 
 
@@ -90,28 +90,23 @@ An overview of the block configuration is given in Table \ref{tab:block-layout}.
 \end{table}
 
 Particles are traced using five different maximum iterations: $50$, $100$, $500$, $1000$, and $2000$ steps.
-Overall we test ($5$ data sets $\times 5$ levels of parallelism $\times 5$ advection steps) = $125$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use short iterations such as $50$ whereas streamline is more likely to use longeriterations such as $2000$. For the implementation, we use the particle advection in VTK-m~\cite{Pugmire2018}, which supports different types of single-core and multi-core backends.
+Overall we test ($5$ data sets $\times 5$ levels of parallelism $\times 5$ different advection steps) = $125$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use short iterations such as $50$ whereas streamline is more likely to use longeriterations such as $2000$. For the implementation, we use the particle advection in VTK-m~\cite{Pugmire2018}, which supports different types of single-core and multi-core backends.
 
 %with the serial device adapter (i.e., each MPI process uses a single core) to eliminate shared-memory architectural differences.
 
 The runs were performed on the Summit supercomputer at the Oak Ridge National Laboratory~\cite{summit}.
 Summit is a 200 PetaFLOPS supercomputer that consists of 4608 nodes. Each node contains two 22-core IBM Power9 CPUs and six NVIDIA Tesla V100 GPUs, and a Mellanox EDR 100G InfiniBand network~\cite{Vazhkudai2018}.
 
-%To simplify the study we used on the CPUs.
-%\textbf{We need to make sure we justify this in light of the findings.... This could impact the ping-pong issues....}
-%This allowed us to study the performance of the algorithm without considering the cost of data transfers.
-
-% TODO, add GPU things and also explain how the instrument will influence the overhead of the total particle advection things
-
-%\subsection{New section in experiment overview?}
 \subsection{Analysis data collection}
+\label{subsec:exp_data_collection}
 The code described in Algorithm~\ref{pvalgo} was instrumented with a number of timers and counters which were used to collect data from both a rank-centric and particle-centric perspective.
-For the rank-centric analysis, timers and counters were used to collect data associated with each sub-task within the algorithm. These are the \emph{Initialization} (highlighted in gray), \emph{Begin Overhead} (in coral), \emph{Advection} (in green), \emph{End Overhead} (in blue) and \emph{Communication} (in yellow).
+For the rank-centric analysis, timers and counters were used to collect data associated with each sub-task within the algorithm. These are \emph{Initialization} (highlighted in gray), \emph{Begin Overhead} (in coral), \emph{Advection} (in green), \emph{End Overhead} (in blue) and \emph{Communication} (in yellow).
 The timers recorded the time spent in each phase and the counters were used to quantify such things as the total number of rounds, number of particles processed, number of particles sent and received, etc.
 
-For the particle-centric analysis, the timers and counters were used to collect data in two different ways. The first was to capture bulk data for all of the particles. This included the number of blocks a particle traverses, termination time and reason for termination.
-Second, we provided the ability to specify a unique ID to collect detailed information for a single particle.  In this mode, each rank will check the particles being processed and record additional information if the particle ID is found. In addition to recording the bulk data listed above, it records which ranks are traversed and timestamps to record when a particle is sent and received.
-We identify the longest-running particle was determined by running the test case and recording the termination time for each particle. The test case was re-run using the ID for the longest-running particle to collect particle-specific information.
+For the particle-centric analysis, the timers and counters
+were used to collect data in two different ways. The first mode adds several timers and counters as attributes for each particle, and these attributes are updated during the particle advection. In particular, the main metrics added as attributes of a particle include the number of blocks a particle traverses, termination time, and reason for termination. Associated metrics values of each particle are recorded in memory when a particle terminates.
+Besides, we also provide the ability to specify a unique ID to collect detailed information for a single particle. In this mode, each rank will check the particles being processed and record additional information if the particle ID is found. In this way, we can trace detailed information about the specified particle, such as which ranks are traversed and associated timestamps when a particle is sent and received.
+The longest-running particle was determined by running the test case and recording the termination time for each particle. The test case was re-run using the ID for the longest-running particle to collect particle-specific information\footnote{In the second run, the particle with the specified id may not be the longest one because of uncertainty in communication, but it is a representative one that runs for a long time.}.
 
 All of the collected data was held in memory and written to log files after the algorithm execution was complete. To verify that our instrumentation does not significantly alter runtime behavior, the experiments were run both with and without collecting this data. We found that the overhead for collecting this data was at most $2.8\%$.
 %Data from slide 162

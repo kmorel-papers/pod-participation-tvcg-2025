@@ -5,12 +5,14 @@
 
 \begin{table*}[ht]
 \begin{center}
-\caption{Percentage slowest particle spends in each stage. $BO$ and $EO$ represent before overhead and end overhead, respectively. ``Sending time'' represents percentage of time in sending particles between processes within accumulated ``Comm and wait time''. The initialization time is too small which is neglected in this table. \hank{Is ``sending time'' the same as ``sending particles''?}
+\caption{Percentage slowest particle spends in each stage. $BO$ and $EO$ represent before overhead and end overhead, respectively. ``Sending time'' represents percentage of time in sending particles between processes within accumulated ``Comm and wait time''. The initialization time is too small which is neglected in this table. 
+%\hank{Is ``sending time'' the same as ``sending particles''?}
+% Jay, the title of the table is updated and we use sending time 
 }
 \label{tab:long_particle}
 \begin{tabular}{lllllllll}
 \toprule
-\multirow{2}{*}{Dataset} & \multirow{2}{*}{Np} & \multirow{2}{*}{BO} & \multirow{2}{*}{EO} & \multicolumn{2}{l}{Advection}& \multicolumn{2}{l}{Comm and Wait}& \multirow{2}{*}{$T_p$ (second)} \\ \cmidrule{5-8}&&&& \multicolumn{1}{l}{Total} & Small steps & \multicolumn{1}{l}{Total} & Sending particles &                     \\ \midrule
+\multirow{2}{*}{Dataset} & \multirow{2}{*}{$N_p$} & \multirow{2}{*}{$BO$} & \multirow{2}{*}{$EO$} & \multicolumn{2}{l}{Advection}& \multicolumn{2}{l}{Comm and Wait}& \multirow{2}{*}{$T_p$ (second)} \\ \cmidrule{5-8}&&&& \multicolumn{1}{l}{Total} & Small steps & \multicolumn{1}{l}{Total} & Sending time &                     \\ \midrule
 Tokmak                   & 122                 & 4\%                 & 14\%                & \multicolumn{1}{l}{54\%}  & 0.02\%         & \multicolumn{1}{l}{29\%}  & 8\%               & 19.4                         \\ \midrule
 Supernova                & 275                 & 6\%                 & 21\%                & \multicolumn{1}{l}{58\%}  & <0.01\%         & \multicolumn{1}{l}{15\%}  & 22\%              & 97.2                         \\ \midrule
 Hydraulics               & 213                 & 5\%                 & 11\%                & \multicolumn{1}{l}{45\%}  & 0.10\%         & \multicolumn{1}{l}{39\%}  & 5\%               & 5.9                          \\ \midrule
