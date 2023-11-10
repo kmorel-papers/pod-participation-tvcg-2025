@@ -12,17 +12,17 @@
 \begin{algorithmic}[1]
 \vspace{5pt}
 \State\tikzmark{intro0}\hspace{-1pt}\colorbox{introColor}{\makebox[2.8in][l]{\textbf{/* Initialization */}}}
-\State activeQueue = GetSeeds()\label{pvalgo:I1}
+\State ActiveQueue = GetSeeds()\label{pvalgo:I1}
 \State Count = TotalNumberOfParticles()\tikzmark{intro1}\label{pvalgo:I2}
 \vspace{5pt}
 
 \WHILE{Count $> 0$}\label{pvalgo:whileBegin}
     \State $P_{out}$ = Empty
     \State $N_{term}$ = 0
-    \IF{activeQueue not Empty}
+    \IF{ActiveQueue not Empty}
         \vspace{2pt}
         \State\tikzmark{BO0}\hspace{-1pt}\colorbox{begOverheadColor}{\makebox[2.5in][l]{\textbf{/* Begin overhead */}}}
-        \State Initialize worklet with activeQueue\tikzmark{BO1}\label{pvalgo:BO1}
+        \State Initialize worklet with ActiveQueue\tikzmark{BO1}\label{pvalgo:BO1}
         \\
         \State\tikzmark{Advect0}\hspace{-1pt}\colorbox{AdvectColor}{\makebox[2.5in][l]{\textbf{/* Advection */}}}
         \State Result = Worklet execute\label{pvalgo:A1}
@@ -33,14 +33,14 @@
         \State\tikzmark{EO0}\hspace{-1pt}\colorbox{endOverheadColor}{\makebox[2.5in][l]{\textbf{/* End Overhead */}}}
         \State $P_{out}$ = Particles exited Result\label{pvalgo:EO1}
         \State $N_{term}$ = Num terminated from Result\label{pvalgo:EO2}
-        \State activeQueue = Empty\tikzmark{EO1}\label{pvalgo:EO3}
+        \State ActiveQueue = Empty\tikzmark{EO1}\label{pvalgo:EO3}
     \ENDIF
     \\
     \State\tikzmark{C0}\hspace{-1pt}\colorbox{commColor}{\makebox[2.65in][l]{\textbf{/* Communication and Wait */}}}   
     \State Send $P_{out}$\label{pvalgo:C1}
     \State Count = UpdateCounter($N_{term})$\label{pvalgo:C2}
     \State $P_{in}$ = Receive incoming particles\label{pvalgo:C3}
-    \State Add $P_{in}$ to activeQueue\tikzmark{C1}\label{pvalgo:C4}
+    \State Add $P_{in}$ to ActiveQueue\tikzmark{C1}\label{pvalgo:C4}
     \vspace{3pt}
 
 \ENDWHILE\label{pvalgo:whileEnd}

@@ -83,20 +83,35 @@ The DOE will provide public access to these results in accordance with the DOE P
 % https://www.computer.org/csdl/journal/td/write-for-us/15085?title=Author%20Information&periodical=IEEE%20Transactions%20on%20Parallel%20%26%20Distributed%20Systems
 % 
 
+% TVCG
+% https://www.computer.org/csdl/journal/tg/write-for-us/15094
+
+% Submission site: https://www.computer.org/publications/author-resources#open-access (scholar one)
+
 % or ISC paper 
 % https://www.isc-hpc.com/submissions-2024.html
 % Dec 1 2023
 
 \begin{abstract}
 
-Particle advection is one of the foundational algorithms for visualization and analysis and is a major method used to gain an understanding of vector fields from scientific simulations.
-Achieving efficient performance of distributed memory particle advection is notoriously difficult.
+Particle advection is one of the foundational algorithms for visualization and analysis and is central to understanding vector fields common to scientific simulations.
+Achieving efficient performance with large data in a distributed memory setting is notoriously difficult.
 Because of its simplicity and minimized movement of large vector field data, the \emph{Parallelize over Data} (POD) algorithm has become a de facto standard.
-In this paper, we explore the efficiency of the asynchronous POD algorithm based on a production-ready library across several representative workloads.
-Our investigation uncovers that as the number of processes increases on a large scale, the imbalances within the POD particle advection can lead to substantial adverse effects such as increasing the algorithm's execution time and wasting computing resources.
-To quantify such imbalances in the asynchronous POD, we introduce the concept of \emph{rank participation} within this paper.
-Furthermore, we identify two factors undermining the efficiency of asynchronous POD: the first is the effect large particle bundles have on the particles it contains and the particles waiting to use resources the bundle is on; the second is presence of ping-pong particles (particles passing back and forth between adjacent data blocks in high frequency). Additionally, we describe proof of concept solutions aimed at enhancing overall performance of asynchronous POD.
-\dave{Revisit this once the paper is finalized.}
+In spite of its simplicity and ubiquitous usage, the scaling issues with the POD algorithm are known and have been described throughout the literature.
+In this paper, we describe a set of in-depth analyses of the POD algorithm that new shed light on the underlying causes for poor performance of this algorithm.
+We designed a series of representative workloads to study the performance of the POD algorithm and executed them on a supercomputer while collecting timing and statistical data for analysis.
+We then performed a two-fold set of analyses: a rank-centric analysis from the perspective of individual parallel processes; and a particle-centric analysis from the perspective of the particles that are being advected.
+From our rank-centric analysis, we introduce two novel metrics for measuring the overall efficiency over the course of a workload run.
+Using particle-centric analysis, we were able to identify that the overheads associated with particle movement between processes (not the communication itself) have a dramatic impact on the overall execution time.
+Our findings shed important light on the underlying causes of poor performance and offer directions for future research to address these limitations.
+
+
+
+
+%Our investigation uncovers that as the number of processes increases on a large scale, the imbalances within the POD particle advection can lead to substantial adverse effects such as increasing the algorithm's execution time and wasting computing resources.
+%To quantify such imbalances in the asynchronous POD, we introduce the concept of \emph{rank participation} within this paper.
+%Furthermore, we identify two factors undermining the efficiency of asynchronous POD: the first is the effect large particle bundles have on the particles it contains and the particles waiting to use resources the bundle is on; the second is presence of ping-pong particles (particles passing back and forth between adjacent data blocks in high frequency). Additionally, we describe proof of concept solutions aimed at enhancing overall performance of asynchronous POD.
+%\dave{Revisit this once the paper is finalized.}
 %A wise block allocation strategy can be helpful to improve the resource utilization efficiency for POD running in a loosely coupled \emph{in situ} manner. We also found that the loosely coupled \emph{in situ} POD algorithm needs to handle ping-pong particles (particles passing back and forth between adjacent blocks in high frequency) in a more efficient way to continue improving the performance of \emph{in situ} particle advection.
 
 %has a low participation rate, it is possible to use loosely coupled \emph{in situ} manner to improve the resource utilization efficiency. A 
@@ -132,15 +147,8 @@ Scientific Visualization, Particle Advection,  Parallel over Data
 
 % TODO lists (Jay)
 
-% Go through section 3 to see if the content looks good （Passing sec3 and sec4, look good to me, fixed some small typos）
-
-% Update all the tick of the paper, labeling the axis by second instead of ms. make them consistent, and also use round number for the tick position (done, double check it with Ken)
 
 % Explain EO in better way, what happend during EO, to make them comparatively large (there are two operations during EO stage that go through all particles, which increase the EO)
-
-% Add exp to show the cloverleaf3d's dehaviours in merge and duplicate use cases. (ok)
-
-% Refine the title and style shown in Fig13 and Fig14 (one legend)
 
 % revise the results section after hank's updates
 
@@ -148,7 +156,6 @@ Scientific Visualization, Particle Advection,  Parallel over Data
 
 % add exp results that can show how generic approach can help to improve the resource allocation (there are some data, but data is not good)
 
-% add exp results based on terminating particle when there are ping-pong (ok)
 
 
 % adding several GPU runs?

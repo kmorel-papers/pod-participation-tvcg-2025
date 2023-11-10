@@ -14,7 +14,11 @@
 
 % Sec D statistics for all particles when they are terminated
 
-Experimental results are divided into four sections. In particular, subsection~\ref{sec:expresults:exectime} presents the execution time of particle advection on evaluated data sets. Subsection~\ref{sec:expresults:rank} analysis evaluation results from the perspective of each rank. In subsection~\ref{sec:expresults:slowparticle}, we detail behaviors of long-running particles for evaluated data sets. Subsection~\ref{sec:expresults:allparticles} analyse key statistics of all particles when they terminate.
+Experimental results are divided into four sections.
+\S~\ref{sec:expresults:exectime} presents the execution time of particle advection on evaluated data sets. 
+\S~\ref{sec:expresults:rank} analyzes evaluation results from the perspective of each rank. 
+\S~\ref{sec:expresults:slowparticle}, details behaviors of long-running particles for the evaluated data sets. 
+\S~\ref{sec:expresults:allparticles} analyzes key statistics of all particles when they terminate.
 
 \subsection{Execution time analysis}
 \label{sec:expresults:exectime}
@@ -22,19 +26,17 @@ Experimental results are divided into four sections. In particular, subsection~\
 \begin{figure*}[ht]
 \centering
 \includegraphics[width=181mm]{./figs/ScaleEfficiency/all_exec_eff_time.pdf}
-\caption{The first row of figures show execution time of the particle advection filter for all evaluated datasets with different number of ranks. The $x$ axis use log scale with base of $2$, the $y$ axis uses log scale with based of $10$.  %\hank{Y-axis should be log scale, but it should have the values pre-log, not the results of the log.}
-%\ken{The x-axis should be labeled (\# of ranks).}
-%\ken{The y axis for efficiency should all be scaled from 0 to 1.}
-%\ken{Resurecting Hank's comment: the time axis is still confusing because it is not clear whether the log is base 2 or base 10. Wait, are these \emph{natural} log? Nope! That makes no sense. Do a log base 10 and have labels like 100, 1000, 10000,...}
-%\textcolor{red}{Jay:the caption of y scale is updated in figure}
-The second row of figures show weak scaling efficiency of all evaluated data sets with different number of ranks. 
+\caption{The scaling behavior of POD particle advection over increasing parallel size.
+The first row of figures shows the execution time of the particle advection filter for all evaluated datasets with different numbers of ranks. The $x$ axis uses log scale with base of $2$, the $y$ axis uses log scale with based of $10$.
+The second row of figures shows the weak scaling efficiency as the number of ranks increases. 
 }
 \label{fig:results:scale}
 \end{figure*}
 
-
+The execution times of the 5 data sets over an increasing number of ranks is summarized in Figure~\ref{fig:results:scale}.
 The first row in Figure~\ref{fig:results:scale} shows the total execution time for a weak scaling run on each of the five data sets. 
-As described in the experimental setup (subsection \ref{subsec:exp_setup}), we maintain a fixed count of $5000$ seeds per data block, and the number of steps varies between $50$ and $2000$.
+As described in the experimental setup (\S \ref{subsec:exp_setup}), we maintain a fixed count of $5000$ seeds per data block, and the number of steps varies between $50$ and $2000$.
+\ken{The number of advection steps is not explained well in Figure \ref{fig:results:scale}. Is it showing the information for 50 steps? 2000? Are the steps increasing with rank? Are the runtimes averaged over the 5 conditions?}
 We also assign one block per rank, so the total number of ranks and blocks is the same. 
 
 The weak scaling efficiency for each experiment is shown the second row in Figure~\ref{fig:results:scale}.
@@ -42,14 +44,14 @@ The weak scaling efficiency for a run with $N$ ranks is defined as the ratio $T(
 This is consistent with a unit-cost-based efficiency \cite{Moreland2015:ISC} using the 8-rank case as a base and recognizing that the problem size increases proportionally to the number of ranks.
 Perfect scaling gives an efficiency value of $1$ for all $N$.
 The weak scaling efficiency over all experiments significantly declines as the number of ranks increases, even for cases that are well suited for the POD algorithm (i.e. Tokamak and Synthetic).
-Additionally, the efficiency drops as the number of advection steps grows and is particularly pronounced in the Supernova and CloverLeaf3D data sets.
+Additionally, the efficiency drops as the number of advection steps grows and is particularly pronounced in the Supernova and CloverLeaf3D data sets. \ken{I don't see how Figure \ref{fig:results:scale} justifies this second conclusion about number of advection steps.}
 
 \subsection{Rank participation}
 \label{sec:expresults:rank}
 Gantt charts provide an effective way to understand the activity of each rank over the course of the execution.
 Figure~\ref{fig:results:gantt} shows Gantt charts for a workload consisting of 128 ranks and 2000 steps for each dataset.
 In these figures, the blue regions represent the advection time, the white regions account for both wait time and communication time, and the pink regions represent other overheads, such as before and end overhead. 
-These charts provide an overview of the overall balance of work among the ranks and give insight into the overall scalability.
+These charts provide an overview of the overall balance of work among the ranks and give insight into the overall scalability. \ken{I would argue that the rank participation charts give a better ``overview'' of the balance whereas the Gantt charts really give details about the balance. I think it might make sense to reverse the order and talk about the rank participation first and then show the Gantt chart to dive into the details.}
 The Gantt charts for the Tokamak, Hydraulics, and Synthetic datasets appear to have more balanced workloads.
 Conversely, the Gantt charts for Supernova and CloverLeaf3D clearly illustrate that the reason for long execution times is that a relatively small number of ranks have much more work, which results in poor efficiency.
 \dave{A big part of the problem is that the particle path has to be executed in order -- the amount of parallelism is constrained.}
@@ -96,11 +98,11 @@ A rank participation of $1$ represents a perfectly load balanced operation where
 Figure~\ref{fig:results:pr} shows the rank participation values for the same runs shown in Figure~\ref{fig:results:gantt} ($128$ blocks and $2000$ advection steps).
 %\ken{It just occured to me that the phrase ``rank participation rate'' is used several times. Is rank participation really a rate? A rate generally compares things of different units, which is not the case here. I suggest removing rate and just say ``rank participation''.}
 % Jay: we updated it into rank participation and aggregated rank participation
-The rank participation curve provides a straightforward view of the number of ranks actively engaged as the algorithm progresses. We note that a rank is marked as participating when it is performing any of the following tasks: $A$, $BO$, $EO$ and $C$ from Equation~\ref{model:eq1}. And conversely, a rank is marked as not participating when it is idle (task $W$ from Equation~\ref{model:eq1}.)
+The rank participation curve provides a straightforward view of the number of ranks actively engaged as the algorithm progresses. We note that a rank is marked as participating when it is performing any of the following tasks: $A$, $BO$, $EO$ and $C$ from Equation~\ref{model:eq1}. And conversely, a rank is marked as not participating when it is idle (task $W$ from Equation~\ref{model:eq1}.) \ken{Considering that we cannot separate the measurement of $C$ and $W$, I don't think this is correct. Isn't $C$ considered idle?}
 The participation rate charts highlight the problems with efficiency for the Supernova and CloverLeaf3D datasets as there is a dramatic drop in participation at the outset of the execution.
 The Tokamak and Synethetic datasets exhibit relatively consistent and steady participation rates over the course the execution while the Hydraulics dataset lies somewhere in the middle.
 
-\subsubsection{Aggregated rank participation}
+%\subsubsection{Aggregated rank participation}
 We further compute the \emph{aggregated rank participation} over the course of a run by integrating the participation rank curve (the area under the rank participation curve) across a normalized time axis. If all ranks were engaged across the entirety of the run, the aggregated participation rate would be $1.0$. 
 The aggregated rank participation values are shown in Figure~\ref{fig:summary_RP} for all of the experiments examined in our study. All of the runs for a given dataset are shown as a subplot.
 The curves in each subplot track the aggregated rank participation for a run at a given level of parallelism as a function of the number of advection steps.
@@ -135,11 +137,11 @@ This section focuses on the slowest particle for the configurations with 128 ran
 %
 There are five such configurations, one for each data set.
 %
-The results are showing in Figure~\ref{fig:particle_long_exec} and Table~\ref{tab:long_particle}.
+The results are shown in Figure~\ref{fig:particle_long_exec} and Table~\ref{tab:long_particle}.
 %
 Of note, the slowest particle is non-deterministic, as
 the time it takes for a given particle to complete can change slightly from
-run to run, meaning the slowest one experiment may get edged out by
+run to run, meaning the slowest in one experiment may get edged out by
 another particle in the next experiment.
 %
 For these results, we ran an experiment to identify the slowest particle for that
@@ -189,7 +191,7 @@ the particle travels in a loop between them.
 \begin{figure*}[ht]
 \centering
 \includegraphics[width=180mm]{./figs/ParticleLongExec/particle_gantt_five_datasets_white_wait.pdf}
-\caption{Gantt charts of the particle with long execution time for evaluated data sets when there are $128$ blocks and $2000$ advection steps. The short vertical black line labels the termination time of the long running particle. The white color bars before the termination line represents the communication and wait stage of the long running particle. The pink color represents BO, EO and other unmeasured time (such as initialization stage) of long running particle. Other colored bars represent the advection time. In particular, advection in different blocks is represented by one color chosen from the viridis color map. The white colored slot during the particle execution between the pink colored bar and other colored bars represents other overhead.}
+\caption{Gantt charts of the particle with long execution time for evaluated data sets when there are $128$ blocks and $2000$ advection steps. The short vertical black line labels the termination time of the long running particle. The white color bars before the termination line represents the communication and wait stage of the long running particle. The pink color represents BO, EO and other unmeasured time (such as initialization stage) of the long running particle. Other colored bars represent the advection time. In particular, advection in different blocks is represented by one color chosen from the viridis color map. The white colored slot during the particle execution between the pink colored bar and other colored bars represents other overhead.\ken{Are the white sections explained twice?}}
 \label{fig:particle_long_exec}
 \end{figure*}
 
@@ -358,11 +360,12 @@ During each run, data are collected for each particle. These include the time wh
 \end{itemize}
 \fi
 
-Figure~\ref{fig:particle_scatter} provides a holistic view of statistics for when particles terminate over each dataset. 
+% This scatter plot is removed
+%Figure~\ref{fig:particle_scatter} provides a holistic view of statistics for when particles terminate over each dataset. 
 %\dave{insert comment on particle sampling.. Why not Synthetic?}
 % Jay, synthetic results are added, and we also added how particles are sampled
-We sample the particle with a sample rate of $200$ and scatter associated particle statistics in the figure. In particular, the $x$ axis is the execution time, normalized to 1. The Y axis is the number of blocks traversed by a particle. The color indicates the particle termination reason. The denser color represents more particles terminated in the corresponding region, and a longer diameter of a circle point indicates a larger accumulated group size when a particle terminates.
-For the Tokamak data set, the number of traversed blocks remains constant at the half stage of particle execution; the long running particles are mainly caused by the large size of the particle group. The Supernova data set indicates that both the large number of traversed blocks and group size can contribute to the long execution time. Intriguingly, particles terminating at around $60\%$ of execution time, despite sharing a similar number of traversed blocks with the particle terminating at around $100\%$ of execution time, demonstrate a smaller group size and consequently less execution time. In addition, Hydraulics and CloverLeaf3D data sets also indicate that the particles having the longest execution time are caused by a large number of traversing blocks and accumulated group size. These results are aligned with the theoretical consideration discussed in subsection~\ref{subsec:model:particle}.
+%We sample the particle with a sample rate of $200$ and scatter associated particle statistics in the figure. In particular, the $x$ axis is the execution time, normalized to 1. The Y axis is the number of blocks traversed by a particle. The color indicates the particle termination reason. The denser color represents more particles terminated in the corresponding region, and a longer diameter of a circle point indicates a larger accumulated group size when a particle terminates.
+%For the Tokamak data set, the number of traversed blocks remains constant at the half stage of particle execution; the long running particles are mainly caused by the large size of the particle group. The Supernova data set indicates that both the large number of traversed blocks and group size can contribute to the long execution time. Intriguingly, particles terminating at around $60\%$ of execution time, despite sharing a similar number of traversed blocks with the particle terminating at around $100\%$ of execution time, demonstrate a smaller group size and consequently less execution time. In addition, Hydraulics and CloverLeaf3D data sets also indicate that the particles having the longest execution time are caused by a large number of traversing blocks and accumulated group size. These results are aligned with the theoretical consideration discussed in subsection~\ref{subsec:model:particle}.
 
 %\james{The figure associated with this section is not clear. You use the term "available" and "active" interchangeably, which is somewhat confusing. The fact that the color legend should be used from the previous figure was not immediately clear, as it is a standalone figure, not a subfigure. Which y-axis went with which data was not clear. A legend would fix this (though I would not use a blue curve while also using blue bars in the same figure). }
 % Jay, figure and associated descriptions are updated
