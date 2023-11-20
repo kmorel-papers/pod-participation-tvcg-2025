@@ -15,10 +15,11 @@
 % Sec D statistics for all particles when they are terminated
 
 Experimental results are divided into four sections.
-\S~\ref{sec:expresults:exectime} presents the execution time of particle advection on evaluated data sets. 
-\S~\ref{sec:expresults:rank} analyzes evaluation results from the perspective of each rank. 
-\S~\ref{sec:expresults:slowparticle}, details behaviors of long-running particles for the evaluated data sets. 
-\S~\ref{sec:expresults:allparticles} analyzes key statistics of all particles when they terminate.
+\S~\ref{sec:expresults:exectime} presents the overall execution time of particle advection algorithm on evaluated data sets. 
+\S~\ref{sec:expresults:rank} analyzes evaluation results based on the rank centric model. 
+\S~\ref{sec:expresults:slowparticle} details behaviors of long-running particles for the evaluated data sets. \S~\ref{sec:expresults:allparticles} summarize statistics of all terminated particles.
+\dave{Make the section referencing consistent.}
+
 
 \subsection{Execution time analysis}
 \label{sec:expresults:exectime}
@@ -33,10 +34,12 @@ The second row of figures shows the weak scaling efficiency as the number of ran
 \label{fig:results:scale}
 \end{figure*}
 
-The execution times of the 5 data sets over an increasing number of ranks is summarized in Figure~\ref{fig:results:scale}.
+The execution times of the evaluated data sets over an increasing number of ranks are summarized in Figure~\ref{fig:results:scale}.
 The first row in Figure~\ref{fig:results:scale} shows the total execution time for a weak scaling run on each of the five data sets. 
-As described in the experimental setup (\S \ref{subsec:exp_setup}), we maintain a fixed count of $5000$ seeds per data block, and the number of steps varies between $50$ and $2000$.
-\ken{The number of advection steps is not explained well in Figure \ref{fig:results:scale}. Is it showing the information for 50 steps? 2000? Are the steps increasing with rank? Are the runtimes averaged over the 5 conditions?}
+As described in the experimental setup (\S \ref{subsec:exp_setup}), we maintain a fixed count of $5000$ seeds per data block. There are $25$ configurations ($5$ ranks times $5$ advection steps) for experiments with each data set. 
+%the number of steps varies between $50$ and $2000$.
+%\ken{The number of advection steps is not explained well in Figure \ref{fig:results:scale}. Is it showing the information for 50 steps? 2000? Are the steps increasing with rank? Are the runtimes averaged over the 5 conditions?}
+% Jay, we added more explanations 
 We also assign one block per rank, so the total number of ranks and blocks is the same. 
 
 The weak scaling efficiency for each experiment is shown the second row in Figure~\ref{fig:results:scale}.
@@ -44,26 +47,28 @@ The weak scaling efficiency for a run with $N$ ranks is defined as the ratio $T(
 This is consistent with a unit-cost-based efficiency \cite{Moreland2015:ISC} using the 8-rank case as a base and recognizing that the problem size increases proportionally to the number of ranks.
 Perfect scaling gives an efficiency value of $1$ for all $N$.
 The weak scaling efficiency over all experiments significantly declines as the number of ranks increases, even for cases that are well suited for the POD algorithm (i.e. Tokamak and Synthetic).
-Additionally, the efficiency drops as the number of advection steps grows and is particularly pronounced in the Supernova and CloverLeaf3D data sets. \ken{I don't see how Figure \ref{fig:results:scale} justifies this second conclusion about number of advection steps.}
+Additionally, in the second of \ref{fig:results:scale}, for a fixed number of ranks, the value of the advection step tends to have a negative relationship with the efficiency value. For example, the purple color line (advection step is $2000$) tends to stay at the bottom position among all lines. The phenomenon indicates that when fixing the number of ranks, the efficiency drops as the number of advection steps grows and is
+particularly pronounced in the Supernova and the CloverLeaf3D data sets.
+
+%\ken{I don't see how Figure \ref{fig:results:scale} justifies this second conclusion about number of advection steps.}
+% Jay, the purple colored line is at the bottom position of all lines, which might support this conclusion, we added more sentences to explain this 
 
 \subsection{Rank participation}
 \label{sec:expresults:rank}
 Gantt charts provide an effective way to understand the activity of each rank over the course of the execution.
 Figure~\ref{fig:results:gantt} shows Gantt charts for a workload consisting of 128 ranks and 2000 steps for each dataset.
 In these figures, the blue regions represent the advection time, the white regions account for both wait time and communication time, and the pink regions represent other overheads, such as before and end overhead. 
-These charts provide an overview of the overall balance of work among the ranks and give insight into the overall scalability. \ken{I would argue that the rank participation charts give a better ``overview'' of the balance whereas the Gantt charts really give details about the balance. I think it might make sense to reverse the order and talk about the rank participation first and then show the Gantt chart to dive into the details.}
-The Gantt charts for the Tokamak, Hydraulics, and Synthetic datasets appear to have more balanced workloads.
-Conversely, the Gantt charts for Supernova and CloverLeaf3D clearly illustrate that the reason for long execution times is that a relatively small number of ranks have much more work, which results in poor efficiency.
-\dave{A big part of the problem is that the particle path has to be executed in order -- the amount of parallelism is constrained.}
+These charts provide an overview of the overall balance of work among the ranks and give insight into the overall scalability. 
+%\ken{I would argue that the rank participation charts give a better ``overview'' of the balance whereas the Gantt charts really give details about the balance. I think it might make sense to reverse the order and talk about the rank participation first and then show the Gantt chart to dive into the details.}\ken{Update: we talked about this during a meeting. It was an agreement that the order should stay as it is. However, the paper should make it more clear what the added benefit of rank participation is over Gantt charts.}
+The Gantt charts of the Tokamak, Hydraulics, and Synthetic datasets display a more even distribution of workloads. In contrast, the Gantt charts of the Supernova and CloverLeaf3D datasets reveal that a few ranks are tasked with much more work, leading to poor efficiency and longer execution times.
+%\dave{A big part of the problem is that the particle path has to be executed in order -- the amount of parallelism is constrained.}
 %In particular, the Gantt charts for Supernova and CloverLeaf3D data sets reveal the presence of ranks with a significantly longer execution time than others. These ranks with a long execution time cause the work imbalances and low weak scale efficiency. Conversely, Gantt charts from the remaining three data sets show more balanced workloads throughout the particle execution. To quantitatively assess the varying degree of each rank's involvement in particle advection processing over time, a suitable metric needs to be developed further.
-\dave{Insert references back to equation 1.}
+%\dave{Insert references back to equation 1.}
 
 
-To  quantify the overall efficiency, we introduce a simple metric called \emph{rank participation} to illustrate the overall performance of the algorithm over the course of execution.
-Rank participation is defined as the fraction of ranks actively doing work.
-Specifically, if $N_T$ is the total number of ranks in the parallel job and $N_A$ is the number of ranks actively doing work, then the rank participation is $N_A/N_T$.
-The rank participation can be measured instantaneously or integrated over the execution of the algorithm.
-A rank participation of $1$ represents a perfectly load balanced operation whereas a small rank participation of $1/N_T$ means one rank is working while the rest remain idle.
+In order to evaluate the overall efficiency of an algorithm during its execution, we introduce a metric called \emph{rank participation}. This metric helps us understand how well the algorithm is performing by indicating the fraction of ranks that are actively working. To calculate rank participation, we divide the number of ranks actively working ($N_A$) by the total number of ranks in the parallel job ($N_T$). This can be measured at any point during the execution of the algorithm or integrated over its entire duration. A rank participation of $1$ indicates that the workload is perfectly balanced among all ranks, while a rank participation of $1/N_T$ suggests that only one rank is working while the others remain idle.
+
+%To quantify the overall efficiency, we introduce a simple metric called \emph{rank participation} to illustrate the overall performance of the algorithm over the course of execution. Rank participation is defined as the fraction of ranks actively doing work. Specifically, if $N_T$ is the total number of ranks in the parallel job and $N_A$ is the number of ranks actively doing work, then the rank participation is $N_A/N_T$. The rank participation can be measured instantaneously or integrated over the execution of the algorithm. A rank participation of $1$ represents a perfectly load balanced operation whereas a small rank participation of $1/N_T$ means one rank is working while the rest remain idle.
 
 
 
@@ -88,7 +93,7 @@ A rank participation of $1$ represents a perfectly load balanced operation where
 \begin{figure*}[ht]
 \centering
 \label{fig:scale}  \includegraphics[width=180mm]{./figs/Participation/rank_participation_all.pdf}
-\caption{Participation rates when there are $128$ ranks and $2000$ advection steps for evaluated data sets.}
+\caption{Participation rates when there are $128$ ranks and $2000$ advection steps for evaluated data sets. \dave{more descriptive.}}
 \label{fig:results:pr}
 \end{figure*}
 
@@ -98,17 +103,18 @@ A rank participation of $1$ represents a perfectly load balanced operation where
 Figure~\ref{fig:results:pr} shows the rank participation values for the same runs shown in Figure~\ref{fig:results:gantt} ($128$ blocks and $2000$ advection steps).
 %\ken{It just occured to me that the phrase ``rank participation rate'' is used several times. Is rank participation really a rate? A rate generally compares things of different units, which is not the case here. I suggest removing rate and just say ``rank participation''.}
 % Jay: we updated it into rank participation and aggregated rank participation
-The rank participation curve provides a straightforward view of the number of ranks actively engaged as the algorithm progresses. We note that a rank is marked as participating when it is performing any of the following tasks: $A$, $BO$, $EO$ and $C$ from Equation~\ref{model:eq1}. And conversely, a rank is marked as not participating when it is idle (task $W$ from Equation~\ref{model:eq1}.) \ken{Considering that we cannot separate the measurement of $C$ and $W$, I don't think this is correct. Isn't $C$ considered idle?}
-The participation rate charts highlight the problems with efficiency for the Supernova and CloverLeaf3D datasets as there is a dramatic drop in participation at the outset of the execution.
-The Tokamak and Synethetic datasets exhibit relatively consistent and steady participation rates over the course the execution while the Hydraulics dataset lies somewhere in the middle.
+The rank participation curve provides a straightforward view of the number of ranks actively engaged as the algorithm progresses. We note that a rank is marked as participating when it is performing any of the following tasks: $A$, $BO$ and $EO$ from Equation~\ref{model:eq1}. And conversely, a rank is marked as not participating when in tasks $C$ and $W$ from Equation~\ref{model:eq1}.
 
-%\subsubsection{Aggregated rank participation}
-We further compute the \emph{aggregated rank participation} over the course of a run by integrating the participation rank curve (the area under the rank participation curve) across a normalized time axis. If all ranks were engaged across the entirety of the run, the aggregated participation rate would be $1.0$. 
-The aggregated rank participation values are shown in Figure~\ref{fig:summary_RP} for all of the experiments examined in our study. All of the runs for a given dataset are shown as a subplot.
+
+The rank participation charts shown in Figure~\ref{fig:results:pr} highlight the problems with efficiency for the Supernova and the CloverLeaf3D datasets, as there is a dramatic drop in participation at the outset of the execution.
+The Tokamak and the Synethetic datasets exhibit relatively consistent and steady participation rates over the course the execution while the Hydraulics dataset lies somewhere in the middle.
+
+We further compute the \emph{aggregated rank participation} over the course of a run by integrating the participation rank curve (the area under the rank participation curve) across a normalized time axis. If all ranks were engaged across the entirety of the run, the aggregated participation rate would be $1$. 
+The aggregated rank participation values are shown in Figure~\ref{fig:summary_RP} for all of the experiments in our study. 
 The curves in each subplot track the aggregated rank participation for a run at a given level of parallelism as a function of the number of advection steps.
 As an example, the purple line in the Tokamak subplot shows the aggregated rank participation running on $128$ ranks and advection steps of 50, 100, 500, 1000, and 2000.
 Plotting these metrics provides insight into the scalability of the algorithm across different datasets and workloads. 
-Specifically, Tokamak and Synthetic data have high average rank participation values, whereas Supernova and CloverLeaf3D exhibit lower participation values when the number of ranks increases from $8$ to $128$. The average participation rates are more sensitive to the number of ranks for Supernova and CloverLeaf3D data sets compared to other datasets. 
+Specifically, the Tokamak and the Synthetic data have high average rank participation values, whereas the Supernova and the CloverLeaf3D exhibit lower participation values when the number of ranks increases from $8$ to $128$. The average participation rates for the Supernova and the CloverLeaf3D datasets are more sensitive to the number of ranks compared to other datasets. 
 %\dave{A lot more graphs are available for participation rate. I think more would explain what is going on. Participation rate and weak scaling are related so these need to be discussed together.}
 % Jay: we added weak scaling efficiency to further explain the results
 
@@ -116,7 +122,7 @@ Specifically, Tokamak and Synthetic data have high average rank participation va
 \centering
 
 \includegraphics[width=180mm]{./figs/Participation/rank_participation_gather_all.pdf}
-\caption{Aggregated participation rates across all evaluated datasets.  
+\caption{Aggregated participation rates across all evaluated datasets.  \dave{more verbose}
 %\dave{X axis is Total number of advection steps, OR, put a dot on each experiment.} %\dave{change plot axes title to aggregated.}
 }
 % Jay, x y axes are updated and the dot is added into the figure
@@ -137,7 +143,7 @@ This section focuses on the slowest particle for the configurations with 128 ran
 %
 There are five such configurations, one for each data set.
 %
-The results are shown in Figure~\ref{fig:particle_long_exec} and Table~\ref{tab:long_particle}.
+The results are shown in Table~\ref{tab:long_particle} and Figure~\ref{fig:particle_long_exec}.
 %
 Of note, the slowest particle is non-deterministic, as
 the time it takes for a given particle to complete can change slightly from
@@ -152,7 +158,7 @@ and then re-ran the experiment with diagnostic information for that particle.
 
 Table~\ref{tab:long_particle} is organized according to Equation~\ref{model:eq2}. 
 %
-This table reveals two interesting trends.
+This table reveals three interesting trends.
 %
 %First, advection and communication and wait time take a significant
 %amount of time.
@@ -169,8 +175,17 @@ This is explored in subsection~\ref{sec:variation}.
 Second, ``end overhead'' (EO) is taking a significant portion of the
 overall execution time.
 %
-This is explored in subsection~\ref{sec:eo}.
+This is explored in subsection~\ref{subsec:eo}.
 %
+\hank{I added the following two sentences, because it creates more symmetry.  But
+it tramples on the paragraph that follows.  I wonder if
+the paragraph that follows can go to \ref{subsec:pingpong}.}
+Finally, the number of MPI ranks visited ($N_p$) is quite large,
+indicating that these particles are bouncing between
+MPI ranks.
+%
+This is explored in subsection~\ref{subsec:pingpong}, which
+describes a phenomenon we refer to as ping pongs.
 
 Figure~\ref{fig:particle_long_exec} informs the pattern followed by the slowest particle
 in each configuration.
@@ -182,8 +197,8 @@ which is consistent with Table~\ref{tab:long_particle}.
 For the CloverLeaf3D data set, the long particle spends most of its time back
 and forth between the ``green'' and ``yellow'' MPI ranks.
 %
-We refer to this phenomenon as a ``ping- pong particle,'' and discuss it further
-in subsection~\ref{sec:eo}.
+We refer to this phenomenon as a ``ping- pong particles,'' and illustrate it further
+in subsection~\ref{subsec:pingpong}.
 %
 For the Tokamak and Synthetic data sets, more MPI ranks are involved, although
 the particle travels in a loop between them.
@@ -191,7 +206,17 @@ the particle travels in a loop between them.
 \begin{figure*}[ht]
 \centering
 \includegraphics[width=180mm]{./figs/ParticleLongExec/particle_gantt_five_datasets_white_wait.pdf}
-\caption{Gantt charts of the particle with long execution time for evaluated data sets when there are $128$ blocks and $2000$ advection steps. The short vertical black line labels the termination time of the long running particle. The white color bars before the termination line represents the communication and wait stage of the long running particle. The pink color represents BO, EO and other unmeasured time (such as initialization stage) of the long running particle. Other colored bars represent the advection time. In particular, advection in different blocks is represented by one color chosen from the viridis color map. The white colored slot during the particle execution between the pink colored bar and other colored bars represents other overhead.\ken{Are the white sections explained twice?}}
+\caption{Gantt charts of the particle with the longest execution time for experiments where there are $128$ blocks and $2000$ advection steps. 
+The white color bars represent the communication and wait stage of the longest running particle. The pink color represents BO, EO and other unmeasured time (such as the initialization stage) of the longest running particle. Other colored bars represent the advection time, with each color representing time spent
+on a different MPI rank.  For example, for CloverLeaf3D,
+the particle travels back and forth between two MPI ranks
+colored yellow and green. 
+Finally, the end of each experiment (i.e., the termination
+of the longest running particle) is indicated with
+a vertical black line.
+%\ken{Are the white sections explained twice?}
+% Jay, updated
+}
 \label{fig:particle_long_exec}
 \end{figure*}
 
@@ -285,16 +310,16 @@ Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, a
 
 
 % TODO, this is actually belongs to the particle statisitcs, put it into last section of experiment
-\subsubsection{Variation in Alive Time}
+\subsubsection{Variation in alive time}
 \label{sec:variation}
 
-Alive time is the sum of all of the factors in Equation~\ref{model:eq2}. 
+Alive time of the long running particle is the sum of all of the factors in Equation~\ref{model:eq2}. 
 %
-Despite having the same amount of work to do, the alive time varies
+Despite the long running particles having the same amount of work to do, their alive time varies
 tremendously, from 5.9s for the Hydraulics data set to 235.6s for
 the CloverLeaf3D data set.
 %
-This is not attributable to ping pongs, either, as $N_p$ is relatively
+This is not attributable to ping-pong particles, either, as $N_p$ is relatively
 similar across the data sets and even higher for Hydraulics than for
 CloverLeaf3D.
 %
@@ -302,9 +327,9 @@ Rather, the issue is the load on a given MPI rank.
 %
 When the slowest particle arrives at an MPI rank for the CloverLeaf3D
 configuration, it is getting processed in groups as large as almost one
-million particles.
+million particles (more details are discussed in subsection~\ref{sec:expresults:allparticles}).
 %
-The green and yellow rectangles for Cloverleaf 
+The green and yellow rectangles for the CloverLeaf3D 
 in Figure~\ref{fig:particle_long_exec} are as wide as they are
 because that is the time it takes to process not only the slowest particle,
 but also all of the particles it arrived with.
@@ -326,7 +351,7 @@ In contrast, the fastest experiment, Hydraulics, has very small groups
 sizes, on the order of ten thousand.
 %
 Figure~\ref{fig:particle_statistics_details} shows the group sizes across
-all configurations; these group sizes correlative closely with total alive time.
+all configurations; these group sizes correlate closely with total alive time.
 
 \if 0
 Further, the dominant terms of advection and waiting were 
@@ -348,27 +373,47 @@ benefit of reducing load on a given MPI rank.
 \fi
 
 
+\subsubsection{End overhead}
+\label{subsec:eo}
 
-\if
-\dave{Should this go before the particle gantt charts? Need to tie these results to Eq 2.}
-The previous subsection discusses the execution path of long running particles, while the current subsection presents statistics for all particles. 
+During the stage of the end overhead, we need to update the status of particles and collect statistics such as how many steps are executed per particle. These operations require iterating all particles, which increases the overhead at the stage of End overhead. Therefore, there is a positive relationship between the size of the group where the long-running particle is located and the burden of the End overhead. Moreover, the larger value of $N_p$ value will further increase the End overhead since this overhead happens each time during the particle advection on a new rank.
+
+\begin{figure}[ht]
+\centering
+\subfigure{
+\includegraphics[height=35mm]{./figs/Astro-pingpong}
+}
+\hspace{5mm}
+\subfigure{
+\includegraphics[height=35mm]{./figs/Clover-pingpong}
+}
+\caption{Examples of a particle that ping pongs in the Supernova (left figure) and Cloverleaf3D (right figure) dataset. The long running particles are trapped into a vortex crossing two adjacent data blocks.}
+\label{fig:example_pingpong}
+\end{figure}
+
+\subsubsection{Illustration of ping-pong particles}
+\label{subsec:pingpong}
+
+As discussed in the previous subsection,
+particle can be repeatedly passed back and forth between two compute ranks. In particular, in the  Supernova and CloverLeaf3D datasets, the stage where the particle is circulating back and forth between ranks takes more than half of the total execution time.
+Particles exhibiting this behaviour are shown in Figures~\ref{fig:example_pingpong} for the Supernova and CloverLeaf3D datasets. A vortex exists in each dataset that is near a block boundary that results in particle circulation between the two blocks.
+We provide a more detailed analysis and explore methods to alleviate this situation later in \S~\ref{discus:pingpong}.
+%\dave{Add the overhead stuff from above here.}
+%
+%\hank{I am unhappy with this.  More quantification.  Also quantification of End Overhead.}
+%\dave{We need to discuss the small-step issue as well.}
+% There are two operations during EO stage that go through all particles to updata metadata during the EO stage, which increase the EO
+
+% Maybe put these stull in overview of particle statistics
+\subsection{Overview of statistics for terminated particles}
+\label{sec:expresults:allparticles}
+The previous subsection discusses the details of long-running particles, while the current subsection presents statistics we collected for all particles. 
 During each run, data are collected for each particle. These include the time when a particle terminates, the number of blocks traversed by the particle, and the reason the particle terminated. Reasons for termination are as follows:
 \begin{itemize}
     \item Out of bounds: The particle exited the spatial bounds of the dataset.
     \item Zero velocity: The particle enters a sink.
     \item Max step: The maximum number of advection steps is achieved.
 \end{itemize}
-\fi
-
-% This scatter plot is removed
-%Figure~\ref{fig:particle_scatter} provides a holistic view of statistics for when particles terminate over each dataset. 
-%\dave{insert comment on particle sampling.. Why not Synthetic?}
-% Jay, synthetic results are added, and we also added how particles are sampled
-%We sample the particle with a sample rate of $200$ and scatter associated particle statistics in the figure. In particular, the $x$ axis is the execution time, normalized to 1. The Y axis is the number of blocks traversed by a particle. The color indicates the particle termination reason. The denser color represents more particles terminated in the corresponding region, and a longer diameter of a circle point indicates a larger accumulated group size when a particle terminates.
-%For the Tokamak data set, the number of traversed blocks remains constant at the half stage of particle execution; the long running particles are mainly caused by the large size of the particle group. The Supernova data set indicates that both the large number of traversed blocks and group size can contribute to the long execution time. Intriguingly, particles terminating at around $60\%$ of execution time, despite sharing a similar number of traversed blocks with the particle terminating at around $100\%$ of execution time, demonstrate a smaller group size and consequently less execution time. In addition, Hydraulics and CloverLeaf3D data sets also indicate that the particles having the longest execution time are caused by a large number of traversing blocks and accumulated group size. These results are aligned with the theoretical consideration discussed in subsection~\ref{subsec:model:particle}.
-
-%\james{The figure associated with this section is not clear. You use the term "available" and "active" interchangeably, which is somewhat confusing. The fact that the color legend should be used from the previous figure was not immediately clear, as it is a standalone figure, not a subfigure. Which y-axis went with which data was not clear. A legend would fix this (though I would not use a blue curve while also using blue bars in the same figure). }
-% Jay, figure and associated descriptions are updated
 
 
 \begin{table}[ht]
@@ -393,47 +438,22 @@ Synthetic  & $26.2\%$  & $12.7\%$ & $61.1\%$  \\
 \end{center}
 \end{table}
 
-
-\james{What is the takeaway here? The paragraph describes what we can see, but not what we learn. Short takeaway and a forward reference to the discussion if necessary}
-\textcolor{red}{Jay, we added some take away information, maybe need to discuss more}
-\matt{How about: since groups have a large influence on the overall time, this needs to be studied in greater depth. At the extreme, this is a ``streaming'' system that attempts to minimize the group effect in multi-core scenarios.}
-
-Figure~\ref{fig:particle_num} further illustrates the number of terminated particles over time. The colored bar represents the number of terminated particles for each time slot, and the blue colored curve represents the number of active particles. For Tokamak, Supernova, and Hydraulics data sets, the number of active particles drops quickly at the early stage of the execution and then decreases gradually till the end of the particle advection. For CloverLeaf3D, the number of alive drops to $100,000$ particles and maintains this level throughout the course of execution.
-
-
-Experiment results shown in particle-centric analysis reveals why there are different execution time for evaluated data sets with the same workload configurations. For example, there are a few green colored bars for Hydraulics in Figure~\ref{fig:particle_scatter}, which shows that most of the particles are terminated before completing all advection steps. In particular, only $1.4\%$ particles for the Hydraulics data set complete all their advection steps. Therefore, Hydraulics takes less time to complete particle advection compared with other data sets. Although the Supernova data set has $9.0\%$ particles completing all advection steps, it takes longer execution time than the Tokamak data set, which has $28.8\%$ max step particles. This is because the Supernova data set has more particles passing back between adjacent data blocks (illustrated in Figure~\ref{fig:particle_long_exec}), and these particles increase the particle advection's execution time.
-
-%\clearpage
-
-\begin{figure}[ht]
+\begin{figure*}[ht]
 \centering
-\subfigure{
-\includegraphics[height=35mm]{./figs/Astro-pingpong}
-}
-\hspace{5mm}
-\subfigure{
-\includegraphics[height=35mm]{./figs/Clover-pingpong}
-}
-\caption{Examples of a particle that ping pongs in the Supernova (left figure) and Cloverleaf3D (right figure) dataset. The long running particles are trapped into a vortex crossing two adjacent data blocks.}
-\label{fig:example_pingpong}
-\end{figure}
-
-% TODO, this should be merged into previous section
-\subsubsection{End Overhead and Ping Pongs}
-\label{sec:eo}
-
-As discussed in the previous subsection,
-particle can be repeatedly passed back and forth between two compute ranks. In particular, in the  Supernova and CloverLeaf3D datasets, the stage where the particle is circulating back and forth between ranks takes more than half of the total execution time.
-Particles exhibiting this behaviour are shown in Figures~\ref{fig:example_pingpong} for the Supernova and CloverLeaf3D datasets. A vortex exists in each dataset that is near a block boundary that results in particle circulation between the two blocks.
-We provide a more detailed analysis and explore methods to alleviate this situation later in Section~\ref{discus:pingpong}.
-
-\hank{I am unhappy with this.  More quantification.  Also quantification of End Overhead.}
-\dave{We need to discuss the small-step issue as well.}
-
-% There are two operations during EO stage that go through all particles to updata metadata during the EO stage, which increase the EO
+\includegraphics[width=180mm]{./figs/ParticleTermination/particles_bars_all.pdf}
+\caption{The colored bars represent the number of terminated particles (labeled on the left $y$ axis) when using $128$ ranks and $2000$ advection steps. Different color represents different termination reasons. 
+The orange curve represents the number of active particles (labeled on the right $y$ axis) within a specific time slot during the particle execution .}
+\label{fig:particle_num}
+\vspace{-10pt}
+\end{figure*}
 
 
+Table~\ref{tab:particle_exit} list the percentage of terminated particle due to aforementioned reasons across evaluated datasets. Figure~\ref{fig:particle_num} further illustrates the number of terminated particles over time. The colored bar represents the number of terminated particles for each time slot, and the orange colored curve represents the number of active particles. The results illustrated in Table~\ref{tab:particle_exit} and Figure~\ref{fig:particle_num} supplement the findings illustrated in Figure~\ref{fig:particle_long_exec}, further illustrating the variation in particle advection execution time for different data sets. One important observation is that the orange curve in Figure~\ref{fig:particle_num} shows a similar pattern for the Supernova and the CloverLeaf3D data sets. Both of them drop dramatically at the beginning of execution time and keep steady in the subsequent execution. However, only around $9\%$ of particles complete all advection steps, and there are $43\%$ particles for the CloverLeaf3D data (shown in Table~\ref{tab:particle_exit}). Although most of these particles are ping-pong particles, the large number of particles in the CloverLeaf3D data sets causes more overhead in the stage of traversing particles between different blocks. As illustrated in Figure~\ref{fig:particle_long_exec}, the yellow colored region is wider in the CloverLeaf3D data set than in the Supernova data set.
 
+Although the trend of the number of active particles decreases gradually for the Tokamak, the Hydraulics, and Synthetic datasets, the termination reasons are distributed differently. For the Synthetic data set, most green-colored bars are located at the second half of execution time, indicating more particles ($61.1\%$) are advected to maximal steps. There are only $28.8\%$ and $1.4\%$ for the Tokamak and the Hydraulics, respectively. The percentage of particles terminated by completing maximal advection steps corresponds to the particle advection execution time shown in Figure~\ref{fig:particle_long_exec}.
+
+
+Furthermore, we also collected key statistics when particles are terminated. Figure~\ref{fig:particle_statistics_details} illustrates information on associated particles with a sample rate of $100$. For each sampled particle, their statistics include the alive time, accumulated communication and wait time, accumulated advection time, accumulated BO and EO, and accumulated group size. Then, we sort particles according to their accumulated group size and draw all bar plots for each statistic in the figure. The first observation we draw from the figure is the strong positive relationship between the accumulated group size, accumulated BO and EO, and accumulated advection time. The second observation is that the total live time is influenced by accumulated wait time, accumulated BO/EO, and accumulated wait time. This observation matches with the Equation~\ref{model:eq2} discussed in the particle-centric model. In particular, we can observe a triangular gap between the Supernova data (a.2) and the CloverLeaf3D (a.4) data at the right stage of figures describing the total alive time. This gap is caused by the fact that the quick drop of accumulated communication and wait time of these two data sets. With the increase of the accumulated advection time, the total alive time increases, and the gap is filled. 
 
 
 
@@ -467,24 +487,39 @@ The values for each variable in Equation~\ref{model:eq2} are shown as a percenta
 
 \fi
 
-\subsection{All particles statistics}
-\label{sec:expresults:allparticles}
-\textcolor{red}{TODO, discuss results shown in Figure 8 and Figure 9}
+
 
 \begin{figure*}[ht]
 \centering
-\includegraphics[width=180mm]{./figs/ParticleTermination/particles_all_dots_statistics_all.pdf}
+\includegraphics[width=180mm]{./figs/ParticleTermination/particles_all_dots_statistics.pdf}
 % There are some issues in prev gang size, we only measure one previous gang, there are actually multiple gangs
-\caption{Visualization of statistics when particle terminated with $128$ ranks and $2000$ advection steps. In particular, Subfigure (e.1)-(e.5) shows accumulated group size along the advection path for each particle. Subfigure (a.1)-(a.5) shows alive time of sampled particles (sample rate is $100$) in ascending order for accumulated group size. Subfigure (b.1)-(b.5) shows accumulated communication and wait time for each particle sorting by their accumulated group size. Subfigure (c.1)-(c.5) shows accumulated advection time sorting by their accumulated group size. Subfigure (d.1)-(d.5) shows accumulated BO and EO. Subfigure (f.1)-(f.5) shows total number of visited blocks for each particle.}
+\caption{Statistics on particle termination for experiments with $128$ ranks and $2000$ advection steps, arranged
+in a 5x5 configuration where columns correspond to
+data sets and rows correspond to measurements.
+Each sub-figure is a bar plot, with each bar corresponding
+to a particle and with a sampling rate of 1:100 over all
+particles.
+The particles are arranged along the X-Axis
+according to their accumulated group size.
+Regarding accumulated group size, 
+if particle P's advection step on the $i^{th}$
+MPI rank it visits is as part of a group of size
+GS(P, i), then P's accumulated group size is $\sum_i GS(P, i)$.
+%
+The rows correspond to alive time (a), accumulated
+communication and wait time (b), accumulated advection time (c),
+accumulated Begin Overhead and End Overhead (d),
+and accumulated group size (e).
+%
+The bars for this final row correspond to the arrangement
+of the particles, so the bars are monotonically
+increasing from left to right.
+\if 0
+In particular, Subfigure (e.1)-(e.5) shows accumulated group size along the advection path for each particle. Subfigure (a.1)-(a.5) shows alive time of sampled particles (sample rate is $100$) in ascending order for accumulated group size. Subfigure (b.1)-(b.5) shows accumulated communication and wait time for each particle sorting by their accumulated group size. Subfigure (c.1)-(c.5) shows accumulated advection time sorting by their accumulated group size. Subfigure (d.1)-(d.5) shows accumulated BO and EO. 
+\fi
+}
 \label{fig:particle_statistics_details}
 \end{figure*}
 
 
-% This figure might be removed in future
-\begin{figure*}[ht]
-\centering
-\includegraphics[width=180mm]{./figs/ParticleTermination/particles_bars_all.pdf}
-\caption{The colored bars represent the number of terminated particles (labeled on the left $y$ axis) when using $128$ ranks and $2000$ advection steps. Different color represents different termination reasons. 
-The orange curve represents the number of active particles (labeled on the right $y$ axis) within a specific time slot during the particle execution .}
-\label{fig:particle_num}
-\end{figure*}
+

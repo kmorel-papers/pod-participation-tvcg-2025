@@ -35,9 +35,14 @@ Sisneros et al.~\cite{sisneros2016tuned} vary multiple parameters, and evaluate 
 Binyahib et al.~\cite{binyahib2020parallel} present a comprehensive evaluation to show how different particle advection algorithms behave with different workload factors. Their results show that POD has the best performance when using a seeding box.
 
 \subsection{Load-balanced particle advection}
-Nouanesengsy et al.~\cite{nouanesengsy2011load} describe a partitioning algorithm based on workload estimation to reduce the idle time of each rank for a parallel particle streamline generation algorithm. Subsequent research \cite{zhang2018dynamic,xu2022reinforcement} uses dynamic load balancing strategies to adjust the workloads between processes to improve the performance of particle tracing systems. Instead of providing a new strategy for optimizing the particle advection algorithm, our work mainly focuses on analyzing the reasons that cause that imbalance of particle advection in detail. Our work complements the literature that studies the workload participation strategy of parallel particle advection.
-\ken{In the introduction we claimed that our rank participation is novel contribution. This previous sentence suggests that previous work already studies workload participation. This should be clarified or reworded.}
-In particular, the rank participation value shows how load balancing between different processes changes during the particle advection, and the long running particle statistics show how ping-pong particles can cause load imbalance. In addition, we focus on asynchronous MPI communication, which is barely discussed in the aforementioned related works for load-balanced particle advection systems.
+Nouanesengsy et al.~\cite{nouanesengsy2011load} describe a partitioning algorithm based on workload estimation to reduce the idle time of each rank for a parallel particle streamline generation algorithm. Subsequent research \cite{zhang2018dynamic,xu2022reinforcement} uses dynamic load balancing strategies to adjust the workloads between processes to improve the performance of particle tracing systems. 
+
+
+Before discussing new strategies for optimizing the particle advection algorithm, our work analyzes the reasons that cause that imbalance of particle advection in detail. In particular, the rank participation value shows how load balancing between different processes changes during the particle advection, and the long-running particle statistics show how ping-pong particles can cause load imbalance. In addition, we focus on asynchronous MPI communication, which is barely discussed in the aforementioned related works for load-balanced particle advection systems. Our work complements the literature that studies the workload participation strategy of parallel particle advection.
+
+%\ken{In the introduction we claimed that our rank participation is novel contribution. This previous sentence suggests that previous work already studies workload participation. This should be clarified or reworded.}
+% Jay, the paragraph is updated
+
 
 
 %\ken{I have not included a reference to VTK-m here. As I understand it, for simplicity we are computing particles serially on a single CPU processor within each rank, all of which are on the same workstation. The implementation in VTK-m seems irrelevant, and I worry that mentioning it will make the experiment description more confusing.}

@@ -23,7 +23,7 @@ Following initialization, the algorithm executes a while loop until all of the p
 
 The computation phase is performed if the rank has any work.
 If the ActiveQueue is not empty, a VTK-m worklet is initialized with the set of particles (Line~\ref{pvalgo:BO1}).
-Execution of the worklet will advance each particle by solving the differential equation (using the Runge-Kutta 4 method~\cite{NumericalRecipesInC}) to compute the path (Line~\ref{pvalgo:A1}).
+Execution of the worklet will advance each particle by solving the differential equation using a Runge-Kutta 4 (RK4) solver~\cite{NumericalRecipesInC} to compute the path (Line~\ref{pvalgo:A1}).
 Each particle is advected until a termination criterion is met (i.e., the maximum number of iterations, or the particle enters a zero-velocity region-- a sink), or it exits the spatial domain of the data block.
 In the code, when a particle is advected towards the boundary of a block, the RK4 method will fail because not all of the samples for the specified step size can be computed.
 For each particle near the boundary, a binary search algorithm is used to reduce the step size to within epsilon of the block boundary. Then a small Euler step is taken to push the particles in $P_{out}$ into the neighboring block (Lines~\ref{pvalgo:A2}-~\ref{pvalgo:A4})
@@ -31,7 +31,7 @@ Next, the particles exiting the block, $P_{out}$, and the number of terminations
 
 
 Following computation, the communication phase is performed using asynchronous message passing with MPI~\cite{mpi40}.
-The first step is to send particles in the $P_{out}$ queue to their destinations. The destination rank can be determined from the location of the particle in $P_{out}$. The particles being sent to each destination are bundled together and sent using the asynchronous \texttt{MPI\_Isend}  call (Line~\ref{pvalgo:C1}).
+The first step is to send particles in the $P_{out}$ queue to their destinations. The destination rank can be determined from the location of each particle in $P_{out}$. The particles being sent to each destination are bundled together and sent using the asynchronous \texttt{MPI\_Isend}  call (Line~\ref{pvalgo:C1}).
 The second step is to update the global counter for the locally terminated particles (Line~\ref{pvalgo:C2}).
 If $P_{out}$ is empty or $N_{term}$ is zero, then the operations are both no-ops.
 The third step (Line~\ref{pvalgo:C3}) is to receive any incoming particles that have been sent by other ranks. This is done using \texttt{MPI\_Iprobe} which will indicate if any messages have arrived from other ranks.
@@ -60,7 +60,7 @@ The definition of terms for a particular rank $r$ at the $i^{th}$ round are desc
     
     \item $BO_r^{i}$  denotes ``begin overhead'', the overhead required to initialize a worklet with a batch of particles. This overhead includes the time to select active particles and create the necessary data structures within the worklet for particle advection. (Line~\ref{pvalgo:BO1}).
     
-    \item $A_{r}^i$ denotes the time to advect a batch of particles until they terminate or leave the data block during round $i$. As described above in Section~\ref{subsec:model:algorithm}, for particles existing in the data block, the step size is reduced to place the particle within epsilon of the block boundary, and then an Euler step is taken to push it outside the data block (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
+    \item $A_{r}^i$ denotes the time to advect a batch of particles until they terminate or leave the data block during round $i$. As described above in Section~\ref{subsec:model:algorithm}, for particles leaving the data block, the step size is reduced to place the particle within epsilon of the block boundary, and then an Euler step is taken to push it outside the data block (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}). \dave{Are we consistent on small steps being part of Ar or EO?}
     
     \item $EO_r^{i}$ denotes ``end overhead'', the overhead required to determine the status of each particle (i.e., determining the particles that leave the block and those that terminate) and clearing the ActiveQueue (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}).
     
@@ -68,8 +68,8 @@ The definition of terms for a particular rank $r$ at the $i^{th}$ round are desc
     \item $W_{r}^i$ represents the time spent when a rank has no work to perform. When using asynchronous communication this term is difficult to compute so we merge $C_{r}^i$ and $W_{r}^i$ into a single term, $CW_{r}^i$ that captures the communication and wait time.
 \end{itemize}
 
-\dave{I wonder if this paragraph should be moved to the results section.}
-It is observed that $EO_r^{i}$ is not influenced by the length of the particle trajectories (unlike $A_{r}^i$), however, it can be impacted by the number of particles that exit the domain boundary. This is because each particle that exits the data block necessitates extra processing to move the particle to the boundary.
+%\dave{I wonder if this paragraph should be moved to the results section.}
+%It is observed that $EO_r^{i}$ is not influenced by the length of the particle trajectories (unlike $A_{r}^i$), however, it can be impacted by the number of particles that exit the domain boundary. This is because each particle that exits the data block necessitates extra processing to move the particle to the boundary.
 
 The total execution time for the entire
 workload, $T_{total}$ is the 
@@ -146,26 +146,6 @@ execution time for the slowest particle.
 \end{equation}
 
 It's important to note that Algorithm~\ref{pvalgo} processes groups of particles together. This is desirable to keep processors busy and to minimize the amount of communication. As such, particles are processed in groups, and the execution time is a function of the time to compute the particles in the same group as particle $p$.
-
-
-\dave{I wonder if the text below should go into the discussion section. Consider ending this section here.}
-A particle $p$ passing through block $i$ has a minimal value of $A_{p}^i$ if it is being processed alone.
-However, in practice a particle is usually bundled with other particles that have arrived at the same block at the same time.
-Such behavior is desirable to keep processors busy, but when too many particles are bundled, $A_{p}^i$ grows as particle $p$ must wait for its fellow particles to also complete before it can move to the next processor.
-This delay can compound the value of $\sum A_{p}$.
-%For a particle that passes the $i^{th}$ block along its path, the minimal value of $A_{p}^i$ is the situation where there is only one particle of this block. However, in practice, the dedicated block also need to process other particles at same time. The extra particles processed by this block increase the value of $A_{p}^i$. Therefore, the large batch size during the particle advection path indicates the large value of $\sum A_{p}$, and therefore increase the particle execution time. Besides, since the process holding the receiving process might be occupied, the targeted particle need to wait for the completion of the particle advection in the previous round to use the corresponding computation resource. Therefore, the large batch size along path can also increase the wait time.  
-
-Additionally, when a group of particles traverses a large number of blocks, these particles will incur the extra $BO_p^{i}$ and $EO_p^{i}$ overhead associated with entering and exiting a block.
-Paths traversing many blocks also incur more overall $C_p^{i}$ communication and $W_p^{i}$ wait time.
-%, such as getting active particles, updating particle status, small advection steps\footnote{When particle is advected close to boundary of the current block, the RK4 method might fail with the original advection step, we dynamically find smaller step and advect particle as close to the boundary as possible.}, and communication costs.
-
-
-% 2 answer where the unbalance come from, if there is no other particles on advection path, it is also not good, balanced system contains the less variance between all particles' execution time
-
-%Either longer or shorter $T_p$ can harm the balance of particle advection.
-A large variation of $T_p$ among particles indicates an imbalance of particle advection in the system.
-When a particle has large batch size among its advection path and a long traversing block sequence at the same time, its execution time will be significantly larger than other particles.
-Avoiding these long running particles can contribute to a more balanced particle advection system and decrease the total execution time.
 
 % Single factor may not necessary casue the unbalance
 

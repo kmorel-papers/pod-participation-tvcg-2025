@@ -5,9 +5,10 @@
 
 \begin{table*}[ht]
 \begin{center}
-\caption{Percentage of time the slowest particle spends in each stage. $BO$ and $EO$ represent before overhead and end overhead, respectively. ``Sending time'' represents the percentage of time spent sending particles between processes within accumulated ``Comm and wait time''. \ken{How do we have Sending time? I thought we could not measure that.} The initialization time is negligible and not reported. 
+\caption{The time percentage that the slowest particle takes in each stage. $BO$ and $EO$ represents begin overhead and end overhead, respectively. ``Sending time'' represents the percentage of time spent sending particles between ranks within accumulated ``Comm and wait time''. 
+%\ken{How do we have Sending time? I thought we could not measure that.} The initialization time is negligible and not reported. 
 %\hank{Is ``sending time'' the same as ``sending particles''?}
-% Jay, the title of the table is updated and we use sending time 
+% Jay, the title of the table is updated and details of collecting seding time is explained in comments (which can be shown in review mode).  
 }
 \label{tab:long_particle}
 \begin{tabular}{lllllllll}
