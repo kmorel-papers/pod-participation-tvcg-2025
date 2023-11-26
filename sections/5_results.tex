@@ -18,8 +18,8 @@ Experimental results are divided into four sections.
 \S~\ref{sec:expresults:exectime} presents the overall execution time of particle advection algorithm on evaluated data sets. 
 \S~\ref{sec:expresults:rank} analyzes evaluation results based on the rank centric model. 
 \S~\ref{sec:expresults:slowparticle} details behaviors of long-running particles for the evaluated data sets. \S~\ref{sec:expresults:allparticles} summarize statistics of all terminated particles.
-\dave{Make the section referencing consistent.}
-
+%\dave{Make the section referencing consistent.}
+%Jay, all section and subsection uses \S now
 
 \subsection{Execution time analysis}
 \label{sec:expresults:exectime}
@@ -93,7 +93,10 @@ In order to evaluate the overall efficiency of an algorithm during its execution
 \begin{figure*}[ht]
 \centering
 \label{fig:scale}  \includegraphics[width=180mm]{./figs/Participation/rank_participation_all.pdf}
-\caption{Participation rates when there are $128$ ranks and $2000$ advection steps for evaluated data sets. \dave{more descriptive.}}
+\caption{Rank participation values of all evaluated data sets based on experiment results shown in Figure~\ref{fig:results:gantt}. The $x$ axis represents the execution time of the workload, and the $y$ axis represents the corresponding rank participation value at each moment.}
+%\dave{more descriptive.}
+%{Jay, added more descriptions, we may add more as needed.}
+
 \label{fig:results:pr}
 \end{figure*}
 
@@ -122,10 +125,11 @@ Specifically, the Tokamak and the Synthetic data have high average rank particip
 \centering
 
 \includegraphics[width=180mm]{./figs/Participation/rank_participation_gather_all.pdf}
-\caption{Aggregated participation rates across all evaluated datasets.  \dave{more verbose}
-%\dave{X axis is Total number of advection steps, OR, put a dot on each experiment.} %\dave{change plot axes title to aggregated.}
+\caption{Aggregated participation rates across all evaluated datasets. Each point in the figure represents aggregated rank participation value with the specific number of ranks and advection steps. For example, if we compute the average value of the Tokamak results shown in Figure~\ref{fig:results:pr}, we can compute one aggregated rank participation value ($y$ axis) with $128$ ranks (labeled by purple color) and $2000$ advection steps ($x$ axis) in the current Tokamak subfigure.
+%\dave{more verbose}
+% Jay the caption is updated and we can add more sentences as needed
 }
-% Jay, x y axes are updated and the dot is added into the figure
+
 \label{fig:summary_RP}
 \end{figure*}
 
@@ -135,15 +139,14 @@ Specifically, the Tokamak and the Synthetic data have high average rank particip
 \subsection{Slowest particle analysis}
 \label{sec:expresults:slowparticle}
 \input{sections/percentage_table}
-The overall execution time for an algorithm is only as fast as the slowest
+As illustrated in the particle centric model (\S~\ref{subsec:model:particle}), the overall execution time for the particle advection algorithm is only as fast as the slowest
 particle, i.e., the particle that takes the longest
 to complete execution.
 %
-This section focuses on the slowest particle for the configurations with 128 ranks and $2000$ steps.
+This section focuses on the slowest particle for the configurations with 128 ranks and $2000$ steps\footnote{There are five such configurations, one for each data set.}.
 %
-There are five such configurations, one for each data set.
-%
-The results are shown in Table~\ref{tab:long_particle} and Figure~\ref{fig:particle_long_exec}.
+The experiment results are shown in Table~\ref{tab:long_particle}. %and Figure~\ref{fig:particle_long_exec}.
+% Jay: discuss Figure6 in V-C3 since we move some contents here
 %
 Of note, the slowest particle is non-deterministic, as
 the time it takes for a given particle to complete can change slightly from
@@ -155,10 +158,9 @@ run,
 and then re-ran the experiment with diagnostic information for that particle.
 %
 
-
 Table~\ref{tab:long_particle} is organized according to Equation~\ref{model:eq2}. 
 %
-This table reveals three interesting trends.
+This table reveals three interesting observations.
 %
 %First, advection and communication and wait time take a significant
 %amount of time.
@@ -170,38 +172,21 @@ This table reveals three interesting trends.
 %
 First, the variation in alive time varies considerably.
 %
-This is explored in subsection~\ref{sec:variation}.
+The reasons behind this observation are explored in \S~\ref{sec:variation}.
 %
-Second, ``end overhead'' (EO) is taking a significant portion of the
-overall execution time.
-%
-This is explored in subsection~\ref{subsec:eo}.
-%
-\hank{I added the following two sentences, because it creates more symmetry.  But
-it tramples on the paragraph that follows.  I wonder if
-the paragraph that follows can go to \ref{subsec:pingpong}.}
+Second, ``end overhead'' (EO) is taking a significant portion of the overall execution time, which is explored in \S~\ref{subsec:eo}.
+%\hank{I added the following two sentences, because it creates more symmetry.  But
+%it tramples on the paragraph that follows.  I wonder if
+%the paragraph that follows can go to \ref{subsec:pingpong}.}
+% Jay, thanks for the suggestion, the original paragraph after this is moved to the V-C3 now
 Finally, the number of MPI ranks visited ($N_p$) is quite large,
 indicating that these particles are bouncing between
 MPI ranks.
 %
-This is explored in subsection~\ref{subsec:pingpong}, which
-describes a phenomenon we refer to as ping pongs.
+\S~\ref{subsec:pingpong} analyses associated reasons,  and describes a phenomenon we refer to as ``ping pong particles''. 
+\textcolor{red}{Jay: it seems that ``ping pongs'' is often used as a verb, I try to use ``ping pong particles'' through whole paper to keep consistent}
 
-Figure~\ref{fig:particle_long_exec} informs the pattern followed by the slowest particle
-in each configuration.
-%
-In all cases, the amount of solid color (processing
-by an MPI rank) is greater than the amount of white (idle time between MPI ranks),
-which is consistent with Table~\ref{tab:long_particle}.
-%
-For the CloverLeaf3D data set, the long particle spends most of its time back
-and forth between the ``green'' and ``yellow'' MPI ranks.
-%
-We refer to this phenomenon as a ``ping- pong particles,'' and illustrate it further
-in subsection~\ref{subsec:pingpong}.
-%
-For the Tokamak and Synthetic data sets, more MPI ranks are involved, although
-the particle travels in a loop between them.
+
 
 \begin{figure*}[ht]
 \centering
@@ -264,7 +249,7 @@ the batch to finish.
 In all, the biggest factor in slow performance is that a given MPI rank needs
 to process a large number of particles at one time.
 %
-This factor is revisited in Section~\ref{sec:opportunities}, which explores
+This factor is revisited in \S~\ref{sec:opportunities}, which explores
 performance from an MPI rank-based perspective.
 
 \hank{Do we have something about motorcycle gang size?  Also, how long would
@@ -326,8 +311,7 @@ CloverLeaf3D.
 Rather, the issue is the load on a given MPI rank.
 %
 When the slowest particle arrives at an MPI rank for the CloverLeaf3D
-configuration, it is getting processed in groups as large as almost one
-million particles (more details are discussed in subsection~\ref{sec:expresults:allparticles}).
+configuration, it is getting processed in groups as large as almost $100,000$ particles (more details are discussed in \S~\ref{sec:expresults:allparticles}).
 %
 The green and yellow rectangles for the CloverLeaf3D 
 in Figure~\ref{fig:particle_long_exec} are as wide as they are
@@ -391,13 +375,27 @@ During the stage of the end overhead, we need to update the status of particles 
 \label{fig:example_pingpong}
 \end{figure}
 
-\subsubsection{Illustration of ping-pong particles}
+\subsubsection{Illustration of ping pong particles}
 \label{subsec:pingpong}
 
-As discussed in the previous subsection,
-particle can be repeatedly passed back and forth between two compute ranks. In particular, in the  Supernova and CloverLeaf3D datasets, the stage where the particle is circulating back and forth between ranks takes more than half of the total execution time.
-Particles exhibiting this behaviour are shown in Figures~\ref{fig:example_pingpong} for the Supernova and CloverLeaf3D datasets. A vortex exists in each dataset that is near a block boundary that results in particle circulation between the two blocks.
-We provide a more detailed analysis and explore methods to alleviate this situation later in \S~\ref{discus:pingpong}.
+Figure~\ref{fig:particle_long_exec} informs the pattern followed by the slowest particle
+in each configuration.
+%
+In all cases, the amount of solid color (processing
+by an MPI rank) is greater than the amount of white (idle time between MPI ranks),
+which is consistent with Table~\ref{tab:long_particle}.
+%
+For the CloverLeaf3D data set, the long particle spends most of its time back
+and forth between the ``green'' and ``yellow'' MPI ranks.
+%
+We refer to particles that repeatedly pass back and forth between two adjacent MPI ranks as ``ping pong particles''.
+
+%
+For the Tokamak and Synthetic data sets, although the particle travels in a loop, there are more than two MPI ranks involved along the particle advection path.
+%
+For the Supernova and CloverLeaf3D datasets, the stage where the particle circulates between ranks takes more than half of the total execution time.
+Particles exhibiting this behavior are shown in Figure~\ref {fig:example_pingpong}. In particular, a vortex exists in each dataset that is near a block boundary that results in particle circulation between the two blocks.
+We use the ``ping pong effect'' to represent the effect that a large number of ping pong particles are trapping in a vortex and take a comparatively long time to complete their advection step in this paper. We provide a more detailed analysis and explore methods to alleviate ping pong effects caused by ping pong particles later in \S~\ref{discus:pingpong}.
 %\dave{Add the overhead stuff from above here.}
 %
 %\hank{I am unhappy with this.  More quantification.  Also quantification of End Overhead.}
@@ -461,9 +459,9 @@ Furthermore, we also collected key statistics when particles are terminated. Fig
 \subsection{Particle-centric Analysis}
 \label{subsec:pstatus}
 Rank-centric analysis provides a broad perspective of algorithm efficiency.
-Evaluation results shown above in Section~\ref{results:rank-centric} reveal the degrees of workload imbalance across evaluated data sets and workloads.
+Evaluation results shown above in \S~\ref{results:rank-centric} reveal the degrees of workload imbalance across evaluated data sets and workloads.
 It lacks, however, the ability to provide a clear insight into the barriers to scalability.
-To probe more deeply into scalability issues we explore the model analysis in section~\ref{subsec:model:particle} and study the performance from a particle-centric perspective. 
+To probe more deeply into scalability issues we explore the model analysis in \S~\ref{subsec:model:particle} and study the performance from a particle-centric perspective. 
 \fi
 
 

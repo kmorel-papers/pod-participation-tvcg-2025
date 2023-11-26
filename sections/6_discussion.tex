@@ -6,10 +6,11 @@
 \dave{This paragraph feels too specific. High level intro, then setup what follows. }
 Our analysis studies the load balancing of POD particle advection by looking at the rank participation of the parallel job.
 What we find is a surprisingly low participation rate.
-We also observe that the runtime can be extended by a ``ping-pong'' effect where particles are exchanged back and forth among a small number of processes as their trajectory loops between them.
-This ping-pong effect happens more often and with more particles than we were expecting.
+We also observe that the runtime can be extended by a ``ping pong effect'' where particles are exchanged back and forth among a small number of processes (such as two adjacent blocks explored in this paper) as their trajectory loops between them.
+This ping pong effect happens more often and with more particles than we were expecting.
 
-Although the rank participation and ping-pong effect are inextricably linked, we discuss them separately to address the features specific to each in subsection~\ref{discus:rankp} and subsection~\ref{discus:pingpong}. Furthermore, we also presents several potential solutions to resolve the issue caused by ping-pong effects in subsection~\ref{discus:potential_solutions}.
+Although the rank participation and ping pong effect are inextricably linked, we discuss them separately to address the features specific to each in \S~\ref{discus:rankp} and \S~\ref{discus:pingpong}. Furthermore, we also presents several potential solutions to resolve the issue caused by ping pong particles in \S~\ref{discus:potential_solutions}.
+\textcolor{red}{V-C uses ``ping pong particles'' and refer the bad results caused by these particles as ``ping pong effect'' so I updated the term and also use ping ponging instead of ping-ponging here to make it consistent, we may updated it as needed}
 
 
 \subsection{Rank participation}
@@ -18,10 +19,10 @@ The potential for load imbalance for POD particle advection has long been known.
 However, the actual effect of this load imbalance has been anecdotal at best and is often discounted as too minor or too rare of an effect to justify an implementation in production tools.
 In our quantitative study of load balance through rank participation, we find that load balance is worse than expected under conditions surmised to be favorable (e.g., the Tokamak and Synthetic datasets where the flow continuously circulates).
 
-As mentioned in the related work (\S \ref{sec:related-work}), previous investigations provide techniques, particularly hybrid POD/POS techniques \cite{Pugmire2009,kendall2011simplified,Peterka2011:IPDPS,guo2013coupled, binyahib2019lifeline,binyahib2021hylipod}, that should improve the load balancing, and we should investigate integrating these into production tools.
+As mentioned in the related work (\S~\ref{sec:related-work}), previous investigations provide techniques, particularly hybrid POD/POS techniques \cite{Pugmire2009,kendall2011simplified,Peterka2011:IPDPS,guo2013coupled, binyahib2019lifeline,binyahib2021hylipod}, that should improve the load balancing, and we should investigate integrating these into production tools.
 That said, the problem becomes even more challenging for on-node in situ visualization \cite{InSituTerminology} where mesh data placement is predetermined and mesh data movement is restricted or infeasible.
 
-The load balancing issue suggests that off-node in situ (often referred to as in transit) would provide a double win over on-node in situ.
+The load balancing issue suggests that off-node \emph{in situ} (often referred to as in transit) would provide a double win over on-node \emph{in situ}.
 First, placing the visualization on a job with fewer processes can improve tasks with scaling or load balancing issues \cite{Kress2019,kress2020opportunities}.
 Second, because the data are moved from one set of nodes to another, a repartition of the data can happen to help re-balance the work. However, these strategies require workload anticipation based on prepossessing~\cite{nouanesengsy2011load} or information collected in real time~\cite{zhang2018dynamic,xu2022reinforcement}.
 %\ken{At one point when we were discussing how to predict which nodes would be busiest, we had a list of previous works on the subject. Where is that?}
@@ -49,7 +50,7 @@ Second, because the data are moved from one set of nodes to another, a repartiti
 
 % Increasing the particle step can make this ping-pong become more obvious 
 % ping-pong is not necessarily to casue the long execution time, we only observe ping-pong in two data sets, astro and clover has ping-pong, astro fishtank and syn do not have ping pong
-\subsection{Particle group size and ping-pong effect}
+\subsection{Particle group size and ping pong effects}
 \label{discus:pingpong}
 %\ken{I note that some sections capitalize all words while others capitalize only the first word. This section heading does it wrong either way. Someone should go through the headings and make sure they have consistent capitalization.}
 % Jay, all titles are updated
@@ -60,10 +61,12 @@ The rank participation analysis of this paper allows us to find real cases and i
 %\dave{Also add an image of the particle path.}
 % Jay, we added discussion about ping-pong effects in Resutls.C.(2)
 
-We are surprised to note that the ping-pong effect is not caused by a lone particle but rather by a large group of particles.
-Consider the Gantt chart for the CloverLeaf3D data in Figure~\ref{fig:results:gantt}, which shows the majority of execution time spent in a ping-pong between two ranks (specifically 45 and 53).
-We can further see from Figure~\ref{fig:particle_num} that this is not a single particle but around 100,000 particles. \dave{consistency: a million particles is mentioned above in the results section.}
-In fact, the ping-pong effect only becomes an issue when large numbers of particles are involved.
+We are surprised to note that the ping pong effect is not caused by a lone particle but rather by a large group of particles.
+Consider the Gantt chart for the CloverLeaf3D data in Figure~\ref{fig:results:gantt}, which shows the majority of execution time spent in ping pong particles between two ranks (specifically 45 and 53).
+We can further see from Figure~\ref{fig:particle_num} that this is not a single particle but around 100,000 particles. 
+%\dave{consistency: a million particles is mentioned above in the results section.}
+% Jay, updated
+In fact, the ping pong effect only becomes an issue when large numbers of particles are involved.
 
 Referring back to the rank-centric model (Equation~\ref{model:eq1}), we observe that for a given rank $r$ and round $i$ that $EO_r^{i}$ is not influenced by the length of the particle trajectories (unlike $A_{r}^i$); however, it is  impacted by the number of particles that exit the domain boundary. This is because each particle that exits the data block necessitates extra processing to move the particle to the boundary.
 From the perspective of a particle-centric model (Equation~\ref{model:eq2}), 
@@ -85,24 +88,24 @@ A large variation of $T_p$ among particles indicates an imbalance of particle ad
 When a particle has large batch size among its advection path and a long traversing block sequence at the same time, its execution time will be significantly larger than other particles.
 Avoiding these long-running particles can contribute to a more balanced particle advection system and decrease the total execution time.
 
-Looking again at the CloverLeaf3D Gantt chart in Figure~\ref{fig:results:gantt} we see a second pair of ranks in a ping-pong particles pattern (between rank $77$ and rank $78$). 
+Looking again at the CloverLeaf3D Gantt chart in Figure~\ref{fig:results:gantt} we see a second pair of ranks with a ping pong effect (between rank $77$ and rank $78$). 
 %\ken{Can we identify these ranks?}
 These particles finish faster because they are in smaller groups.
 This smaller group size can be observed by the smaller dip of active particles about midway through the CloverLeaf3D chart of Figure~\ref{fig:particle_num}.
-These results illustrate that both large group size and ping-pong effects compound to worsen the execution time.
+These results illustrate that both large group size and ping pong particles compound to worsen the execution time.
 
-The fact that the ping-pong effect worsens as more particles participate suggests that this is not caused by communication latency.
-An obvious problem with a large number of particles ping-ponging is that a large number of long trajectories must be computed by a small number of processes.
-However, the same could be said if a large number of particles have long, cyclic trajectories contained within a single partition, yet our measurements suggest that a ping-pong is worse despite having two or more processes to divide the work.
+The fact that the ping pong effect worsens as more particles participate suggests that this is not caused by communication latency.
+An obvious problem with a large number of particles ping ponging is that a large number of long trajectories must be computed by a small number of processes.
+However, the same could be said if a large number of particles have long, cyclic trajectories contained within a single partition, yet our measurements suggest that a ping pong effect is worse despite having two or more processes to divide the work.
 
-The ping-pong particles clearly have more overhead than the equivalent trajectory on a single partition.
+The ping pong particles clearly have more overhead than the equivalent trajectory on a single partition.
 One potential overhead is the time to transfer particle data between processes.
 However, our profiling clearly shows transfer time to be insignificant.
 Rather, we have found overheads associated with entering and leaving mesh blocks to be significant.
 Before a group of particles is batched to be advected, several arrays are allocated and organized to allow the advection to perform optimally.
 In addition, when a particle reaches the boundary of a partition, the advection algorithm must do an iterative backup operation on the step size to find the point of exit, which adds additional iterations to the algorithm.
 
-This ping-pong effect suggests a new area of investigation for particle advection on HPC systems.
+This ping pong effect suggests a new area of investigation for particle advection on HPC systems.
 Previous investigations have rightfully focused on optimizing the advection loop as most of the computation happens there.
 However, we find that the ``insignificant'' overhead incurred during initialization and termination of the particles can accumulate greatly as particles pass across multiple block boundaries.
 We therefore note the potential for improving large-scale particle advection by optimizing this part of the process.
@@ -142,40 +145,40 @@ The research challenge in this direction is to efficiently find a strategy to ma
 \centering
 
 \includegraphics[width=80mm]{./figs/GantCharts/rank_gantt_all_duplicate.png}
-\caption{Gantt charts of the experiments rerun with the blocks of ping-ponging particles \emph{duplicated} across all ranks.
+\caption{Gantt charts of the experiments rerun with the blocks of ping pong particles \emph{duplicated} across all ranks.
     Supernova (left) has blocks 76 and 77 duplicated across all other ranks whereas Cloverleaf3D (right) has blocks 45 and 53 duplicated across all other ranks.} 
 \label{fig:discuss:dup}
 \end{figure}
 
 
-Consider that one of the problems with ping-ponging is that a small number of ranks do extra work with the ping-pong overhead.
+Consider that one of the problems with ping ponging is that a small number of ranks do extra work with the ping pong overhead.
 We hypothesize that we can increase load balance and reduce overall runtime by dividing this overhead among more processes.
 This can be done by duplicating problematic blocks.
-Figure~\ref{fig:discuss:dup} demonstrates this idea for the Supernova and Cloverleaf3D data sets, the two data sets with the most pronouced ping-pong.
+Figure~\ref{fig:discuss:dup} demonstrates this idea for the Supernova and Cloverleaf3D data sets, the two data sets with the most pronouced ping pong effect.
 Using our post hoc knowledge from the previous experiments, we duplicate the blocks from the two ranks having the longest running particles to all other ranks.
 That is, each rank with id $i$ will load the block with id $i$ and one of these other two duplicated blocks.
 Two observations can be made from Figure~\ref{fig:discuss:dup}.
-First, we see that the ranks that previously had the longest running ping-pong (76 and 77 for Supernova, 45 and 53 for Cloverleaf3D) are no longer ping-ponging and are no longer the bottleneck of the operation.
-Instead, the runtime is limited by the next longest ping-pong, and the overall runtime is much shorter.
-Second, we see a significant amount of overhead distributed among all the ranks in the first part of the runtime. This is the ping-ponging of particles in the duplicated blocks, but now that overhead is distributed among all the ranks instead of just two.
+First, we see that the ranks that previously had the longest running ping pong particles (76 and 77 for Supernova, 45 and 53 for Cloverleaf3D) are no longer ping ponging and are no longer the bottleneck of the operation.
+Instead, the runtime is limited by the next longest ping pong particle, and the overall runtime is much shorter.
+Second, we see a significant amount of overhead distributed among all the ranks in the first part of the runtime. This is the ping ponging of particles in the duplicated blocks, but now that overhead is distributed among all the ranks instead of just two.
 Of course, the research challenge is identifying and duplicating the necessary data without post hoc knowledge.
 
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=80mm]{./figs/GantCharts/rank_gantt_all_merge.png}
-\caption{Gantt charts of the experiments rerun with the blocks of ping-ponging particles \emph{merged} together. Supernova (left) has blocks 76 and 77 merged into one large data block and placed on rank 76 whereas Cloverleaf3D (right) has blocks 45 and 53 merged and placed on rank 53.}
+\caption{Gantt charts of the experiments rerun with the blocks of ping ponging particles \emph{merged} together. Supernova (left) has blocks 76 and 77 merged into one large data block and placed on rank 76 whereas Cloverleaf3D (right) has blocks 45 and 53 merged and placed on rank 53.}
 \label{fig:discuss:merge}
 \vspace{-10pt}
 \end{figure}
 
 
-Another problem we identify with ping-ponging is that a small loop over blocks adds significant overhead during block transition.
+Another problem we identify with ping ponging is that a small loop over blocks adds significant overhead during block transition.
 Thus, we further hypothesize that we can improve runtime by mitigating or removing this overhead.
-One way to do this is to merge blocks or otherwise repartition to remove the ping-ponging altogether.
+One way to do this is to merge blocks or otherwise repartition to remove the ping ponging altogether.
 Figure~\ref{fig:discuss:merge} demonstrates this by merging the problematic blocks.
 In this case, when particles enter a rank containing the merged block, they stay there until termination.
-Doing so removes the ping-ponging.
+Doing so removes the ping ponging.
 What is particularly interesting in this case is the observation that the rank holding the merged block is now single-handedly advecting the majority of the path for these particles.
 For CloverLeaf3D, this means that rank 53 is advecting the majority of the path for 100,000 particles.
 And although we can see in Figure~\ref{fig:discuss:merge} that rank 53 is still the bottleneck, the overall runtime is over twice as fast as before.
@@ -189,13 +192,13 @@ Figure~\ref{fig:discuss:dup_merge} illustrates two solutions by merging and dupl
 Another solution is to detect particles that are trapped in a vortex and terminate them when they travel back along the vortex.
 The early termination strategy is adopted by Peterka et al.~\cite{Peterka2011:IPDPS}.
 Their work only terminates a particle that is in the same block at the end of the round.
-We need to record the particle path and analyze associated coordinates to detect if they are ping-pong particles.
+We need to record the particle path and analyze associated coordinates to detect if they are ping pong particles.
 Figure~\ref{fig:discuss:earlyterm} shows results of early termination for Supernova and CloverLeaf3D as a proof of concept. We terminate particles that traverse between two adjacent blocks for two iterations, such as $id1, id2, id1, id2, id1, id2$. After using the early termination strategy, the speed of particle execution is around $4.3$X faster for the Supernova data set and $4.9$X faster for the CloverLeaf3D data set than our original experiments shown in Figure~\ref{fig:results:gantt}.
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=80mm]{./figs/GantCharts/rank_gantt_all_earlyterm.png}
-\caption{Gantt chart of Supernova and CloverLeaf3D data set with the strategy of early termination for ping-pong particles.} 
+\caption{Gantt chart of Supernova and CloverLeaf3D data set with the strategy of early termination for ping pong particles.} 
 \label{fig:discuss:earlyterm}
 \end{figure}
 
@@ -206,17 +209,17 @@ Besides, detecting looping trajectories requires extra metadata, which adds its 
 
 %\ken{Repartition to fewer nodes / in transit? I think I deleted a paragraph on that, but the paragraph did not make sense because it seemed to be referring to numbers that were not reported.}
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=75mm]{./figs/core_time_ratio.pdf}
-\caption{The ratio of core-time using an adaptive block assignment plan compared with the core-time of baseline situation where there is one block per rank using $128$ ranks and data blocks.} 
-\label{fig:discuss:assign}
-\vspace{-10pt}
-\end{figure}
 
-\ken{I do not understand this paragraph at all. It does not seem to have anything to do with the previous paragraph (which is about early particle termination). Does it go next to the discussion on block duplication or elsewhere. I also don't understand Figure \ref{fig:discuss:assign} well. What does ``Iteration'' mean? And ``Ratio'' is confusing. Would it be possible to use speedup?}
-Furthermore, Figure~\ref{fig:discuss:assign} shows how the core-time can be decreased when we re-assign the block to less ranks. The policy to create block assignment plan is straightforward, we first execute the algorithm with configuration that every rank have one data block. Then we parsing the log files to compute the advection ratio for each rank. After sorting the blocks from ratio of advection time of the corresponding rank, we use greedy strategy to assign blocks to new rank and make sure the sum of advection ratio is close to the upper limit of whole execution time. We then use new generated block assignment plan to execute the experiment in next iteration. The results indicates that there is opportunity to use less ranks to execute particle advection algorithm to decrease the core time for all testing data sets. The future research challenge is to provide efficient policy to create new block assignment plan and integrate it with hybrid \emph{in situ} visualization workflow~\cite{InSituTerminology}.
-
+%\ken{After discussing this with Jay, this paragraph and Figure \ref{fig:discuss:assign} are a whole paper onto themselves. Rather than inflate the scope more, we discussed removing them from this paper and starting a new paper.}
+% Jay: these contents will be put into a new paper
+% \begin{figure}[htb]
+% \centering
+% \includegraphics[width=75mm]{./figs/core_time_ratio.pdf}
+% \caption{The ratio of core-time using an adaptive block assignment plan compared with the core-time of baseline situation where there is one block per rank using $128$ ranks and data blocks.} 
+% \label{fig:discuss:assign}
+% \vspace{-10pt}
+% \end{figure}
+%Furthermore, Figure~\ref{fig:discuss:assign} shows how the core-time can be decreased when we re-assign the block to less ranks. The policy to create block assignment plan is straightforward, we first execute the algorithm with configuration that every rank have one data block. Then we parsing the log files to compute the advection ratio for each rank. After sorting the blocks from ratio of advection time of the corresponding rank, we use greedy strategy to assign blocks to new rank and make sure the sum of advection ratio is close to the upper limit of whole execution time. We then use new generated block assignment plan to execute the experiment in next iteration. The results indicates that there is opportunity to use less ranks to execute particle advection algorithm to decrease the core time for all testing data sets. The future research challenge is to provide efficient policy to create new block assignment plan and integrate it with hybrid \emph{in situ} visualization workflow~\cite{InSituTerminology}.
 
 %\dave{Need a discussion on the gang behavior.
 %Discussion and takeaway / contributions need to be clear.}

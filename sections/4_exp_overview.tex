@@ -1,20 +1,21 @@
 \section{Experimental Overview}
 \label{sec:exp_overview}
 
-Our experiments are designed to explore the magnitude of imbalance and associated reasons for the POD particle advection algorithm using a diverse set of workloads. Subsection~\ref{subsec:model:metrics} describes the metrics adopted in our evaluation, and Subsection~\ref{subsec:exp_setup} describes the experimental setup, including the data sets, workloads, and evaluation platforms. Subsection~\ref{subsec:exp_data_collection} details how associated metrics used for analysis data are collected in experiments.
+Our experiments are designed to explore the magnitude of imbalance and associated reasons for the POD particle advection algorithm using a diverse set of workloads. \S~\ref{subsec:model:metrics} describes the metrics adopted in our evaluation, and \S~\ref{subsec:exp_setup} describes the experimental setup, including the data sets, workloads, and evaluation platforms. \S~\ref{subsec:exp_data_collection} details how associated metrics used for analysis data are collected in experiments.
 
 \subsection{Evaluation goals and metrics}
 \label{subsec:model:metrics}
 %\dave{This subsection feels like it needs to be revisited. The flow seems off. }
 %Jay: we removed some of content and make it more straightforward for this paragraph
-To represent the imbalance of asynchronous particle advection and show the reason that causes the imbalance, we derive multiple metrics based on the theoretical consideration discussed in Section~\ref{sec:model}. Specifically, metrics like \emph{weak scaling efficiency} and \emph{rank participation} are used to explain the relationships between poor scalability and workload imbalance. Meanwhile, the \emph{aggregated participation rate} metric facilitates comparisons of workload imbalances across diverse datasets and configurations. Furthermore, \emph{particle statistics} can explain the attributes of long-execution particles and what reasons cause a longer execution time than other particles. Detailed descriptions of these metrics are listed as follows.
+To represent the imbalance of asynchronous particle advection and show the reason that causes the imbalance, we derive multiple metrics based on the theoretical consideration discussed in \S~\ref{sec:model}. Specifically, metrics like \emph{weak scaling efficiency} and \emph{rank participation} are used to explain the relationships between poor scalability and workload imbalance. Meanwhile, the \emph{aggregated participation rate} metric facilitates comparisons of workload imbalances across diverse datasets and configurations. Furthermore, \emph{particle statistics} can explain the attributes of long-execution particles and what reasons cause a longer execution time than other particles. Detailed descriptions of these metrics are listed as follows.
 
 \emph{\textbf{Weak scaling efficiency}} provides an overall view for a workload's scalability. Low weak scaling efficiency indicates there exists an unbalanced workload during the particle advection with an increase in the number of processors.
 
 \emph{\textbf{Rank participation}} represents the ratio of busy ranks involved in the particle advection.
-For any moment $t$ and the specific rank $r$, if the rank is in the advection stage (namely, $BO$, $A$ or $EO$ in equation~\ref{model:eq1}), the rank participation value for this rank  ($PR_r$) equals to $1$; otherwise, it is zero. The rank participation value for all ranks is $\sum_{r=1}^{N}PR_r/N$, where $N$ is the total number of ranks.
+For any moment $t$ and the specific rank $r$, if the rank is in the advection stage (namely, $BO$, $A$ or $EO$ in equation~\ref{model:eq1}), the rank participation value for this rank  ($RP_r$) equals to $1$; otherwise, it is zero. The rank participation value for all ranks is $\sum_{r=1}^{N}RP_r/N$, where $N$ is the total number of ranks.
 Given that rank participation is measured at an instantaneous time $t$, it can support the case where asynchronous POD has unaligned rounds.
-\dave{Consider calling this $RP_r$ (or something else...). Check other parts of the paper for consistency.}
+%\dave{Consider calling this $RP_r$ (or something else...). Check other parts of the paper for consistency.}
+% Jay, updated
 
 \emph{\textbf{Aggregated participation rate}} represents the overall status of the particle participation for a complete particle advection run and is measured as the average rank participation over the run.
 If rank participation is represented as a continuous function over the time of the run, then the aggregated participation rate is the area under this curve divided by the time of the run.
@@ -53,11 +54,12 @@ Associated analysis results can identify the root reason for workload imbalance 
 \input{sections/dataset_figs}
 
 Our workloads are varied in the flow data set, the amount of partitioning and parallelism, and the maximum iteration length. The following five data sets with different flow characteristics are used. \dave{Add citations to each dataset}
+\textcolor{red}{Jay: I only added cloverleaf3d reference, maybe other authors know citation of other data sets.}
 \begin{itemize}
   \item \emph{Tokamak}: a torus-shaped vector field from a magnetically confined fusion simulation. See Figure~\ref{fig:fusion}.
   \item \emph{Supernova}: a vector field derived from the magnetic field during a supernova. See Figure~\ref{fig:astro}.
   \item \emph{Hydraulics}: a thermal hydraulics simulation of a box with two inlets and one outlet. See Figure~\ref{fig:fishtank}.
-  \item \emph{CloverLeaf3D}: a hydrodynamics simulation of directional energy confined in a box. See Figure~\ref{fig:cloverleaf}.
+  \item \emph{CloverLeaf3D}: a hydrodynamics simulation of directional energy confined in a box\footnote{\url{https://uk-mac.github.io/CloverLeaf3D/}}. See Figure~\ref{fig:cloverleaf}.
   \item \emph{Synthetic}: a perfectly cylindrical flow around a central axis. See Figure~\ref{fig:syn}.
 \end{itemize}
 
