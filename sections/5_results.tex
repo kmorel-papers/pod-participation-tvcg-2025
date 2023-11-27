@@ -14,10 +14,11 @@
 
 % Sec D statistics for all particles when they are terminated
 
-Experimental results are divided into four sections.
-\S~\ref{sec:expresults:exectime} presents the overall execution time of particle advection algorithm on evaluated data sets. 
-\S~\ref{sec:expresults:rank} analyzes evaluation results based on the rank centric model. 
-\S~\ref{sec:expresults:slowparticle} details behaviors of long-running particles for the evaluated data sets. \S~\ref{sec:expresults:allparticles} summarize statistics of all terminated particles.
+Experimental results are divided into four sections:
+\S\ref{sec:expresults:exectime} considers overall execution time and weak scalability,
+\S\ref{sec:expresults:rank} and \S\ref{sec:expresults:slowparticle} 
+analyze performance based on rank participation and particle movement, respectively, and
+\S\ref{sec:expresults:allparticles} analyzes termination behavior.
 %\dave{Make the section referencing consistent.}
 %Jay, all section and subsection uses \S now
 
@@ -27,31 +28,40 @@ Experimental results are divided into four sections.
 \begin{figure*}[ht]
 \centering
 \includegraphics[width=181mm]{./figs/ScaleEfficiency/all_exec_eff_time.pdf}
-\caption{The scaling behavior of POD particle advection over increasing parallel size.
-The first row of figures shows the execution time of the particle advection filter for all evaluated datasets with different numbers of ranks. The $x$ axis uses log scale with base of $2$, the $y$ axis uses log scale with based of $10$.
-The second row of figures shows the weak scaling efficiency as the number of ranks increases. 
+\caption{POD particle advection as parallelism increases, organized by data set.
+The top row shows the execution time of the particle advection algorithm,
+while the bottom row shows weak scalability.
+The X-Axis for all sub-figures is the number of ranks ($log_2$ scale).
+The Y-Axis for the top row is execution time ($log_{10}$ scale) and for the bottom row is efficiency relative
+to the $8$-rank case.
 }
 \label{fig:results:scale}
 \end{figure*}
 
-The execution times of the evaluated data sets over an increasing number of ranks are summarized in Figure~\ref{fig:results:scale}.
-The first row in Figure~\ref{fig:results:scale} shows the total execution time for a weak scaling run on each of the five data sets. 
-As described in the experimental setup (\S \ref{subsec:exp_setup}), we maintain a fixed count of $5000$ seeds per data block. There are $25$ configurations ($5$ ranks times $5$ advection steps) for experiments with each data set. 
+Our experiments' execution times are summarized in Figure~\ref{fig:results:scale}.
+The first row in Figure~\ref{fig:results:scale} shows the total execution time for a weak scaling run on each of the five data sets, with $25$ configurations 
+for each data set ($5$ ranks times $5$ advection steps).
+As described in the experimental setup (\S \ref{subsec:exp_setup}), we maintain a fixed count of $5000$ seeds per data block. 
 %the number of steps varies between $50$ and $2000$.
 %\ken{The number of advection steps is not explained well in Figure \ref{fig:results:scale}. Is it showing the information for 50 steps? 2000? Are the steps increasing with rank? Are the runtimes averaged over the 5 conditions?}
 % Jay, we added more explanations 
 We also assign one block per rank, so the total number of ranks and blocks is the same. 
-
-The weak scaling efficiency for each experiment is shown the second row in Figure~\ref{fig:results:scale}.
-The weak scaling efficiency for a run with $N$ ranks is defined as the ratio $T(N)/T(8)$. $T(8)$ is time to execute an experiment with $8$ ranks (the lowest level of concurrency in the experiment) and $T(N)$ is the time to execute an experiment with $N$ ranks.
-This is consistent with a unit-cost-based efficiency \cite{Moreland2015:ISC} using the 8-rank case as a base and recognizing that the problem size increases proportionally to the number of ranks.
-Perfect scaling gives an efficiency value of $1$ for all $N$.
-The weak scaling efficiency over all experiments significantly declines as the number of ranks increases, even for cases that are well suited for the POD algorithm (i.e. Tokamak and Synthetic).
-Additionally, in the second of \ref{fig:results:scale}, for a fixed number of ranks, the value of the advection step tends to have a negative relationship with the efficiency value. For example, the purple color line (advection step is $2000$) tends to stay at the bottom position among all lines. The phenomenon indicates that when fixing the number of ranks, the efficiency drops as the number of advection steps grows and is
-particularly pronounced in the Supernova and the CloverLeaf3D data sets.
+%
+The weak scaling efficiency for each experiment is shown in the second row of Figure~\ref{fig:results:scale}.
+We use the runtime with $8$ ranks (the lowest level of concurrency in our experiments) as the baseline, i.e.,
+if $T(N)$ is the runtime with $N$ ranks, then the weak scaling efficiency for $N$ is $T(N)/T(8)$.
+This is consistent with a unit-cost-based efficiency~\cite{Moreland2015:ISC} using the 8-rank case as a base and recognizing that the problem size increases proportionally to the number of ranks.
+For this formulation, perfect scaling would have an efficiency value of $1$ for all numbers of ranks.
+That said, for our experiments, the weak scaling efficiency significantly declines as the number of ranks increases, even for cases that are well suited for the POD algorithm (i.e. Tokamak and Synthetic).
+Additionally, the bottom half of Figure~\ref{fig:results:scale}
+shows that increasing the number of advection steps results in decreased efficiency.
+In particular, the yellow, green, and purple lines ($500$, $1000$, and $2000$ advection steps) have the worst
+efficiency, in particular with the Supernova and the CloverLeaf3D data sets.
+%indicates that when fixing the number of ranks, the efficiency drops as the number of advection steps grows and is
 
 %\ken{I don't see how Figure \ref{fig:results:scale} justifies this second conclusion about number of advection steps.}
-% Jay, the purple colored line is at the bottom position of all lines, which might support this conclusion, we added more sentences to explain this 
+ %Jay, the purple colored line is at the bottom position of all lines, which might support this conclusion, we added more sentences to explain this 
+%\hank{I improved the language above, but I am uncommenting Ken's comment since I don't think 
 
 \subsection{Rank participation}
 \label{sec:expresults:rank}
