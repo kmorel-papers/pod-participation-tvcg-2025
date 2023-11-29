@@ -93,13 +93,12 @@ An overview of the block configuration is given in Table \ref{tab:block-layout}.
 \end{table}
 
 Particles are traced using five different maximum iterations: $50$, $100$, $500$, $1000$, and $2000$ steps.
-Overall we test ($5$ data sets $\times 5$ levels of parallelism $\times 5$ different advection steps) = $125$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use short iterations such as $50$ whereas streamline is more likely to use longeriterations such as $2000$. For the implementation, we use the particle advection in VTK-m~\cite{Pugmire2018}, which supports different types of single-core and multi-core backends.
-
-%with the serial device adapter (i.e., each MPI process uses a single core) to eliminate shared-memory architectural differences.
+Overall we test ($5$ data sets $\times 5$ levels of parallelism $\times 5$ different advection steps) = $125$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use short iterations such as $50$ whereas streamline is more likely to use longer iterations such as $2000$. For the implementation, we use the particle advection in VTK-m~\cite{Pugmire2018}, which supports different types of single-core and multi-core backends.
+The focus of this paper is to identify the underlying causes of workload imbalance in the POD particle advection algorithm. To simplify our analysis, we use the serial backend (i.e., each MPI process uses a single CPU core) in our experiments to eliminate effects caused by shared-memory architecture. This configuration represents a reasonable best possible case; the use of GPUs introduces additional costs that compound the underlying performance issues.
 
 The runs were performed on the Summit supercomputer at the Oak Ridge National Laboratory~\cite{summit}.
 Summit is a 200 PetaFLOPS supercomputer that consists of 4608 nodes. Each node contains two 22-core IBM Power9 CPUs and six NVIDIA Tesla V100 GPUs, and a Mellanox EDR 100G InfiniBand network~\cite{Vazhkudai2018}.
-\dave{Add text from EGPGV paper on why we are running in serial on Summit. }
+
 
 \subsection{Analysis data collection}
 \label{subsec:exp_data_collection}

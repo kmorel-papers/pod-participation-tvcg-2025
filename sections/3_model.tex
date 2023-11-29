@@ -60,7 +60,7 @@ The definition of terms for a particular rank $r$ at the $i^{th}$ round are desc
     
     \item $BO_r^{i}$  denotes ``begin overhead'', the overhead required to initialize a worklet with a batch of particles. This overhead includes the time to select active particles and create the necessary data structures within the worklet for particle advection. (Line~\ref{pvalgo:BO1}).
     
-    \item $A_{r}^i$ denotes the time to advect a batch of particles until they terminate or leave the data block during round $i$. As described above in \S~\ref{subsec:model:algorithm}, for particles leaving the data block, the step size is reduced to place the particle within epsilon of the block boundary, and then an Euler step is taken to push it outside the data block (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}). \dave{Are we consistent on small steps being part of Ar or EO?}
+    \item $A_{r}^i$ denotes the time to advect a batch of particles until they terminate or leave the data block during round $i$. As described above in \S~\ref{subsec:model:algorithm}, for particles leaving the data block, the step size is reduced to place the particle within epsilon of the block boundary, and then an Euler step is taken to push it outside the data block (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
     
     \item $EO_r^{i}$ denotes ``end overhead'', the overhead required to determine the status of each particle (i.e., determining the particles that leave the block and those that terminate) and clearing the ActiveQueue (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}).
     

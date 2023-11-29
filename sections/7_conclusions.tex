@@ -2,17 +2,26 @@
 \section{Conclusions}
 \label{sec:con_future}
 
-\dave{Need to strengthen the message here. Provide some big picture views.}
-Although numerous methods for particle advection have been explored, the POD algorithm stands out as a widely adopted technique. It continues to serve as a default approach in production tools such as ParaView and VisIt, and is also frequently chosen in \emph{in situ} visualization settings.
-This paper uses rank participation to identify the scaling issue of asynchronous POD particle advection caused by poor load balance.
-Experimental results show two factors that can contribute to the long execution of particles.
-The first factor is the accumulated group size for the targeted particle during its execution.
-The second factor is the cost of transferring particles from adjacent data blocks.
-These factors are exacerbated when particles ping-pong between a small number of block.
+Particle advection is one of several foundational visualization algorithms and core to the analysis of flows that are present in many scientific simulations.
+The difficulty in efficiently parallelism is well-known and an active area of research.
+In this paper, we have presented new results that shed light on the underlying causes of poor performance and provide guidance for further research in addressing these issues.
+Our results are derived from a large set of runs on the Summit supercomputer. We varied the runs over three different axes: level of parallelism; data set to capture a wide range of flow characteristics; and number of advection steps to capture a range of particle advection analysis tasks.
 
-\S \ref{discus:potential_solutions} outlines potential solutions aimed at mitigating the long running particles in asynchronous POD.
-Based of this information, our future work includes investigating a general approach to assign blocks among different ranks based on the content of the data to decrease its load imbalance.
-We also plan on improving the asynchronous MPI protocol, such as using a dedicated thread for receiving the message in experiments, to decrease the communication wait times when incoming messages are stalled by ranks busy processing large groups.
+Our analysis of these results are derived from the two models in \S\ref{sec:model} that consider the problem from a rank- and particle-centric perspective.  From the rank-centric perspective, we introduced two metrics that quantify the workload imbalance as it evolves over the course of algorithm execution.
+These metrics highlight the poor efficiency of the POD algorithm, even for use cases that are ideal (i.e., the fusion and synthetic data sets).
+From the particle-centric analysis, we have shown that the overheads associated with particle communication (not the communication itself) is the source of decreased performance. Further, the size of these groups of particles that are processed together in batches can also have a tremendous impact on scalability. These effects become more pronounced when particles ping-pong between a set of blocks.
+
+In \S \ref{discus:potential_solutions} we discuss directions for further research to address the performance issues associated with long-running particles and provide some initial evidence of the fruitfulness of these approaches. One approach is block duplication so that the advection of particles, and more importantly, the overheads associated with particle movement, can be amortized over more processors. Another approach is to address the ping ponging problem by either termination of such particles (albeit at the risk of introducing errors to flow analysis) or identifying blocks where this occurs and merging them together -- effectively removing the overheads associated with particle movement.
+
+In the future we plan to extend our preliminary findings in \S \ref{discus:potential_solutions} and to refine our rank and particle-centric models for GPU-enabled particle advection algorithms.
+
+
+
+
+
+%Although numerous methods for particle advection have been explored, the POD algorithm stands out as a widely adopted technique. It continues to serve as a default approach in production tools such as ParaView and VisIt, and is also frequently chosen in \emph{in situ} visualization settings. This paper uses rank participation to identify the scaling issue of asynchronous POD particle advection caused by poor load balance. Experimental results show two factors that can contribute to the long execution of particles. The first factor is the accumulated group size for the targeted particle during its execution. The second factor is the cost of transferring particles from adjacent data blocks. These factors are exacerbated when particles ping-pong between a small number of block.
+
+%\S \ref{discus:potential_solutions} outlines potential solutions aimed at mitigating the long running particles in asynchronous POD. Based of this information, our future work includes investigating a general approach to assign blocks among different ranks based on the content of the data to decrease its load imbalance. We also plan on improving the asynchronous MPI protocol, such as using a dedicated thread for receiving the message in experiments, to decrease the communication wait times when incoming messages are stalled by ranks busy processing large groups.
 
 %This paper provides a systematic measurement and analysis of the rank participation of the POD particle advection algorithm across a number of data sets, seeding volumes and particle durations.
 %Our experiments utilize a simple but practical setup that enables us to study some fundamentals of algorithm performance. Our minimalist setup avoids performance challenges due to network contention, GPU transfer times, and a large number of ranks.  The performance of POD  will only decrease at larger scales. As such, this can be viewed as a metric that provides a best case scenario for the algorithm.
