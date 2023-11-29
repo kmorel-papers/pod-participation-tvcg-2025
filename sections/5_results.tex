@@ -389,7 +389,7 @@ This requires iterating over all particles, which leads to this overhead being s
 \subfigure{
 \includegraphics[height=35mm]{./figs/Clover-pingpong}
 }
-\caption{Examples of a particle that ping pongs in the Supernova (left figure) and Cloverleaf3D (right figure) dataset. The long running particles are trapped into a vortex crossing two adjacent data blocks.}
+\caption{Examples of particles that ping pong in the Supernova (left) and Cloverleaf3D (right) dataset. The long running particles are trapped into a vortex crossing two adjacent data blocks.}
 \label{fig:example_pingpong}
 \end{figure}
 
@@ -406,14 +406,17 @@ which is consistent with Table~\ref{tab:long_particle}.
 For the CloverLeaf3D dataset, the long particle spends most of its time back
 and forth between the ``green'' and ``yellow'' MPI ranks.
 %
-We refer to particles that repeatedly pass back and forth between two adjacent MPI ranks as ``ping pong particles''.
+We refer to particles that repeatedly pass back and forth between two adjacent MPI ranks as ``ping pong particles.''
 
 %
 For the Tokamak and Synthetic datasets, although the particle travels in a loop, there are more than two MPI ranks involved along the particle advection path.
 %
 For the Supernova and CloverLeaf3D datasets, the stage where the particle circulates between ranks takes more than half of the total execution time.
 Particles exhibiting this behavior are shown in Figure~\ref {fig:example_pingpong}. In particular, a vortex exists in each dataset that is near a block boundary that results in particle circulation between the two blocks.
-We use the ``\textbf{ping pong effect}'' to represent the effect that a large number of ping pong particles are trapping in a vortex and take a comparatively long time to complete their advection step in this paper. We provide a more detailed analysis and explore methods to alleviate ping pong effects caused by ping pong particles later in \S~\ref{discus:pingpong}.
+We use the term ``ping pong effect'' to describe that a large number of ping pong particles are circulating in a vortex that spans MPI
+ranks and thus take a comparatively long time to complete their advection step. 
+\S~\ref{discus:pingpong} provides a more detailed analysis of ping pong effects, as well as considering approaches to improve execution
+time.
 %\dave{Add the overhead stuff from above here.}
 %
 %\hank{I am unhappy with this.  More quantification.  Also quantification of End Overhead.}
