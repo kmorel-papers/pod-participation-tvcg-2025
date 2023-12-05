@@ -198,7 +198,7 @@ indicating that these particles are bouncing between
 MPI ranks.
 %
 \S~\ref{subsec:pingpong} analyzes the reason,  and describes a phenomenon we refer to as ``\textbf{ping pong particles}.'' 
-\textcolor{red}{Jay: it seems that ``ping pongs'' is often used as a verb, I try to use ``ping pong particles'' through whole paper to keep consistent}
+%\textcolor{red}{Jay: it seems that ``ping pongs'' is often used as a verb, I try to use ``ping pong particles'' through whole paper to keep consistent}
 
 
 
@@ -380,6 +380,10 @@ The End Overhead stage updates particle status and collect statistics, such as t
 This requires iterating over all particles, which leads to this overhead being significant. Further, large group sizes correlate with large End Overhead burdens. 
 %Moreover, the larger value of $N_p$ value will further increase the End overhead since this overhead happens each time during the particle advection on a new rank.
 
+Text to add:
+Lots of overhead array resizing. repartitioning particles into different lists for termination and communication.
+Takeaway: communication is not the problem, it's all of the overheads associated with getting particles to go where they should go.
+
 \begin{figure}[ht]
 \centering
 \subfigure{
@@ -518,15 +522,15 @@ The values for each variable in Equation~\ref{model:eq2} are shown as a percenta
 \caption{Statistics on particle termination for experiments with $128$ ranks and $2000$ advection steps, arranged
 in a 5x5 configuration where columns correspond to
 datasets and rows correspond to measurements.
-Each sub-figure is a bar plot, with each bar corresponding
+Each subfigure is a bar plot, with each bar corresponding
 to a particle and with a sampling rate of 1:100 over all
 particles.
 The particles are arranged along the X-Axis
 according to their accumulated group size.
 Regarding accumulated group size, 
-if particle P's advection step on the $i^{th}$
-MPI rank it visits is as part of a group of size
-GS(P, i), then P's accumulated group size is $\sum_i GS(P, i)$.
+if particle $P$'s advection step on the $i^{th}$
+MPI rank is as part of a group of size
+$GS(P, i)$, then $P$'s accumulated group size is $\sum_i GS(P, i)$.
 %
 The rows correspond to alive time (a), accumulated
 communication and wait time (b), accumulated advection time (c),

@@ -2,18 +2,17 @@
 
 Particle advection is a foundational algorithm for the visualization and analysis of flow fields.
 Particle advection in fluid flow visualization starts with a vector field representing the velocity of a fluid and traces the trajectories that massless particles would take if carried by this fluid.
-These trajectories can be used directly to represent the flow as streamlines, but they also form the basis of numerous other flow visualization algorithms including stream surfaces \cite{Hultquist1992,Wijk1993}, Lagrangian coherent surfaces \cite{Guo2016}, and Poincar\'{e} plots \cite{Loeffelmann1998,Sanderson2010}.
+These trajectories can be used directly to represent the flow as streamlines, but they also form the basis of numerous other flow visualization algorithms, including stream surfaces \cite{Hultquist1992,Wijk1993}, Lagrangian coherent surfaces \cite{Guo2016}, and Poincar\'{e} plots \cite{Loeffelmann1998,Sanderson2010}.
 
 Tracing particles can be computationally expensive, and although the trajectories of particles are independent of each other, efficient parallel processing of trajectory computations can be difficult.
-The most common approach to parallel particle advection over distributed memory ranks (such as in an MPI job \cite{MPI}) is \emph{Parallelize over Data} (POD), which assigns a partition of the flow field
-(a ``block'') to each compute rank and pushes trajectory computation to the rank containing the particle's position.
+The most common approach to parallel particle advection over distributed memory ranks (such as in an MPI job \cite{MPI}) is \emph{Parallelize over Data} (POD), which assigns a partition of the flow field (a ``block'') to each compute rank and pushes trajectory computation to the rank containing the particle's position.
 POD is popular because it simplifies the data distribution and execution of the algorithm, and it also minimizes data movement, which is particularly crucial for \emph{in situ} visualization \cite{Sane2021}.
-POD also matches the data distribution model commonly used by data parallel software frameworks for scientific visualization \cite{Moreland2013:TVCG}. Therefore, POD is the default algorithm used by scalable visualization tools such as ParaView \cite{ParaView}, VisIt \cite{VisIt} and Ascent~\cite{larsen2022ascent}.
+POD also matches the data distribution model commonly used by data parallel software frameworks for scientific visualization \cite{Moreland2013:TVCG}. Therefore, POD is the default algorithm used by scalable visualization tools such as ParaView \cite{ParaView}, VisIt \cite{VisIt}, and Ascent~\cite{larsen2022ascent}.
 
 Although straightforward to implement and sometimes efficient, POD can become slow when algorithm configurations or data sets lead to unbalanced particle advection workloads.
 The fundamental problem with POD is that the division of work is dictated by the structure of the velocity field rather than the amount of computation to be done, and thus work becomes unbalanced when particles distribute themselves unevenly to velocity field blocks.
 This can occur for a variety of reasons, including the following.
-First, seed placement in a small region of the overall volume will limit the number of ranks that can participate in performing work. Additional ranks will only get work to do as the seeds propagate through the volume. This is of course dependent on the nature of the velocity field and some ranks may see little or no work.
+First, seed placement in a small region of the overall volume will limit the number of ranks that can participate in performing work. Additional ranks will only get work as the seeds propagate through the volume. This is of course dependent on the nature of the velocity field and some ranks may see little or no work.
 Second, if the velocity field contains one or more sinks, the particles will be attracted to these data blocks, and hence ranks that contain these features.
 Even if the initial seed locations are distributed throughout the entire volume, the particles, and hence the work to advect them, become concentrated by the ranks with sink features that collect them.
 %Even if the initial seed locations are distributed throughout the entire volume, the seeds, and hence the work, will be performed by the ranks that contain the features in the velocity field.
@@ -24,8 +23,9 @@ Even if the initial seed locations are distributed throughout the entire volume,
 %One well-known scenario for poor performance is when particles are all seeded within a small region of the overall volume, limiting the compute ranks that can perform advection steps. Other compute ranks can only become involved in the calculation if the particles advect for long enough durations that they move into their blocks. The flip side of this scenario is where particles are initially seeded within a large region of the overall  volume, but the nature of the vector field moves the particles to all be in the same, small subset of the blocks. In this scenario, the execution starts off engaging many compute ranks, but the number engaged drops as particles dvect for longer and longer durations. This happens in practice with sinks in the flow field.
 
 In this paper, we present new results that shed important light on the underlying causes of imbalance and decreased performance for distributed memory particle advection.
-We designed a set of experiments to explore the performance of this algorithm across a diverse set of workloads. Further, we instrumented the code to collect a variety of timings, counters, and statistics to quantify the algorithmic behavior across these differing workloads.
-We use the experimental data to perform analysis from two different perspectives: rank- and particle-centric. The rank-centric analysis provides insight from the perspective of each MPI rank while the particle-centric analysis provides insight from the perspective of each particle being advected.
+We design a set of experiments to explore the performance of this algorithm across a diverse set of workloads.
+Further, we instrument the code to collect a variety of timings, counters, and statistics to quantify the algorithmic behavior across these differing workloads.
+We use the experimental data to perform analysis from two different perspectives: rank- and particle-centric. The rank-centric analysis provides insight from the perspective of each MPI rank, while the particle-centric analysis provides insight from the perspective of each particle being advected.
 These two perspectives provide critical insight into different components of algorithmic performance and taken together provide a clear map for future research directions.
 
 
@@ -45,9 +45,9 @@ and load balance optimization strategies~\cite{zhang2018dynamic,xu2022reinforcem
 The contributions of this paper are described below.
 Based on our rank-centric analysis, we introduce a novel metric called \emph{rank participation} to effectively quantify the evolving workload imbalances of particle advection over time. This metric serves as an efficient tool for measuring the degree of associated imbalance between different workloads on the same dataset as well as among different datasets. We additionally introduce the concept of \emph{aggregated rank participation} to facilitate the comparison of workload imbalances across diverse datasets and their associated settings.
 The challenges of the POD algorithm at scale are well known~\cite{EuroVisSTAR2023}.
-In using these metrics we find that the POD algorithm can be efficient for some select cases, but that the participation rates are much worse than expected for the majority of the configurations in our experiments.
+In using these metrics, we find that the POD algorithm can be efficient for some select cases, but that the participation rates are much worse than expected for the majority of the configurations in our experiments.
 
-Using a combination of the rank- and particle-centric analysis, we identified two primary factors that lead to decreased performance, which to the best of our understanding have not been described in the literature.
+Using a combination of the rank- and particle-centric analysis, we identify two primary factors that lead to decreased performance, which to the best of our understanding have not been described in the literature.
 First, the number of particles that are processed together in a group on a given rank can cause a significant increase in the overall execution time.
 Second, the overhead (not the communication itself) of transferring particles between processes grows unexpectedly and has a dramatic impact on the overall execution time.
 
@@ -71,7 +71,7 @@ Second, the overhead (not the communication itself) of transferring particles be
 %\item \dave{Contribution of particle transfer overhead needs to be discussed.}
 %\end{enumerate}
 
-The rest of the paper is organized as follows. \S~\ref{sec:related-work} discusses the background and related work. \S~\ref{sec:model} describes the particle advection algorithm and models for both a rank- and particle-centric perspectives.
+The rest of the paper is organized as follows. \S~\ref{sec:related-work} discusses the background and related work. \S~\ref{sec:model} describes the particle advection algorithm and models from both the rank- and particle-centric perspectives.
 \S~\ref{sec:exp_overview} describes the experiments performed and  \S~\ref{sec:expresults} provides a detailed evaluation of the results.
 In \S~\ref{sec:discussion}, we discuss the implications of our findings and describe approaches for alleviating their effects.
 Finally, we provide a summary and concluding thoughts in \S~\ref{sec:con_future}.

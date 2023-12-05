@@ -55,10 +55,10 @@ Associated analysis results can identify the root reason for workload imbalance 
 
 Our workloads are varied in the flow data set, the amount of partitioning and parallelism, and the maximum iteration length. The following five data sets with different flow characteristics are used. 
 \begin{itemize}
-  \item \emph{Tokamak}: a torus-shaped vector field from a magnetically confined fusion simulation~\cite{sovinec2004nonlinear}. See Figure~\ref{fig:fusion}.
-  \item \emph{Supernova}: a vector field derived from the magnetic field during a supernova~\cite{Endeve_2010}. See Figure~\ref{fig:astro}.
-  \item \emph{Hydraulics}: a thermal hydraulics simulation of a box with two inlets and one outlet~\cite{fischer2008petascale}. See Figure~\ref{fig:fishtank}.
-  \item \emph{CloverLeaf3D}: a hydrodynamics simulation of directional energy confined in a box~\cite{cloverleaf}.  See Figure~\ref{fig:cloverleaf}.
+  \item \emph{Tokamak}: a torus-shaped vector field from a magnetically confined fusion simulation using the NIMROD code~\cite{sovinec2004nonlinear}. See Figure~\ref{fig:fusion}.
+  \item \emph{Supernova}: a vector field derived from the magnetic field during a supernova simulation using the GenASiS code~\cite{Endeve_2010}. See Figure~\ref{fig:astro}.
+  \item \emph{Hydraulics}: a thermal hydraulics simulation of a box with two inlets and one outlet using the NEK5000 code~\cite{fischer2008petascale}. See Figure~\ref{fig:fishtank}.
+  \item \emph{CloverLeaf3D}: a hydrodynamics simulation of directional energy confined in a box using the CloverLeaf3D code~\cite{cloverleaf}.  See Figure~\ref{fig:cloverleaf}.
   \item \emph{Synthetic}: a perfectly cylindrical flow around a central axis. See Figure~\ref{fig:syn}.
 \end{itemize}
 
@@ -94,7 +94,7 @@ An overview of the block configuration is given in Table \ref{tab:block-layout}.
 
 Particles are traced using five different maximum iterations: $50$, $100$, $500$, $1000$, and $2000$ steps.
 Overall we test ($5$ data sets $\times 5$ levels of parallelism $\times 5$ different advection steps) = $125$ total configurations. These configurations cover the different use cases for flow visualization; for example, FTLE may use short iterations such as $50$ whereas streamline is more likely to use longer iterations such as $2000$. For the implementation, we use the particle advection in VTK-m~\cite{Pugmire2018}, which supports different types of single-core and multi-core backends.
-The focus of this paper is to identify the underlying causes of workload imbalance in the POD particle advection algorithm. To simplify our analysis, we use the serial backend (i.e., each MPI process uses a single CPU core) in our experiments to eliminate effects caused by shared-memory architecture. This configuration represents a reasonable best possible case; the use of GPUs introduces additional costs that compound the underlying performance issues.
+The focus of this paper is to identify the underlying causes of workload imbalance in the POD particle advection algorithm. To simplify our analysis, we use the serial backend (i.e., each MPI process uses a single CPU core) in our experiments to eliminate effects caused by shared-memory architecture. This configuration represents a reasonable best possible case; the use of GPUs may introduces additional costs that compound the underlying performance issues~\cite{Childs2014}.
 
 The runs were performed on the Summit supercomputer at the Oak Ridge National Laboratory~\cite{summit}.
 Summit is a 200 PetaFLOPS supercomputer that consists of 4608 nodes. Each node contains two 22-core IBM Power9 CPUs and six NVIDIA Tesla V100 GPUs, and a Mellanox EDR 100G InfiniBand network~\cite{Vazhkudai2018}.

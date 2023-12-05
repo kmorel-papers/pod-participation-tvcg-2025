@@ -98,11 +98,11 @@ Particle advection is one of the foundational algorithms for visualization and a
 Achieving efficient performance with large data in a distributed memory setting is notoriously difficult.
 Because of its simplicity and minimized movement of large vector field data, the \emph{Parallelize over Data} (POD) algorithm has become a de facto standard.
 In spite of its simplicity and ubiquitous usage, the scaling issues with the POD algorithm are known and have been described throughout the literature.
-In this paper, we describe a set of in-depth analyses of the POD algorithm that new shed light on the underlying causes for poor performance of this algorithm.
+In this paper, we describe a set of in-depth analyses of the POD algorithm that shed new light on the underlying causes for the poor performance of this algorithm.
 We designed a series of representative workloads to study the performance of the POD algorithm and executed them on a supercomputer while collecting timing and statistical data for analysis.
-We then performed a two-fold set of analyses: a rank-centric analysis from the perspective of individual parallel processes; and a particle-centric analysis from the perspective of the particles that are being advected.
+We then performed a two-fold set of analyses: a rank-centric analysis from the perspective of individual parallel processes and a particle-centric analysis from the perspective of the particles that are being advected.
 From our rank-centric analysis, we introduce two novel metrics for measuring the overall efficiency over the course of a workload run.
-Using particle-centric analysis, we were able to identify that the overheads associated with particle movement between processes (not the communication itself) have a dramatic impact on the overall execution time.
+Using particle-centric analysis, we identify that the overheads associated with particle movement between processes (not the communication itself) have a dramatic impact on the overall execution time.
 Our findings shed important light on the underlying causes of poor performance and offer directions for future research to address these limitations.
 
 
