@@ -17,7 +17,8 @@
 Experimental results are divided into four sections:
 \S\ref{sec:expresults:exectime} considers overall execution time and weak scalability,
 \S\ref{sec:expresults:rank} and \S\ref{sec:expresults:slowparticle} 
-analyze performance based on rank participation and particle movement, respectively, and
+analyze performance based on the rank participation and the particle-centric model,
+respectively, and
 \S\ref{sec:expresults:allparticles} analyzes termination behavior.
 %\dave{Make the section referencing consistent.}
 %Jay, all section and subsection uses \S now
@@ -50,9 +51,9 @@ We also assign one block per rank, so the total number of ranks and blocks is th
 The weak scaling efficiency for each experiment is shown in the second row of Figure~\ref{fig:results:scale}.
 We use the runtime with $8$ ranks (the lowest level of concurrency in our experiments) as the baseline, i.e.,
 if $T(N)$ is the runtime with $N$ ranks, then the weak scaling efficiency for $N$ is $T(N)/T(8)$.
-This is consistent with a unit-cost-based efficiency~\cite{Moreland2015:ISC} using the 8-rank case as a base and recognizing that the problem size increases proportionally to the number of ranks.
+This is consistent with a unit-cost-based efficiency~\cite{Moreland2015:ISC} using 8 ranks as a base case and recognizing that the problem size increases proportionally to the number of ranks.
 For this formulation, perfect scaling would have an efficiency value of $1$ for all numbers of ranks.
-That said, for our experiments, the weak scaling efficiency significantly declines as the number of ranks increases, even for cases that are well suited for the POD algorithm (i.e. Tokamak and Synthetic).
+That said, for our experiments, the weak scaling efficiency significantly declines as the number of ranks increases, even for cases that are well suited for the POD algorithm (i.e., Tokamak and Synthetic).
 Additionally, the bottom half of Figure~\ref{fig:results:scale}
 shows that increasing the number of advection steps results in decreased efficiency.
 In particular, the yellow, green, and purple lines ($500$, $1000$, and $2000$ advection steps) have the worst
@@ -150,7 +151,7 @@ Specifically, the Tokamak and the Synthetic data have high average rank particip
 
 % TODO, summarize information that needs to be solved by slowest particle analysis, why long execution, why time variation
 
-\subsection{Slowest particle analysis}
+\subsection{Particle-centric model}
 \label{sec:expresults:slowparticle}
 \input{sections/percentage_table}
 As illustrated in the particle centric model (\S\ref{subsec:model:particle}), the overall execution time for the particle advection algorithm is only as fast as the slowest
