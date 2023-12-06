@@ -12,11 +12,9 @@ Each viewpoint provides different types of insights into the nature of the probl
 
 \input{sections/algorithm}
 
-\setlength{\fboxsep}{1pt}
-
 Algorithm~\ref{pvalgo} contains the pseudocode for performing parallel particle advection used in this paper.
 It uses the parallelize over data (POD) scheme where the data blocks are spatially partitioned across a set of processes. Each rank performs the advection for each particle that passes through the block it is assigned. 
-During \colorbox{introColor}{initialization}, each rank assigns the particles contained in the local block to a variable called ActiveQueue (Line~\ref{pvalgo:I1}) and then a global count of the number of particles across all processes is computed (Line~\ref{pvalgo:I2}).
+During \Icolor{initialization}, each rank assigns the particles contained in the local block to a variable called ActiveQueue (Line~\ref{pvalgo:I1}) and then a global count of the number of particles across all processes is computed (Line~\ref{pvalgo:I2}).
 
 Following initialization, the algorithm executes a while loop until all of the particles terminate or exit the global bounds of the data. The while loop consists of two phases: computation and communication.
 %
@@ -24,20 +22,20 @@ Following initialization, the algorithm executes a while loop until all of the p
 %
 
 The computation phase is performed if the rank has any work.
-If the ActiveQueue is not empty, a VTK-m worklet is initialized with the set of particles (Line~\ref{pvalgo:BO1}).
-\ken{This is the first time that VTK-m or worklets have been mentioned, which could be confusing to those not familiar with VTK-m. I know our implementation is in VTK-m, but should we treat the implementation as representative of a general particle advection algorithm? Would it make sense to use kernel instead of worklet?}
-Execution of the worklet will advance each particle by solving the differential equation using a Runge-Kutta 4 (RK4) solver~\cite{NumericalRecipesInC} to compute the path (Line~\ref{pvalgo:A1}).
-Each particle is advected until a termination criterion is met (i.e., the maximum number of iterations, or the particle enters a zero-velocity region-- a sink), or it exits the spatial domain of the data block.
+If the ActiveQueue is not empty, a particle advection kernel is \BOcolor{readied} with the set of particles (Line~\ref{pvalgo:BO1}).
+Execution of the kernel will advance each particle by solving the differential equation using a Runge-Kutta 4 (RK4) solver~\cite{NumericalRecipesInC} to compute the path (Line~\ref{pvalgo:A1}).
+Each particle is \Acolor{advected} until a termination criterion is met (i.e., the maximum number of iterations, or the particle enters a zero-velocity region-- a sink), or it exits the spatial domain of the data block.
 In the code, when a particle is advected towards the boundary of a block, the RK4 method will fail because not all of the samples for the specified step size can be computed.
-For each particle near the boundary, a binary search algorithm is used to reduce the step size to within epsilon of the block boundary. Then a small Euler step is taken to push the particles in $P_{out}$ into the neighboring block (Lines~\ref{pvalgo:A2}-~\ref{pvalgo:A4})
-Next, the particles exiting the block, $P_{out}$, and the number of terminations are extracted from the advection Result (Lines~\ref{pvalgo:EO1},~\ref{pvalgo:EO2}) and the ActiveQueue is cleared (Line~\ref{pvalgo:EO3}).
+For each particle near the boundary, a binary search algorithm is used to reduce the step size to within epsilon of the block boundary. Then a small Euler step is taken to push the particles in $P_{out}$ into the neighboring block (Lines~\ref{pvalgo:A2}-~\ref{pvalgo:A4}).
+\ken{As I recall, the discussion of the boundary backoff was added to the paper because we thought it was a major source of overhead from ping pong particles. After more inspection, we found this to be not the case. Should we just remove all discussion of this boundary backoff? It seems weird to introduce readers to something they normally wouldn't think about only to tell them that it doesn't matter.}
+Next, at the \EOcolor{end} of advection, the particles exiting the block, $P_{out}$, and the number of terminations are extracted from the advection Result (Lines~\ref{pvalgo:EO1},~\ref{pvalgo:EO2}) and the ActiveQueue is cleared (Line~\ref{pvalgo:EO3}).
 
 
-Following computation, the communication phase is performed using asynchronous message passing with MPI~\cite{mpi40}.
+Following computation, the \CWcolor{communication} phase is performed using asynchronous message passing with MPI~\cite{mpi40}.
 The first step is to send particles in the $P_{out}$ queue to their destinations. The destination rank can be determined from the location of each particle in $P_{out}$. The particles being sent to each destination are bundled together and sent using the asynchronous \texttt{MPI\_Isend}  call (Line~\ref{pvalgo:C1}).
 The second step is to update the global counter for the locally terminated particles (Line~\ref{pvalgo:C2}).
 If $P_{out}$ is empty or $N_{term}$ is zero, then the operations are both no-ops.
-The third step (Line~\ref{pvalgo:C3}) is to receive any incoming particles that have been sent by other ranks. This is done using \texttt{MPI\_Iprobe} which will indicate if any messages have arrived from other ranks.
+The third step (Line~\ref{pvalgo:C3}) is to receive any incoming particles that have been sent by other ranks. This is done using \texttt{MPI\_Iprobe}, which will indicate if any messages have arrived from other ranks.
 If any messages have asynchronously arrived, the \texttt{MPI\_Irecv} call is used to receive them. These incoming particles are added to the ActiveQueue (Line~\ref{pvalgo:C4}) for processing during the next iteration of the loop.
 
 
@@ -53,22 +51,22 @@ Using the terminology in previous works~\cite{Peterka2011:IPDPS, Pugmire:HPV}, e
 In each round, a group of particles is advected and communicated between different ranks. For a specific rank $r$ that takes $N_r$ rounds to complete, the execution time, $T_r$ can be formulated as:
 
 \begin{equation} 
-T_r = I_{r}+ \sum\limits_{i=1}^{N_r} \left [ BO_r^{i}+A_{r}^i+EO_r^{i}  +C_{r}^i+W_{r}^i \right ] \\ 
+T_r = \Icolor{$I_{r}$}+ \sum\limits_{i=1}^{N_r} \left [ \BOcolor{$BO_r^{i}$}+\Acolor{$A_{r}^i$}+\EOcolor{$EO_r^{i}$}  +\CWcolor{$C_{r}^i+W_{r}^i$} \right ] \\ 
 \label{model:eq1}
 \end{equation}
 \noindent
 The definition of terms for a particular rank $r$ at the $i^{th}$ round are described below. For clarity, the line numbers specified below are in reference to those in  Algorithm~\ref{pvalgo}.
 \begin{itemize}
-    \item $I_r$ is the time for initialization. (Lines~\ref{pvalgo:I1}-~\ref{pvalgo:I2})
+    \item \Icolor{$I_{r}$} is the time for initialization. (Lines~\ref{pvalgo:I1}-~\ref{pvalgo:I2})
     
-    \item $BO_r^{i}$  denotes ``begin overhead'', the overhead required to initialize a worklet with a batch of particles. This overhead includes the time to select active particles and create the necessary data structures within the worklet for particle advection. (Line~\ref{pvalgo:BO1}).
+    \item \BOcolor{$BO_r^{i}$}  denotes ``begin overhead'', the overhead required to initialize a worklet with a batch of particles. This overhead includes the time to select active particles and create the necessary data structures within the kernel for particle advection. (Line~\ref{pvalgo:BO1}).
     
-    \item $A_{r}^i$ denotes the time to advect a batch of particles until they terminate or leave the data block during round $i$. As described above in \S~\ref{subsec:model:algorithm}, for particles leaving the data block, the step size is reduced to place the particle within epsilon of the block boundary, and then an Euler step is taken to push it outside the data block (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
+    \item \Acolor{$A_{r}^i$} denotes the time to advect a batch of particles until they terminate or leave the data block during round $i$. As described above in \S~\ref{subsec:model:algorithm}, for particles leaving the data block, the step size is reduced to place the particle within epsilon of the block boundary, and then an Euler step is taken to push it outside the data block (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
     
-    \item $EO_r^{i}$ denotes ``end overhead'', the overhead required to determine the status of each particle (i.e., determining the particles that leave the block and those that terminate) and clearing the ActiveQueue (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}).
+    \item \EOcolor{$EO_r^{i}$} denotes ``end overhead'', the overhead required to determine the status of each particle (i.e., determining the particles that leave the block and those that terminate) and clearing the ActiveQueue (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}).
     
-    \item $C_{r}^i$ represents the time to exchange particles and update the global counter. This includes serializing the particles into a message, sending it over the network and deserialization. (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C3}).
-    \item $W_{r}^i$ represents the time spent when a rank has no work to perform. When using asynchronous communication this term is difficult to compute so we merge $C_{r}^i$ and $W_{r}^i$ into a single term, $CW_{r}^i$ that captures the communication and wait time.
+    \item \CWcolor{$C_{r}^i$} represents the time to exchange particles and update the global counter. This includes serializing the particles into a message, sending it over the network and deserialization. (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C3}).
+    \item \CWcolor{$W_{r}^i$} represents the time spent when a rank has no work to perform. When using asynchronous communication this term is difficult to compute, so we merge \CWcolor{$C_{r}^i$} and \CWcolor{$W_{r}^i$} into a single term, \CWcolor{$CW_{r}^i$} that captures the communication and wait time.
 \end{itemize}
 
 %\dave{I wonder if this paragraph should be moved to the results section.}
@@ -127,17 +125,17 @@ However, it is hard to quantify the unbalanced workload using the rank-centric m
 As a particle is advected throughout a given dataset, it traverses through a sequence of blocks. Given a particle with index $p$ that travels through a total of $N_p$ blocks (i.e., $B_1$, \ldots , $B_{N_p}$), the execution time, $T_p$ can be formulated as:
 
 \begin{equation}
-T_p = I_{p}+ \sum\limits_{i=1}^{N_p} \left [ BO_p^{i}+A_{p}^i+EO_p^{i}  +C_{p}^i+W_{p}^i \right ]
+T_p = \Icolor{$I_{p}$}+ \sum\limits_{i=1}^{N_p} \left [ \BOcolor{$BO_p^{i}$}+\Acolor{$A_{p}^i$}+\EOcolor{$EO_p^{i}$}  +\CWcolor{$C_{p}^i+W_{p}^i$} \right ]
 \label{model:eq2}
 \end{equation}
 The terms in the particle centric model are similar to those of the rank centric model. As such we describe them with much less detail. Again, the line numbers refer to those in Algorithm~\ref{pvalgo}.
 
 \begin{itemize}
-    \item $I_p$ is the time for initialization of the group of particles where $p$ begins (Lines~\ref{pvalgo:I1}-~\ref{pvalgo:I2}).
-    \item $BO_p^{i}$ (Line~\ref{pvalgo:BO1}) and $EO_p^{i}$ (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}) represent the begin overhead and end overhead, respectively, of processing the group where particle $p$ is located when being processed in the $i^{th}$ block sequence.
-    \item $A_p^{i}$ represents the time for computing the paths for the particle group containing particle $p$ (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
-    \item $C_p^{i}$ represents the time for communicating particle $p$, along with any other particles in the group (Line~\ref{pvalgo:C1}.
-    \item $W_p^{i}$ represents the time waiting for the next rank to receive particle $p$. For example, when the receiver rank is occupied by another computation task, it can not start to receive the particle sent from other ranks, and particle $p$ needs to wait. As in the rank-centric model(\S~\ref{subsec:model:rank}),  asynchronous communication causes difficulty in separating the wait time from communication time, and so $C_p^{i}$ and $W_p^{i}$ are merged into a single term, $CW_p^{i}$ (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C4}) that captures the communication and wait time.
+    \item \Icolor{$I_p$} is the time for initialization of the group of particles where $p$ begins (Lines~\ref{pvalgo:I1}-~\ref{pvalgo:I2}).
+    \item \BOcolor{$BO_p^{i}$} (Line~\ref{pvalgo:BO1}) and \EOcolor{$EO_p^{i}$} (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}) represent the begin overhead and end overhead, respectively, of processing the group where particle $p$ is located when being processed in the $i^{th}$ block sequence.
+    \item \Acolor{$A_p^{i}$} represents the time for computing the paths for the particle group containing particle $p$ (Lines~\ref{pvalgo:A1}-~\ref{pvalgo:A4}).
+    \item \CWcolor{$C_p^{i}$} represents the time for communicating particle $p$, along with any other particles in the group (Line~\ref{pvalgo:C1}.
+    \item \CWcolor{$W_p^{i}$} represents the time waiting for the next rank to receive particle $p$. For example, when the receiver rank is occupied by another computation task, it can not start to receive the particle sent from other ranks, and particle $p$ needs to wait. As in the rank-centric model (\S~\ref{subsec:model:rank}),  asynchronous communication causes difficulty in separating the wait time from communication time, and so \CWcolor{$C_p^{i}$} and \CWcolor{$W_p^{i}$} are merged into a single term, \CWcolor{$CW_p^{i}$} (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C4}) that captures the communication and wait time.
 \end{itemize}
 
 The total execution time for the entire
@@ -148,7 +146,7 @@ execution time for the slowest particle.
    T_{total} = \max (T_1, T_2, \ldots, T_p, \ldots) \nonumber
 \end{equation}
 
-It's important to note that Algorithm~\ref{pvalgo} processes groups of particles together. This is desirable to keep processors busy and to minimize the amount of communication. As such, particles are processed in groups, and the execution time is a function of the time to compute the particles in the same group as particle $p$.
+It is important to note that Algorithm~\ref{pvalgo} processes groups of particles together. This is desirable to keep processors busy and to minimize the amount of communication. As such, particles are processed in groups, and the execution time is a function of the time to compute the particles in the same group as particle $p$.
 
 % Single factor may not necessary casue the unbalance
 

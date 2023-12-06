@@ -6,6 +6,13 @@
 \definecolor{endOverheadColor}{rgb}{0.67, 0.8, 0.94} % palecornflowerblue
 \definecolor{commColor}{rgb}{.98, .91, .71} %banana mania
 
+\setlength{\fboxsep}{1pt}
+\newcommand*{\Icolor}[1]{\colorbox{introColor}{#1}}
+\newcommand*{\BOcolor}[1]{\colorbox{begOverheadColor}{#1}}
+\newcommand*{\Acolor}[1]{\colorbox{AdvectColor}{#1}}
+\newcommand*{\EOcolor}[1]{\colorbox{endOverheadColor}{#1}}
+\newcommand*{\CWcolor}[1]{\colorbox{commColor}{#1}}
+
 \begin{algorithm}[ht]
 \caption{Parallel particle advection algorithm.}\label{pvalgo}
 
@@ -22,10 +29,10 @@
     \IF{ActiveQueue not Empty}
         \vspace{2pt}
         \State\tikzmark{BO0}\hspace{-1pt}\colorbox{begOverheadColor}{\makebox[2.5in][l]{\textbf{/* Begin overhead */}}}
-        \State Initialize worklet with ActiveQueue\tikzmark{BO1}\label{pvalgo:BO1}
+        \State Initialize Kernel with ActiveQueue\tikzmark{BO1}\label{pvalgo:BO1}
 \vspace{5pt}
         \State\tikzmark{Advect0}\hspace{-1pt}\colorbox{AdvectColor}{\makebox[2.5in][l]{\textbf{/* Advection */}}}
-        \State Result = Worklet execute\label{pvalgo:A1}
+        \State Result = Kernel execute\label{pvalgo:A1}
         \FORALL{particle near boundary in Result}\label{pvalgo:A2}
             \State Advance particle past boundary\label{pvalgo:A3}
         \ENDFOR\tikzmark{Advect1}\label{pvalgo:A4}

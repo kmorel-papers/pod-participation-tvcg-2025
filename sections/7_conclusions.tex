@@ -3,13 +3,13 @@
 \label{sec:con_future}
 
 Particle advection is one of several foundational visualization algorithms and core to the analysis of flows that are present in many scientific simulations.
-The difficulty in efficiently parallelism is well-known and an active area of research.
+The difficulty in efficient parallelism is well-known and an active area of research.
 In this paper, we have presented new results that shed light on the underlying causes of poor performance and provide guidance for further research in addressing these issues.
 Our results are derived from a large set of runs on the Summit supercomputer. We varied the runs over three different axes: level of parallelism; data set to capture a wide range of flow characteristics; and number of advection steps to capture a range of particle advection analysis tasks.
 
 Our analysis of these results are derived from the two models that consider the problem from a rank- and particle-centric perspective in \S~\ref{sec:model}. From the rank-centric perspective, we introduced two metrics that quantify the workload imbalance as it evolves over the course of algorithm execution.
 These metrics highlight the poor efficiency of the POD algorithm, even for use cases that are ideal (i.e., the Tokamak and the Synthetic datasets).
-From the particle-centric analysis, we have shown that the overheads associated with particle communication (not the communication itself) is the source of decreased performance. Further, the size of these groups of particles that are processed together in batches can also have a tremendous impact on scalability. These effects become more pronounced when particles ping ponging between a set of adjacent blocks.
+From the particle-centric analysis, we have shown that the overheads associated with particle communication (not the communication itself) is the source of decreased performance. Further, the size of these groups of particles that are processed together in batches can also have a tremendous impact on scalability. These effects become more pronounced when particles ping pong between a set of adjacent blocks.
 
 In \S \ref{discus:potential_solutions}, we discuss directions for further research to address the performance issues associated with long-running particles and provide some initial evidence of the fruitfulness of these approaches. One approach is block duplication so that the advection of particles, and more importantly, the overheads associated with particle movement, can be amortized over more processors. Another approach is to address the ping pong effect by either termination of such particles (albeit at the risk of introducing errors to flow analysis) or identifying blocks where this occurs and merging them together -- effectively removing the overheads associated with particle movement.
 
