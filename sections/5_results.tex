@@ -389,6 +389,18 @@ benefit of reducing load on a given MPI rank.
 \subsubsection{End overhead}
 \label{subsec:eo}
 
+End Overhead (EO) is significantly larger than Begin Overhead (BO), taking
+2X-4X more time.
+%
+This is because ending advection takes significant more bookkeeping steps.
+%
+First, particles need to be checked to see if they terminated.
+%
+If not, they needed to be loaded into a queue with other particles
+being sent to the same destination MPI ranks.
+\hank{This still feels really slim.  I don't want to write about array
+resizing.  If I were a reviewer, I would ask why arrays are being resized.}
+\if 0
 \hank{I am not happy with this section.  Didn't we have to take mini-steps to the boundary?}
 \textcolor{red}{Jay: in Table 2, we put the time spent on small steps into advection time, and it is a small part.}
 The End Overhead stage updates particle status and collect statistics, such as the number of steps executed per particle. 
@@ -398,6 +410,7 @@ This requires iterating over all particles, which leads to this overhead being s
 Text to add:
 Lots of overhead array resizing. repartitioning particles into different lists for termination and communication.
 Takeaway: communication is not the problem, it's all of the overheads associated with getting particles to go where they should go.
+\fi
 
 \begin{figure}[ht]
 \centering
@@ -431,7 +444,7 @@ We refer to particles that repeatedly pass back and forth between two adjacent M
 For the Tokamak and Synthetic datasets, although the particle travels in a loop, there are more than two MPI ranks involved along the particle advection path.
 %
 For the Supernova and CloverLeaf3D datasets, the stage where the particle circulates between ranks takes more than half of the total execution time.
-Particles exhibiting this behavior are shown in Figure~\ref {fig:example_pingpong}. In particular, a vortex exists in each dataset that is near a block boundary that results in particle circulation between the two blocks.
+Particles exhibiting this behavior are shown in Figure~\ref {fig:example_pingpong}. In particular, a vortices exist in both datasets that are near block boundaries, results in particle circulation between two blocks.
 We use the term ``ping pong effect'' to describe that a large number of ping pong particles are circulating in a vortex that spans MPI
 ranks and thus take a comparatively long time to complete their advection step. 
 \S~\ref{discus:pingpong} provides a more detailed analysis of ping pong effects, as well as considering approaches to improve execution
@@ -445,8 +458,9 @@ time.
 % Maybe put these stull in overview of particle statistics
 \subsection{Overview of statistics for terminated particles}
 \label{sec:expresults:allparticles}
-The previous subsection discusses the details of long-running particles, while the current subsection presents statistics we collected for all particles. 
-During each run, following data are collected for each particle: the time when a particle terminates, the number of blocks traversed by the particle, and the reason the particle terminated. In particular, reasons for termination include:
+This subsection presents statistics collected for all particles, which
+contrasts with the previous subsections focus on long-running particles.
+During each run, the following data are collected for each particle: the time when a particle terminates, the number of blocks traversed by the particle, and the reason the particle terminated. In particular, reasons for termination include:
 \begin{itemize}
     \item Out of bounds: The particle exited the spatial bounds of the dataset.
     \item Zero velocity: The particle enters a sink.
@@ -479,14 +493,14 @@ Synthetic  & $26.2\%$  & $12.7\%$ & $61.1\%$  \\
 \begin{figure*}[ht]
 \centering
 \includegraphics[width=180mm]{./figs/ParticleTermination/particles_bars_all.pdf}
-\caption{The colored bars represent the number of terminated particles (labeled on the left $y$ axis) when using $128$ ranks and $2000$ advection steps. Different color represents different termination reasons. 
-The orange curve represents the number of active particles (labeled on the right $y$ axis) within a specific time slot during the particle execution .}
+\caption{The colored bars represent the number of terminated particles (labeled on the left $y$ axis) when using $128$ ranks and $2000$ advection steps. Different colors represent different termination reasons. 
+The orange curve represents the number of active particles (labeled on the right $y$ axis) within a specific time slot during the particle execution.}
 \label{fig:particle_num}
 \vspace{-10pt}
 \end{figure*}
 
 
-Table~\ref{tab:particle_exit} lists the percentage of terminated particles due to the reasons mentioned above across evaluated datasets. Figure~\ref{fig:particle_num} further illustrates the number of terminated particles over time. Specifically, the colored bar represents the number of terminated particles for each time slot, and the orange colored curve represents the number of active particles. The results illustrated in Table~\ref{tab:particle_exit} and Figure~\ref{fig:particle_num} supplement the findings illustrated in Figure~\ref{fig:particle_long_exec}, further illustrating the variation in particle advection execution time for different datasets. 
+Table~\ref{tab:particle_exit} lists the breakdown of reasons for termination across the evaluated datasets. Figure~\ref{fig:particle_num} further illustrates the number of terminated particles over time. Specifically, the colored bar represents the number of terminated particles for each time slot, and the orange colored curve represents the number of active particles. The results illustrated in Table~\ref{tab:particle_exit} and Figure~\ref{fig:particle_num} supplement the findings illustrated in Figure~\ref{fig:particle_long_exec}, further illustrating the variation in particle advection execution time for different datasets. 
 
 One important observation is that the orange curve in Figure~\ref{fig:particle_num} shows a similar pattern for the Supernova and the CloverLeaf3D datasets. Both of them drop dramatically at the beginning of the algorithm execution and keep steady subsequently. However, only around $9\%$ of particles for the Supernova dataset complete all advection steps and terminate because of ``Max steps'', and there are $43\%$ particles for the CloverLeaf3D dataset (shown in Table~\ref{tab:particle_exit}). Although most of these particles are ping pong particles, the large number of particles in the CloverLeaf3D dataset causes more overhead in the stage of traversing particles between different blocks compared to the Supernova dataset. As illustrated in Figure~\ref{fig:particle_long_exec}, the yellow colored region is wider in the CloverLeaf3D dataset than in the Supernova dataset.
 
