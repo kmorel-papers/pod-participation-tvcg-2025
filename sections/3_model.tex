@@ -1,6 +1,6 @@
 \section{Theoretical Considerations}
 \label{sec:model}
-The section describes the framework used to analyze the execution time for a parallel particle advection workload.
+This section describes the framework used to analyze the execution time for a parallel particle advection workload.
 \S~\ref{subsec:model:algorithm} describes the algorithm used in this study. 
 Following this we provide a theoretical foundation for the imbalance on particle advection methods from two different viewpoints: a rank-based perspective (\S~\ref{subsec:model:rank}) and a particle-based perspective (\S~\ref{subsec:model:particle}).
 From a rank-based perspective, the total execution time depends on the process that has the longest execution time. From a particle-based perspective, the total execution time depends on the individual particle that takes the longest time to terminate.
@@ -12,9 +12,11 @@ Each viewpoint provides different types of insights into the nature of the probl
 
 \input{sections/algorithm}
 
+\setlength{\fboxsep}{1pt}
+
 Algorithm~\ref{pvalgo} contains the pseudocode for performing parallel particle advection used in this paper.
 It uses the parallelize over data (POD) scheme where the data blocks are spatially partitioned across a set of processes. Each rank performs the advection for each particle that passes through the block it is assigned. 
-During initialization, each rank assigns the particles contained in the local block to a variable called ActiveQueue (Line~\ref{pvalgo:I1}) and then a global count of the number of particles across all processes is computed (Line~\ref{pvalgo:I2}).
+During \colorbox{introColor}{initialization}, each rank assigns the particles contained in the local block to a variable called ActiveQueue (Line~\ref{pvalgo:I1}) and then a global count of the number of particles across all processes is computed (Line~\ref{pvalgo:I2}).
 
 Following initialization, the algorithm executes a while loop until all of the particles terminate or exit the global bounds of the data. The while loop consists of two phases: computation and communication.
 %
@@ -23,6 +25,7 @@ Following initialization, the algorithm executes a while loop until all of the p
 
 The computation phase is performed if the rank has any work.
 If the ActiveQueue is not empty, a VTK-m worklet is initialized with the set of particles (Line~\ref{pvalgo:BO1}).
+\ken{This is the first time that VTK-m or worklets have been mentioned, which could be confusing to those not familiar with VTK-m. I know our implementation is in VTK-m, but should we treat the implementation as representative of a general particle advection algorithm? Would it make sense to use kernel instead of worklet?}
 Execution of the worklet will advance each particle by solving the differential equation using a Runge-Kutta 4 (RK4) solver~\cite{NumericalRecipesInC} to compute the path (Line~\ref{pvalgo:A1}).
 Each particle is advected until a termination criterion is met (i.e., the maximum number of iterations, or the particle enters a zero-velocity region-- a sink), or it exits the spatial domain of the data block.
 In the code, when a particle is advected towards the boundary of a block, the RK4 method will fail because not all of the samples for the specified step size can be computed.
