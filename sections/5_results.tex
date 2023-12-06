@@ -140,7 +140,20 @@ Specifically, the Tokamak and the Synthetic data have high average rank particip
 \centering
 
 \includegraphics[width=180mm]{./figs/Participation/rank_participation_gather_all.pdf}
-\caption{Aggregated participation rates across all evaluated datasets. Each point in the figure represents aggregated rank participation value with the specific number of ranks and advection steps. For example, if we compute the average value of the Tokamak results shown in Figure~\ref{fig:results:pr}, we can compute one aggregated rank participation value ($y$ axis) with $128$ ranks (labeled by purple color) and $2000$ advection steps ($x$ axis) in the current Tokamak subfigure.
+\caption{Aggregated participation rates for 2000-particle (\hank{correct?}) experiments across all five datasets for
+different concurrencies.
+%For each sub-figure, the X-Axis represents the total number of 
+%steps particles could travel and the Y-Axis represents the aggregated
+%participate rate.
+Each point in the figure represents aggregated rank participation value with the specific number of ranks and advection steps. 
+For example, if an experiment 
+running with $N$ ranks 
+on data set $D$ 
+had 2000 particles traveling $S$ steps 
+resulting in an aggregated participation rate of $R$,
+then the curve colored with $N$'s color (see legend)
+in the sub-figure corresponding to $D$ will have a point ($S$, $R$).
+%For example, if we compute the average value of the Tokamak results shown in Figure~\ref{fig:results:pr}, we can compute one aggregated rank participation value ($y$ axis) with $128$ ranks (labeled by purple color) and $2000$ advection steps ($x$ axis) in the current Tokamak subfigure.
 %\dave{more verbose}
 % Jay the caption is updated and we can add more sentences as needed
 }
@@ -154,13 +167,13 @@ Specifically, the Tokamak and the Synthetic data have high average rank particip
 \subsection{Particle-centric model}
 \label{sec:expresults:slowparticle}
 \input{sections/percentage_table}
-As illustrated in the particle centric model (\S\ref{subsec:model:particle}), the overall execution time for the particle advection algorithm is only as fast as the slowest
+As described in the particle centric model (\S\ref{subsec:model:particle}), the overall execution time for the particle advection algorithm is only as fast as the slowest
 particle, i.e., the particle that takes the longest
 to complete execution.
 %
 This section focuses on the slowest particle for the configurations with 128 ranks and $2000$ steps\footnote{There are five such configurations, one for each dataset.}.
 %
-The experiment results are shown in Table~\ref{tab:long_particle}. %and Figure~\ref{fig:particle_long_exec}.
+The results are shown in Table~\ref{tab:long_particle}. %and Figure~\ref{fig:particle_long_exec}.
 % Jay: discuss Figure6 in V-C3 since we move some contents here
 %
 Of note, the slowest particle is non-deterministic, as
@@ -313,9 +326,10 @@ Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, a
 \subsubsection{Variation in alive time}
 \label{sec:variation}
 
-Alive time of the long running particle is the sum of all of the factors in Equation~\ref{model:eq2}. 
+The alive time for the longest-running particle is the sum of all of the factors in Equation~\ref{model:eq2}. 
 %
-Despite the long running particles having the same amount of work to do, their alive time varies
+Despite the longest-running particles having the same amount of work to do as the
+other particles, their alive time varies
 tremendously, from 5.9s for the Hydraulics dataset to 235.6s for
 the CloverLeaf3D dataset.
 %
@@ -334,7 +348,7 @@ because that is the time it takes to process not only the slowest particle,
 but also all of the particles it arrived with.
 %
 So while a given MPI rank is working diligently on advecting particles,
-these particles are not moving on quickly since there are so many to process.
+these particles are taking long periods to move on to the next rank since there are so many particles to process.
 %
 Further, the issue is not that the particles are being processed in atomic
 groups;
@@ -343,11 +357,11 @@ MPI ranks when they were completed and found the overall execution time did
 not change significantly.
 %
 Instead, the issue is that a given MPI rank cannot process an incoming particle
-quickly because so many others arrived before it, and it has to wait
+quickly because so many others arrived before it, and the particle effectively has to wait
 in line.
 %
 In contrast, the fastest experiment, Hydraulics, has very small groups
-sizes, on the order of ten thousand.
+sizes, on the order of ten thousand, and so its runtime is much faster.
 %
 Figure~\ref{fig:particle_statistics_details} shows the group sizes across
 all configurations; these group sizes correlate closely with total alive time.
