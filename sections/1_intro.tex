@@ -24,9 +24,11 @@ Even if the initial seed locations are distributed throughout the entire volume,
 
 In this paper, we present new results that shed important light on the underlying causes of imbalance and decreased performance for distributed memory particle advection.
 We design a set of experiments to explore the performance of this algorithm across a diverse set of workloads.
-Further, we instrument the code to collect a variety of timings, counters, and statistics to quantify the algorithmic behavior across these differing workloads.
-We use the experimental data to perform analysis from two different perspectives: rank- and particle-centric. The rank-centric analysis provides insight from the perspective of each MPI rank, while the particle-centric analysis provides insight from the perspective of each particle being advected.
-These two perspectives provide critical insight into different components of algorithmic performance and taken together provide a clear map for future research directions.
+From the different computational tasks within the algorithm, we formulate a model that describes the execution time and is used as the basis for our analysis of results.
+Further, we instrument the code to collect a variety of timings, counters, and statistics from our model to quantify the algorithmic behavior across these differing workloads.
+
+%We use the experimental data to perform analysis from two different perspectives: rank- and particle-centric. The rank-centric analysis provides insight from the perspective of each MPI rank, while the particle-centric analysis provides insight from the perspective of each particle being advected.
+%These two perspectives provide critical insight into different components of algorithmic performance and taken together provide a clear map for future research directions.
 
 
 
@@ -43,7 +45,7 @@ and load balance optimization strategies~\cite{zhang2018dynamic,xu2022reinforcem
 %\james{The following two sentences repeat each other. The contributions of this paper are, in this paper we...}
 % Jay: we rephreased the description
 The contributions of this paper are described below.
-Based on our rank-centric analysis, we introduce a novel metric called \emph{rank participation} to effectively quantify the evolving workload imbalances of particle advection over time. This metric serves as an efficient tool for measuring the degree of associated imbalance between different workloads on the same dataset as well as among different datasets. We additionally introduce the concept of \emph{aggregated rank participation} to facilitate the comparison of workload imbalances across diverse datasets and their associated settings.
+We introduce a novel metric called \emph{rank participation} to effectively quantify the evolving workload imbalances of particle advection over time. This metric serves as an efficient tool for measuring the degree of associated imbalance between different workloads on the same dataset as well as among different datasets. We additionally introduce the concept of \emph{aggregated rank participation} to facilitate the comparison of workload imbalances across diverse datasets and their associated settings.
 The challenges of the POD algorithm at scale are well known~\cite{EuroVisSTAR2023}.
 In using these metrics, we find that the POD algorithm can be efficient for some select cases, but that the participation rates are much worse than expected for the majority of the configurations in our experiments.
 
@@ -71,7 +73,7 @@ Second, the overhead (not the communication itself) of transferring particles be
 %\item \dave{Contribution of particle transfer overhead needs to be discussed.}
 %\end{enumerate}
 
-The rest of the paper is organized as follows. \S~\ref{sec:related-work} discusses the background and related work. \S~\ref{sec:model} describes the particle advection algorithm and models from both the rank- and particle-centric perspectives.
+The rest of the paper is organized as follows. \S~\ref{sec:related-work} discusses the background and related work. \S~\ref{sec:model} describes the particle advection algorithm and derives a model for the execution time.
 \S~\ref{sec:exp_overview} describes the experiments performed and  \S~\ref{sec:expresults} provides a detailed evaluation of the results.
 In \S~\ref{sec:discussion}, we discuss the implications of our findings and describe approaches for alleviating their effects.
 Finally, we provide a summary and concluding thoughts in \S~\ref{sec:con_future}.

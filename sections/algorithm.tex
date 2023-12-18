@@ -1,17 +1,17 @@
-\definecolor{introColor}{rgb}{.8, .8, .8} %light slate gray
-%\definecolor{begOverheadColor}{rgb}{.5, 1.0, .83} % Aquamarine
-\definecolor{begOverheadColor}{rgb}{.97, .51, .47} %coral pink
-\definecolor{AdvectColor}{rgb}{.67, .88, .69} %celadon
-%\definecolor{endOverheadColor}{rgb}{.54, .81, .94} %baby blue
-\definecolor{endOverheadColor}{rgb}{0.67, 0.8, 0.94} % palecornflowerblue
-\definecolor{commColor}{rgb}{.98, .91, .71} %banana mania
+%\definecolor{introColor}{rgb}{.8, .8, .8} %light slate gray
+%%\definecolor{begOverheadColor}{rgb}{.5, 1.0, .83} % Aquamarine
+%\definecolor{begOverheadColor}{rgb}{.97, .51, .47} %coral pink
+%\definecolor{AdvectColor}{rgb}{.67, .88, .69} %celadon
+%%\definecolor{endOverheadColor}{rgb}{.54, .81, .94} %baby blue
+%\definecolor{endOverheadColor}{rgb}{0.67, 0.8, 0.94} % palecornflowerblue
+%\definecolor{commColor}{rgb}{.98, .91, .71} %banana mania
 
-\setlength{\fboxsep}{1pt}
-\newcommand*{\Icolor}[1]{\colorbox{introColor}{#1}}
-\newcommand*{\BOcolor}[1]{\colorbox{begOverheadColor}{#1}}
-\newcommand*{\Acolor}[1]{\colorbox{AdvectColor}{#1}}
-\newcommand*{\EOcolor}[1]{\colorbox{endOverheadColor}{#1}}
-\newcommand*{\CWcolor}[1]{\colorbox{commColor}{#1}}
+%\setlength{\fboxsep}{1pt}
+%\newcommand*{\Icolor}[1]{\colorbox{introColor}{#1}}
+%\newcommand*{\BOcolor}[1]{\colorbox{begOverheadColor}{#1}}
+%\newcommand*{\Acolor}[1]{\colorbox{AdvectColor}{#1}}
+%\newcommand*{\EOcolor}[1]{\colorbox{endOverheadColor}{#1}}
+%\newcommand*{\CWcolor}[1]{\colorbox{commColor}{#1}}
 
 \begin{algorithm}[ht]
 \caption{Parallel particle advection algorithm.}\label{pvalgo}
@@ -31,14 +31,14 @@
         \State\tikzmark{BO0}\hspace{-1pt}\colorbox{begOverheadColor}{\makebox[2.5in][l]{\textbf{/* Begin overhead */}}}
         \State Initialize Kernel with ActiveQueue\tikzmark{BO1}\label{pvalgo:BO1}
 \vspace{5pt}
+%        \State\tikzmark{Advect0}\hspace{-1pt}\colorbox{AdvectColor}{\makebox[2.5in][l]{\textbf{/* Advection */}}}
+%        \State Result = Kernel execute\tikzmark{Advect1}\label{pvalgo:A1}
+        
         \State\tikzmark{Advect0}\hspace{-1pt}\colorbox{AdvectColor}{\makebox[2.5in][l]{\textbf{/* Advection */}}}
-        \State Result = Kernel execute\label{pvalgo:A1}
-        \FORALL{particle near boundary in Result}\label{pvalgo:A2}
-            \State Advance particle past boundary\label{pvalgo:A3}
-        \ENDFOR\tikzmark{Advect1}\label{pvalgo:A4}
+        \State Result = Kernel execute\tikzmark{Advect1}\label{pvalgo:A1}
 \vspace{5pt}
         \State\tikzmark{EO0}\hspace{-1pt}\colorbox{endOverheadColor}{\makebox[2.5in][l]{\textbf{/* End Overhead */}}}
-        \State $P_{out}$ = Particles exited Result\label{pvalgo:EO1}
+        \State $P_{out}$ = Exiting particles from Result\label{pvalgo:EO1}
         \State $N_{term}$ = Num terminated from Result\label{pvalgo:EO2}
         \State ActiveQueue = Empty\tikzmark{EO1}\label{pvalgo:EO3}
     \ENDIF
@@ -63,7 +63,7 @@
         ([xshift=-1pt,yshift=9pt]BO0.north) rectangle ([xshift=39pt,yshift=-3pt]BO1.south);   
 
     \draw[line width=1pt, draw=AdvectColor, rounded corners=0pt, fill=AdvectColor, fill opacity=0.05]
-        ([xshift=-1pt,yshift=9pt]Advect0.north) rectangle ([xshift=154pt,yshift=-3pt]Advect1.south);    
+        ([xshift=-1pt,yshift=9pt]Advect0.north) rectangle ([xshift=80pt,yshift=-3pt]Advect1.south);    
 
     \draw[line width=1pt, draw=endOverheadColor, rounded corners=0pt, fill=endOverheadColor, fill opacity=0.05]
         ([xshift=-1pt,yshift=9pt]EO0.north) rectangle ([xshift=94pt,yshift=-3pt]EO1.south);

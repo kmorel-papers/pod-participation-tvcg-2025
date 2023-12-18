@@ -11,6 +11,7 @@
 \usepackage{graphicx}
 \usepackage{cite}
 \usepackage{subfigure}
+\usepackage{breqn}
 
 
 \usepackage[T1]{fontenc}
@@ -45,10 +46,13 @@
 \newcommand\james[1] {\textcolor{orange}{\textbf{James: #1}}}
 \newcommand\matt[1] {\textcolor{olive}{\textbf{Matt: #1}}}
 
+
 \hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
 % updated with editorial comments 8/9/2021
 
 \begin{document}
+
+\input{defs}
 
 %\title{No Participation Trophy for You: Observations on the Parallelize over Data Particle Advection Algorithm}
 
@@ -58,13 +62,12 @@
 
 \author{
 % Double check author list
-    \IEEEauthorblockN{Zhe Wang\IEEEauthorrefmark{1}\IEEEauthorrefmark{5}, Kenneth Moreland\IEEEauthorrefmark{1}, Matthew Larsen\IEEEauthorrefmark{2}, James Kress\IEEEauthorrefmark{3}, Hank Childs\IEEEauthorrefmark{4},
-     David Pugmire\IEEEauthorrefmark{1}\IEEEauthorrefmark{5}}
+    \IEEEauthorblockN{Zhe Wang\IEEEauthorrefmark{1}, Kenneth Moreland\IEEEauthorrefmark{1}, Matthew Larsen\IEEEauthorrefmark{2}, James Kress\IEEEauthorrefmark{3}, Hank Childs\IEEEauthorrefmark{4},
+     David Pugmire\IEEEauthorrefmark{1}}
     \\\IEEEauthorblockA{\IEEEauthorrefmark{1}Oak Ridge National Laboratory, Oak Ridge, TN, USA \\\ }
     \IEEEauthorblockA{\IEEEauthorrefmark{2}Luminary Cloud, Inc., CA, USA \\\ }
     \IEEEauthorblockA{\IEEEauthorrefmark{3}King Abdullah University of Science \& Technology (KAUST), Saudi Arabia \\\ }
     \IEEEauthorblockA{\IEEEauthorrefmark{4}University of Oregon, Eugene, OR, USA \\\ }
-    \IEEEauthorblockA{\IEEEauthorrefmark{5}These authors contributed equally to this work.}
 
 % <-this % stops a space
 %\thanks{$^*$These authors contributed equally to this work.}
@@ -106,8 +109,6 @@ Using particle-centric analysis, we identify that the overheads associated with 
 Our findings shed important light on the underlying causes of poor performance and offer directions for future research to address these limitations.
 
 
-
-
 %Our investigation uncovers that as the number of processes increases on a large scale, the imbalances within the POD particle advection can lead to substantial adverse effects such as increasing the algorithm's execution time and wasting computing resources.
 %To quantify such imbalances in the asynchronous POD, we introduce the concept of \emph{rank participation} within this paper.
 %Furthermore, we identify two factors undermining the efficiency of asynchronous POD: the first is the effect large particle bundles have on the particles it contains and the particles waiting to use resources the bundle is on; the second is presence of ping-pong particles (particles passing back and forth between adjacent data blocks in high frequency). Additionally, we describe proof of concept solutions aimed at enhancing overall performance of asynchronous POD.
@@ -133,7 +134,8 @@ Scientific Visualization, Particle Advection,  Parallel over Data
 %\input{sections/EGPGVreviews}
 \input{sections/1_intro}
 \input{sections/2_related}
-\input{sections/3_model}
+\input{sections/3_theoretical}
+%\input{sections/3_model}
 \input{sections/4_exp_overview}
 \input{sections/5_results}
 

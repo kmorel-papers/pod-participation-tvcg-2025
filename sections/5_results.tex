@@ -110,7 +110,7 @@ blue regions denote advection time, white regions both communication time and wa
 Figure~\ref{fig:results:pr} shows the rank participation values for the same runs shown in Figure~\ref{fig:results:gantt} ($128$ blocks and $2000$ advection steps).
 %\ken{It just occured to me that the phrase ``rank participation rate'' is used several times. Is rank participation really a rate? A rate generally compares things of different units, which is not the case here. I suggest removing rate and just say ``rank participation''.}
 % Jay: we updated it into rank participation and aggregated rank participation
-The rank participation curve provides a straightforward view of the number of ranks actively engaged as the algorithm progresses. We note that a rank is marked as participating when it is performing any of the following tasks: \Acolor{$A$}, \BOcolor{$BO$} and \EOcolor{$EO$} from Equation~\ref{model:eq1}. And conversely, a rank is marked as not participating when in tasks \CWcolor{$C$} and \CWcolor{$W$} from Equation~\ref{model:eq1}.
+The rank participation curve provides a straightforward view of the number of ranks actively engaged as the algorithm progresses. We note that a rank is marked as participating when it is performing any of the following tasks: \ModelA\, \ModelBO\ and \ModelEO\ from Equation~\ref{model:eq1}. And conversely, a rank is marked as not participating when in tasks \ModelC\ and \ModelW\ from Equation~\ref{model:eq1}.
 
 
 The rank participation charts shown in Figure~\ref{fig:results:pr} highlight the problems with efficiency for the Supernova and the CloverLeaf3D datasets as there is a dramatic drop in participation at the outset of the execution.
@@ -129,7 +129,7 @@ Specifically, the Tokamak and the Synthetic data have high average rank particip
 \centering
 
 \includegraphics[width=180mm]{./figs/Participation/rank_participation_gather_all.pdf}
-\caption{Aggregated participation rates for 2000-particle (\hank{correct?}) experiments across all five datasets for
+\caption{Aggregated participation rates for 2000-particle (\hank{correct?} \textcolor{red}{Jay:There are 5 different ranks * 5 different advection steps for each dataset. The number of particles(seeds) are fixed as 5000 for each block, the results of each experiment is represented by one dot in this figure.} experiments across all five datasets for
 different concurrencies.
 %For each sub-figure, the X-Axis represents the total number of 
 %steps particles could travel and the Y-Axis represents the aggregated
@@ -157,7 +157,7 @@ in the sub-figure corresponding to $D$ will have a point ($S$, $R$).
 \subsection{Particle-centric model}
 \label{sec:expresults:slowparticle}
 \input{sections/percentage_table}
-As described in the particle centric model (\S\ref{subsec:model:particle}), the overall execution time for the particle advection algorithm is only as fast as the slowest
+As described in model for execution time (\S\ref{subsec:model:def}), the overall execution time for the particle advection algorithm is only as fast as the slowest
 particle, i.e., the particle that takes the longest
 to complete execution.
 %
@@ -189,8 +189,7 @@ This table reveals three interesting observations.
 %This is explored in Subsection~\ref{sec:adv_and_wait}.
 %
 %
-First, the variation in alive time varies considerably.
-\ken{What is ``alive time''? Is that $T_p$? Why not just sy $T_p$?}
+First, the variation in $T_p$ varies considerably.
 %
 The reasons behind this observation are explored in \S~\ref{sec:variation}.
 %
@@ -212,7 +211,7 @@ MPI ranks.
 \centering
 \includegraphics[width=180mm]{./figs/ParticleLongExec/particle_gantt_five_datasets_white_wait.pdf}
 \caption{Gantt charts of the particle with the longest execution time for experiments where there are $128$ blocks and $2000$ advection steps. 
-The white color bars represent the communication and wait stage of the longest running particle. The pink color represents \BOcolor{$BO$}, \EOcolor{$EO$}, \Icolor{$I$}, and other uncategorized time between measurements of the longest running particle. Other colored bars represent the \Acolor{advection} time, with each color representing time spent
+The white color bars represent the communication and wait stage of the longest running particle. The pink color represents \ModelBO\, \ModelEO\, \ModelI\, and other uncategorized time between measurements of the longest running particle. Other colored bars represent the \Acolor{advection} time, with each color representing time spent
 on a different MPI rank.  For example, for CloverLeaf3D,
 the particle travels back and forth between two MPI ranks
 colored yellow and green. 
@@ -315,13 +314,12 @@ Figure~\ref{fig:chage_recv} illustrates accumulated wait time, advection time, a
 
 
 % TODO, this is actually belongs to the particle statisitcs, put it into last section of experiment
-\subsubsection{Variation in alive time}
+\subsubsection{Variation in $T_p$}
 \label{sec:variation}
-
-The alive time for the longest-running particle is the sum of all of the factors in Equation~\ref{model:eq2}. 
+$T_p$, the time it takes for a particle to complete, is the sum of all of the factors in Equation~\ref{model:eq2}. 
 %
 Despite the longest-running particles having the same amount of work to do as the
-other particles, their alive time varies
+other particles, their lifetime varies
 tremendously, from 5.9s for the Hydraulics dataset to 235.6s for
 the CloverLeaf3D dataset.
 %
@@ -359,7 +357,7 @@ In contrast, the fastest experiment, Hydraulics, has very small groups
 sizes, on the order of ten thousand, and so its runtime is much faster.
 %
 Figure~\ref{fig:particle_statistics_details} shows the group sizes across
-all configurations; these group sizes correlate closely with total alive time.
+all configurations; these group sizes correlate closely with $T_p$. %total alive time.
 
 \if 0
 Further, the dominant terms of advection and waiting were 
@@ -384,18 +382,29 @@ benefit of reducing load on a given MPI rank.
 \subsubsection{End overhead}
 \label{subsec:eo}
 
-End Overhead (\EOcolor{$EO$}) is significantly larger than Begin Overhead (\BOcolor{$BO$}), taking
+End Overhead (\ModelEO) is surprisingly larger than Begin Overhead (\ModelBO), taking
 $2\times$--$4\times$ more time.
 %
-This is because ending advection takes significant more bookkeeping steps.
+Furthermore, the \ModelEO\ time tends to grow with the size of the particle group being processed.
 %
-First, particles need to be checked to see if they terminated.
+This is because there remains significant bookkeeping at the end of the advection round to manage the resulting particle states, which can be different for each particle.
 %
-If not, they needed to be loaded into a queue with other particles
-being sent to the same destination MPI ranks.
-\hank{This still feels really slim.  I don't want to write about array
-resizing.  If I were a reviewer, I would ask why arrays are being resized.}
-\ken{This section feels truncated. There is a ``First'' but no ``Second'' or ``Third''. This could use some rewording and perhaps some expansion.}
+The particles must be processed to determine which are active vs. terminated.
+%
+Those that are active must be partitioned based on the block to which they are entering, and their respective data must be placed in buffers to be ready for the communication step.
+%
+We highlight this result as we note previous work has (reasonably) focused on optimizing the computation directly involved in \Acolor{advection}, but the time for auxiliary computation is still important.
+%
+For a single-block the effect of \EOcolor{$EO$} is insignificant because there is less bookkeeping.
+%
+But with MPI communication, this process has to happen regularly as particles pass in and out of blocks.
+%
+\ken{Note to Hank: I've reworded and expanded this. Is there enough information here to justify the subsubsection?}
+%First, particles need to be checked to see if they terminated.
+%
+%If not, they needed to be loaded into a queue with other particles being sent to the same destination MPI ranks.
+%\hank{This still feels really slim.  I don't want to write about array resizing.  If I were a reviewer, I would ask why arrays are being resized.}
+%\ken{This section feels truncated. There is a ``First'' but no ``Second'' or ``Third''. This could use some rewording and perhaps some expansion.}
 \if 0
 \hank{I am not happy with this section.  Didn't we have to take mini-steps to the boundary?}
 \textcolor{red}{Jay: in Table 2, we put the time spent on small steps into advection time, and it is a small part.}
@@ -466,7 +475,7 @@ During each run, the following data are collected for each particle: the time wh
 
 \begin{table}[ht]
 \begin{center}
-\caption {The percentage of particles terminated for each reason in the experiment with $128$ data blocks and $2000$ advection steps.}
+\caption {The percentage of particles terminated for each of the three termination criteria. The data are collected from the experiments run with $128$ data blocks and $2000$ advection steps.}
 \label{tab:particle_exit}
 \begin{tabular}{llll}
 \toprule
@@ -500,8 +509,9 @@ One important observation is that the orange curve in Figure~\ref{fig:particle_n
 Although the number of active particles shown in Figure~\ref{fig:particle_num} decreases gradually for the Tokamak, the Hydraulics, and Synthetic datasets\footnote{There is no ping pong particles for these datasets.}, the termination reasons are distributed differently. For the Synthetic dataset, most green colored bars are located at the right half of execution time, indicating more particles are advected to maximal steps. In particular, Table~\ref{tab:particle_exit} illustrates $61.1\%$ of particles terminate because of ``Max steps'' for the Synthetic dataset. In contrast, there are only $28.8\%$ and $1.4\%$ for the Tokamak and the Hydraulics, respectively. The percentage of particles terminated by completing maximal advection steps also corresponds to the particle advection execution time shown in Figure~\ref{fig:particle_long_exec} where the Hydraulics dataset has the shortest particle advection time and Tokamak and Hydraulics datasets take a little bit longer.
 
 
-Furthermore, we also collect key statistics when particles are terminated. Figure~\ref{fig:particle_statistics_details} illustrates information on associated particles with a sample rate of $100$. For each sampled particle, their statistics include the alive time, accumulated \CWcolor{communication and wait} time, accumulated \Acolor{advection} time, accumulated \BOcolor{$BO$} and \EOcolor{$EO$}, and accumulated group size. Then, we sort particles according to their accumulated group size and draw all bar plots for each statistic in the figure. The first observation we draw from the figure is the strong positive relationship between the accumulated group size, accumulated \BOcolor{$BO$} and \EOcolor{$EO$}, and accumulated \Acolor{advection} time. The second observation is that the total live time is influenced by accumulated \CWcolor{wait time}, accumulated \BOcolor{$BO$}/\EOcolor{$EO$}, and accumulated \Acolor{advection} time. This observation matches the discussion of Equation~\ref{model:eq2} for the particle-centric model. In particular, we can observe a triangular gap between the Supernova data (a.2) and the CloverLeaf3D (a.4) data at the right stage of figures describing the total alive time. This gap is caused by the fact that the quick drop of accumulated communication and wait time of these two datasets. With the increase of the accumulated advection time, the total alive time increases, and the gap is filled. 
+Furthermore, we also collect key statistics when particles are terminated. Figure~\ref{fig:particle_statistics_details} illustrates information on associated particles with a sample rate of $100$. For each sampled particle, their statistics include the execution time ($T_p$), accumulated \CWcolor{communication and wait} time, accumulated \Acolor{advection} time, accumulated \BOcolor{$BO$} and \EOcolor{$EO$}, and accumulated group size. Then, we sort particles according to their accumulated group size and draw all bar plots for each statistic in the figure. The first observation we draw from the figure is the strong positive relationship between the accumulated group size, accumulated \ModelBO\ and \ModelEO\, and accumulated \Acolor{advection} time. The second observation is that the total execution time is influenced by accumulated \CWcolor{wait time}, accumulated \ModelBO\, \ModelEO\, and accumulated \ModelA\ time. This observation matches the discussion of Equation~\ref{model:eq2} for the particle-centric model. In particular, we can observe a triangular gap between the Supernova data (a.2) and the CloverLeaf3D (a.4) data at the right stage of figures describing the total lifetime. This gap is caused by the fact that the quick drop of accumulated communication and wait time of these two datasets. With the increase of the accumulated advection time, the total alive time increases, and the gap is filled. 
 \ken{To be honest, I am having a hard time understanding the point of the discussion centered around Figure \ref{fig:particle_statistics_details}. All I'm getting is that particles with larger group sizes take longer to advect. This could probably be made more understandable with 5 scatterplots showing the accumulated group size to the alive time for each dataset.}
+\dave{Added the scatter plots mentioned by Ken in Figure~\ref{fig:scatter_accGroup_aliveTime}.}
 
 
 \if 0
@@ -564,9 +574,16 @@ increasing from left to right.
 \if 0
 In particular, Subfigure (e.1)-(e.5) shows accumulated group size along the advection path for each particle. Subfigure (a.1)-(a.5) shows alive time of sampled particles (sample rate is $100$) in ascending order for accumulated group size. Subfigure (b.1)-(b.5) shows accumulated communication and wait time for each particle sorting by their accumulated group size. Subfigure (c.1)-(c.5) shows accumulated advection time sorting by their accumulated group size. Subfigure (d.1)-(d.5) shows accumulated BO and EO. 
 \fi
+\dave{The Y axis labels are hard to read. Suggest replacing them with the following: Alive time to $T_p$, Acc comm wait to $\sum T_{CW}$, Acc adv time to $\sum T_A$, Acc BO and EO to $\sum T_{BO}$ + $\sum T_{EO}$. It might also help to for the Y axis labels to be horizontal and reduce the white space between the different subplots. The X axis label is hard to read -- increase the font size. Jay: figure is updated.
+}
 }
 \label{fig:particle_statistics_details}
 \end{figure*}
 
 
-
+\begin{figure*}[ht]
+\centering
+\includegraphics[width=180mm] {./figs/ParticleTermination/particles_all_dots_all_alivetime_groupsize}
+\caption{X axis is $T_p$ (alive time), Y axis is accumulated group size.}
+\label{fig:scatter_accGroup_aliveTime}
+\end{figure*}

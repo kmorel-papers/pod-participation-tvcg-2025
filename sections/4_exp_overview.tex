@@ -12,7 +12,7 @@ To represent the imbalance of asynchronous particle advection and show the reaso
 \emph{\textbf{Weak scaling efficiency}} provides an overall view for a workload's scalability. Low weak scaling efficiency indicates that the workload becomes more unbalanced with an increase in the number of processors during the particle advection.
 
 \emph{\textbf{Rank participation}} represents the ratio of busy ranks involved in the particle advection.
-For any moment $t$ and the specific rank $r$, if rank $r$ is in the advection stage (namely, \BOcolor{$BO$}, \Acolor{$A$} or \EOcolor{$EO$} in equation~\ref{model:eq1}), the rank participation value for this rank  ($RP_r$) equals $1$; otherwise, it is zero. The rank participation value for all ranks is $\sum_{r=1}^{N}RP_r/N$, where $N$ is the total number of ranks.
+For any moment $t$ and the specific rank $r$, if rank $r$ is in the advection stage (namely, \ModelBO\, \ModelA\ or \ModelEO\ in equation~\ref{model:eq1}), the rank participation value for this rank  ($RP_r$) equals $1$; otherwise, it is zero. The rank participation value for all ranks is $\sum_{r=1}^{N}RP_r/N$, where $N$ is the total number of ranks.
 Given that rank participation is measured at an instantaneous time $t$, it can support the case where asynchronous POD has unaligned rounds.
 %\dave{Consider calling this $RP_r$ (or something else...). Check other parts of the paper for consistency.}
 % Jay, updated
@@ -116,7 +116,7 @@ Summit is a 200 PetaFLOPS supercomputer that consists of 4608 nodes. Each node c
 \subsection{Analysis data collection}
 \label{subsec:exp_data_collection}
 The code described in Algorithm~\ref{pvalgo} is instrumented with a number of timers and counters, which are used to collect data from both a rank-centric and particle-centric perspective.
-For the rank-centric analysis, timers and counters are used to collect data associated with each sub-task within the algorithm. These sub-tasks are \Icolor{\emph{Initialization}}, \BOcolor{\emph{Begin Overhead}}, \Acolor{\emph{Advection}}, \EOcolor{\emph{End Overhead}} and \CWcolor{\emph{Communication}}.
+For the rank-centric analysis, timers and counters are used to collect data associated with each sub-task within the algorithm. These sub-tasks are \ModelIWord{\emph{Initialization}}, \ModelBOWord{\emph{Begin Overhead}}, \ModelAWord{\emph{Advection}}, \ModelEOWord{\emph{End Overhead}} and \ModelCWword{\emph{Communication}}.
 The timers record the time spent in each phase and the counters quantify such things as the total number of rounds, number of particles processed, number of particles sent and received, etc.
 
 For particle-centric analysis, timing and counter attributes are added to each particle.

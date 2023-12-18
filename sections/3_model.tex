@@ -50,10 +50,36 @@ In this section, we describe the model for the execution time of the particle ad
 Using the terminology in previous works~\cite{Peterka2011:IPDPS, Pugmire:HPV}, each iteration of the while loop (Lines~\ref{pvalgo:whileBegin}-~\ref{pvalgo:whileEnd} in Algorithm~\ref{pvalgo}) is called a \emph{round}.
 In each round, a group of particles is advected and communicated between different ranks. For a specific rank $r$ that takes $N_r$ rounds to complete, the execution time, $T_r$ can be formulated as:
 
-\begin{equation} 
+\begin{dmath} 
 T_r = \Icolor{$I_{r}$}+ \sum\limits_{i=1}^{N_r} \left [ \BOcolor{$BO_r^{i}$}+\Acolor{$A_{r}^i$}+\EOcolor{$EO_r^{i}$}  +\CWcolor{$C_{r}^i+W_{r}^i$} \right ] \\ 
 \label{model:eq1}
-\end{equation}
+\end{dmath}
+
+\begin{dmath} 
+T_r = \Icolor{$TI_{r}$}+ \sum\limits_{i=1}^{N_r} \left [ \BOcolor{$TBO_r^{i}$}+\Acolor{$TA_{r}^i$}+\EOcolor{$TEO_r^{i}$}  +\CWcolor{$TC_{r}^i+TW_{r}^i$} \right ] \\ 
+\label{model:eq1}
+\end{dmath}
+
+\begin{dmath} 
+T_r = \Icolor{$T(I_{r})$}+ \sum\limits_{i=1}^{N_r} \left [ \BOcolor{$T(BO_r^{i})$}+\Acolor{$T(A_{r}^i$)}+\EOcolor{$T(EO_r^{i})$}  +\CWcolor{$T(C_{r}^i)+T(W_{r}^i$)} \right ] \\ 
+\label{model:eq1}
+\end{dmath}
+
+\begin{dmath} 
+\label{model:eq1}
+T_r = \Icolor{$\tau I_{r}$}+ \sum\limits_{i=1}^{N_r} \left [ \BOcolor{$\tau BO_r^{i}$}+\Acolor{$\tau A_{r}^i$}+\EOcolor{$\tau EO_r^{i}$}  +\CWcolor{$\tau C_{r}^i+\tau W_{r}^i$} \right ] \\ 
+\end{dmath}
+
+% Try to use T notation (For testing)
+\begin{dmath}
+T_r = \Icolor{$T_I(r)$}+ \sum\limits_{i=1}^{N_r} \left [ \BOcolor{$T_{BO}(r,i)$}+\Acolor{$T_A(r,i)$}+\EOcolor{$T_{EO}(r,i)$} +\CWcolor{$T_{C}(r,i)$} + \CWcolor{$T_{W}(r,i)$} \right ]
+\end{dmath}
+
+\begin{dmath}
+T_r = \Icolor{$TI(r)$}+ \sum\limits_{i=1}^{N_r} \left [ \BOcolor{$TBO(r,i)$}+\Acolor{$TA(r,i)$}+\EOcolor{$T{EO}(r,i)$} +\CWcolor{$TC(r,i)$} + \CWcolor{$TW(r,i)$} \right ]
+\end{dmath}
+
+
 \noindent
 The definition of terms for a particular rank $r$ at the $i^{th}$ round are described below. For clarity, the line numbers specified below are in reference to those in  Algorithm~\ref{pvalgo}.
 \begin{itemize}
@@ -128,6 +154,12 @@ As a particle is advected throughout a given dataset, it traverses through a seq
 T_p = \Icolor{$I_{p}$}+ \sum\limits_{i=1}^{N_p} \left [ \BOcolor{$BO_p^{i}$}+\Acolor{$A_{p}^i$}+\EOcolor{$EO_p^{i}$}  +\CWcolor{$C_{p}^i+W_{p}^i$} \right ]
 \label{model:eq2}
 \end{equation}
+
+% Try to use T (For testing)
+\begin{dmath}
+T_p = \Icolor{$T_I(p)$}+ \sum\limits_{i=1}^{N_p} \left [ \BOcolor{$T_{BO}(p,i)$}+\Acolor{$T_A(p,i)$}+\EOcolor{$T_{EO}(p,i)$} +\CWcolor{$T_{C}(p,i)$} + \CWcolor{$T_{W}(p,i)$} \right ]
+\end{dmath}
+
 The terms in the particle centric model are similar to those of the rank centric model. As such we describe them with much less detail. Again, the line numbers refer to those in Algorithm~\ref{pvalgo}.
 
 \begin{itemize}

@@ -1,0 +1,49 @@
+%% define terms for model
+\definecolor{introColor}{rgb}{.8, .8, .8} %light slate gray
+%\definecolor{begOverheadColor}{rgb}{.5, 1.0, .83} % Aquamarine
+\definecolor{begOverheadColor}{rgb}{.97, .51, .47} %coral pink
+\definecolor{AdvectColor}{rgb}{.67, .88, .69} %celadon
+%\definecolor{endOverheadColor}{rgb}{.54, .81, .94} %baby blue
+\definecolor{endOverheadColor}{rgb}{0.67, 0.8, 0.94} % palecornflowerblue
+\definecolor{commColor}{rgb}{.98, .91, .71} %banana mania
+
+\setlength{\fboxsep}{1pt}
+\newcommand*{\Icolor}[1]{\colorbox{introColor}{#1}}
+\newcommand*{\BOcolor}[1]{\colorbox{begOverheadColor}{#1}}
+\newcommand*{\Acolor}[1]{\colorbox{AdvectColor}{#1}}
+\newcommand*{\EOcolor}[1]{\colorbox{endOverheadColor}{#1}}
+\newcommand*{\CWcolor}[1]{\colorbox{commColor}{#1}}
+
+
+\newcommand*{\ModelIWord}[1]{\colorbox{introColor}{#1}}
+\newcommand*{\ModelBOWord}[1]{\colorbox{begOverheadColor}{#1}}
+\newcommand*{\ModelAWord}[1]{\colorbox{AdvectColor}{#1}}
+\newcommand*{\ModelEOWord}[1]{\colorbox{endOverheadColor}{#1}}
+\newcommand*{\ModelCWword}[1]{\colorbox{commColor}{#1}}
+
+\def\ModelI{\Icolor{$I$}}
+\def\ModelBO{\BOcolor{$BO$}}
+\def\ModelA{\Acolor{$A$}}
+\def\ModelEO{\EOcolor{$EO$}}
+\def\ModelC{\CWcolor{$C$}}
+\def\ModelW{\CWcolor{$W$}}
+\def\ModelCW{\CWcolor{$CW$}}
+
+% rank time
+\def\rTimeModelI{\Icolor{$T_I(r)$}}
+\def\rTimeModelBO{\BOcolor{$T_{BO}(r,i)$}}
+\def\rTimeModelA{\Acolor{$T_{A}(r,i)$}}
+\def\rTimeModelEO{\EOcolor{$T_{EO}(r,i)$}}
+\def\rTimeModelC{\CWcolor{$T_{C}(r,i)$}}
+\def\rTimeModelW{\CWcolor{$T_{W}(r,i)$}}
+\def\rTimeModelCW{\CWcolor{$T_{CW}(r,i)$}}
+
+% particle time
+\def\pTimeModelI{\Icolor{$T_I(p)$}}
+\def\pTimeModelBO{\BOcolor{$T_{BO}(p,i)$}}
+\def\pTimeModelA{\Acolor{$T_{A}(p,i)$}}
+\def\pTimeModelEO{\EOcolor{$T_{EO}(p,i)$}}
+\def\pTimeModelC{\CWcolor{$T_{C}(p,i)$}}
+\def\pTimeModelW{\CWcolor{$T_{W}(p,i)$}}
+\def\pTimeModelCW{\CWcolor{$T_{CW}(p,i)$}}
+

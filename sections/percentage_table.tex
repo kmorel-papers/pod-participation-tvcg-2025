@@ -5,23 +5,25 @@
 
 \begin{table*}[ht]
 \begin{center}
-\caption{The time percentage that the slowest particle takes in each stage. \BOcolor{$BO$} and \EOcolor{$EO$} represent begin overhead and end overhead, respectively. ``Sending time'' represents the percentage of time spent sending particles between ranks within accumulated ``\CWcolor{Comm and wait time}''. 
+\caption{
+Key statistics of long running particles for evaluated datasets. $T_p$ represents the total time of long running particle. \BOcolor{$BO$} and \EOcolor{$EO$} represent the percentage of begin overhead and end overhead, respectively. \Acolor{Advection} represents the percentage of advection time. \CWcolor{``Comm''} represents the percentage of time spent sending particles between ranks, and \CWcolor{``Wait''} represents the percentage of wait time spent in \CWcolor{"Comm and Wait"} toward the total time. $N_p$ represents the number of times the long running particles traveling through ranks.
 %\ken{How do we have Sending time? I thought we could not measure that.} The initialization time is negligible and not reported. 
 %\hank{Is ``sending time'' the same as ``sending particles''?}
 % Jay, the title of the table is updated and details of collecting seding time is explained in comments (which can be shown in review mode).  
-\ken{Is ``Sending time'' the percentage of the ``Comm and Wait'' time? So, is sending time of Synthetic $23\%$ of $16\%$ = $3.68\%$ of overall time? That is really confusing and seems to counteract our assertion that send time is insignificant. Can we change that to percent of total time? If we do that, can we just have a \CWcolor{$C$} column (the sending time) and a \CWcolor{$W$} column (total comm/wait minus sending time?}
-\ken{Why are $BO$ and $EO$ described by $N_p$ and $T_p$ not described?}
+%\ken{Is ``Sending time'' the percentage of the ``Comm and Wait'' time? So, is sending time of Synthetic $23\%$ of $16\%$ = $3.68\%$ of overall time? That is really confusing and seems to counteract our assertion that send time is insignificant. Can we change that to percent of total time? If we do that, can we just have a \CWcolor{$C$} column (the sending time) and a \CWcolor{$W$} column (total comm/wait minus sending time?}
+%\ken{Why are $BO$ and $EO$ described by $N_p$ and $T_p$ not described?}
+% Jay Table is updated, $N_p$ and $T_p$ are described in caption
 }
 \label{tab:long_particle}
-\begin{tabular}{lllllllll}
+\begin{tabular}{lccccccr}
 \toprule
-\multirow{2}{*}{Dataset} & \multirow{2}{*}{$N_p$} & \multirow{2}{*}{\BOcolor{$BO$}} & \multirow{2}{*}{\EOcolor{$EO$}} & \multicolumn{2}{l}{\Acolor{Advection}}& \multicolumn{2}{l}{\CWcolor{Comm and Wait}}& \multirow{2}{*}{$T_p$ (second)} \\ &&&& \multicolumn{1}{l}{Total} & Small steps & \multicolumn{1}{l}{Total} & Sending time &                     \\
+Dataset & $N_p$ & \BOcolor{$BO$} & \EOcolor{$EO$}  & \Acolor{Advection} &  \CWcolor{Comm} & \CWcolor{Wait} & $T_p$ (seconds) \\
 \midrule
-Tokmak                   & 122                 & 4\%                 & 14\%                & \multicolumn{1}{l}{54\%}  & 0.02\%         & \multicolumn{1}{l}{29\%}  & 8\%               & 19.4                         \\
-Supernova                & 275                 & 6\%                 & 21\%                & \multicolumn{1}{l}{58\%}  & <0.01\%         & \multicolumn{1}{l}{15\%}  & 22\%              & 97.2                         \\
-Hydraulics               & 213                 & 5\%                 & 11\%                & \multicolumn{1}{l}{45\%}  & 0.10\%         & \multicolumn{1}{l}{39\%}  & 5\%               & 5.9                          \\
-CloverLeaf3D             & 186                 & 6\%                 & 21\%                & \multicolumn{1}{l}{59\%}  & <0.01\%         & \multicolumn{1}{l}{15\%}  & 22\%              & 235.6                        \\
-Synthetic                & 192                 & 5\%                 & 21\%                & \multicolumn{1}{l}{58\%}  & 0.01\%         & \multicolumn{1}{l}{16\%}  & 23\%              & 46.8                         \\ 
+Tokmak      & 122                 & 4\%                 & 14\%                & 54\%          & 2\%  & 26\%               & 19.4                         \\
+Supernova    & 275                 & 6\%                 & 21\%                & 58\%         & 3\%  & 12\%              & 97.2                         \\
+Hydraulics    & 213                 & 5\%                 & 11\%                & 45\%           & 2\%  & 37\%               & 5.9                          \\
+CloverLeaf3D             & 186                 & 6\%                 & 21\%                & 59\%         & 3\%  & 12\%              & 235.6                        \\
+Synthetic                & 192                 & 5\%                 & 21\%                & 58\%       & 4\%  & 12\%              & 46.8                         \\ 
 \bottomrule
 \end{tabular}
 \end{center}
