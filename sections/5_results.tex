@@ -44,8 +44,8 @@ This is consistent with a unit-cost-based efficiency~\cite{Moreland2015:ISC} usi
 For this formulation, perfect scaling would have an efficiency value of $1$ for all numbers of ranks.
 That said, for our experiments, the weak scaling efficiency significantly declines as the number of ranks increases, even for cases that are well suited for the POD algorithm (i.e., Tokamak and Synthetic).
 Additionally, the bottom half of Figure~\ref{fig:results:scale}
-shows that increasing the number of advection steps results in decreased efficiency.
-In particular, the yellow, green, and purple lines ($500$, $1000$, and $2000$ advection steps) have the worst
+shows that increasing the number of advection steps results in decreased efficiency, i.e.,
+the yellow, green, and purple lines ($500$, $1000$, and $2000$ advection steps) have the worst
 efficiency, in particular with the Supernova and the CloverLeaf3D datasets.
 %indicates that when fixing the number of ranks, the efficiency drops as the number of advection steps grows and is
 
@@ -65,7 +65,7 @@ The Gantt charts of the Tokamak, Hydraulics, and Synthetic datasets display a mo
 %\dave{Insert references back to equation 1.}
 
 
-To evaluate the overall efficiency of an algorithm during its execution, we introduce a metric called \emph{rank participation}. This metric helps us understand how well the algorithm is performing by indicating the fraction of ranks that are actively working. To calculate rank participation, we divide the number of ranks actively working ($N_A$) by the total number of ranks in the parallel job ($N_T$). 
+To evaluate the overall efficiency of an algorithm during its execution, we introduce a metric called \emph{rank participation}. This metric captures how well the algorithm is performing by indicating the fraction of ranks that are actively working. To calculate rank participation at a moment in time during execution, we divide the number of ranks actively working ($N_A$) by the total number of ranks in the parallel job ($N_T$). 
 % This sentence was removed by Hank, as it is gets duplicative with a later statement on aggregrated rank participation.
 %This can be measured at any point during the execution of the algorithm or integrated over its entire duration. 
 A rank participation of $1$ indicates that the workload is perfectly balanced among all ranks whereas a rank participation of $1/N_T$ suggests that only one rank is working while the others remain idle.
@@ -107,10 +107,12 @@ blue regions denote advection time, white regions both communication time and wa
 %\dave{participation rate images: add charts with more ranks/steps. Can normalize the runtime so that multiple runs can be put in 1 plot.}
 % Jay: the exeuction time is a little bit different for different configurations, maybe we need double check about the proper visualization results, I tested 128 blocks with 50 steps, which has similar trend with current results. 
 
-Figure~\ref{fig:results:pr} shows the rank participation values for the same runs shown in Figure~\ref{fig:results:gantt} ($128$ blocks and $2000$ advection steps).
+Figure~\ref{fig:results:pr} shows the rank participation values as a function of time for the same runs shown in Figure~\ref{fig:results:gantt} ($128$ blocks and $2000$ advection steps).
 %\ken{It just occured to me that the phrase ``rank participation rate'' is used several times. Is rank participation really a rate? A rate generally compares things of different units, which is not the case here. I suggest removing rate and just say ``rank participation''.}
 % Jay: we updated it into rank participation and aggregated rank participation
-The rank participation curve provides a straightforward view of the number of ranks actively engaged as the algorithm progresses. We note that a rank is marked as participating when it is performing any of the following tasks: \ModelA\, \ModelBO\ and \ModelEO\ from Equation~\ref{model:eq1}. And conversely, a rank is marked as not participating when in tasks \ModelC\ and \ModelW\ from Equation~\ref{model:eq1}.
+The rank participation curve provides a straightforward view of the number of ranks actively engaged as the algorithm progresses. We note that a rank is marked as participating when it is performing any of the following tasks from Equation~\ref{model:eq1}:
+{\ModelA}, {\ModelBO}, or {\ModelEO}.
+And conversely, a rank is marked as not participating when performing tasks \ModelC\ or \ModelW\ from Equation~\ref{model:eq1}.
 
 
 The rank participation charts shown in Figure~\ref{fig:results:pr} highlight the problems with efficiency for the Supernova and the CloverLeaf3D datasets as there is a dramatic drop in participation at the outset of the execution.
