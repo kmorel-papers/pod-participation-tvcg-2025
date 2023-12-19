@@ -65,10 +65,13 @@ The Gantt charts of the Tokamak, Hydraulics, and Synthetic datasets display a mo
 %\dave{Insert references back to equation 1.}
 
 
-To evaluate the overall efficiency of an algorithm during its execution, we introduce a metric called \emph{rank participation}. This metric captures how well the algorithm is performing by indicating the fraction of ranks that are actively working. To calculate rank participation at a moment in time during execution, we divide the number of ranks actively working ($N_A$) by the total number of ranks in the parallel job ($N_T$). 
+To evaluate the overall efficiency of an algorithm during its execution, we introduce a metric called \emph{rank participation}. This metric captures how well the algorithm is performing by indicating the fraction of ranks that are actively working. To calculate rank participation at a given moment in time during the execution, we divide the number of ranks actively working 
+%($N_A$) 
+at that moment in time by the total number of ranks in the parallel job  ($N$).
+%($N_T$). 
 % This sentence was removed by Hank, as it is gets duplicative with a later statement on aggregrated rank participation.
 %This can be measured at any point during the execution of the algorithm or integrated over its entire duration. 
-A rank participation of $1$ indicates that the workload is perfectly balanced among all ranks whereas a rank participation of $1/N_T$ suggests that only one rank is working while the others remain idle.
+A rank participation of $1$ indicates that the workload is perfectly balanced among all ranks whereas a rank participation of $1/N$ suggests that only one rank is working while the others remain idle.
 
 %To quantify the overall efficiency, we introduce a simple metric called \emph{rank participation} to illustrate the overall performance of the algorithm over the course of execution. Rank participation is defined as the fraction of ranks actively doing work. Specifically, if $N_T$ is the total number of ranks in the parallel job and $N_A$ is the number of ranks actively doing work, then the rank participation is $N_A/N_T$. The rank participation can be measured instantaneously or integrated over the execution of the algorithm. A rank participation of $1$ represents a perfectly load balanced operation whereas a small rank participation of $1/N_T$ means one rank is working while the rest remain idle.
 
@@ -97,7 +100,7 @@ blue regions denote advection time, white regions both communication time and wa
 \begin{figure*}[ht]
 \centering
 \label{fig:scale}  \includegraphics[width=180mm]{./figs/Participation/rank_participation_all.pdf}
-\caption{Rank participation values of all evaluated datasets based on experiment results shown in Figure~\ref{fig:results:gantt}. The $x$ axis represents the execution time of the workload, and the $y$ axis represents the corresponding rank participation value at each moment.}
+\caption{Rank participation values of all evaluated datasets based on experiment results from Figure~\ref{fig:results:gantt}. The $x$ axis represents the execution time of the workload, and the $y$ axis represents the corresponding rank participation value at each moment.}
 %\dave{more descriptive.}
 %{Jay, added more descriptions, we may add more as needed.}
 
@@ -107,7 +110,7 @@ blue regions denote advection time, white regions both communication time and wa
 %\dave{participation rate images: add charts with more ranks/steps. Can normalize the runtime so that multiple runs can be put in 1 plot.}
 % Jay: the exeuction time is a little bit different for different configurations, maybe we need double check about the proper visualization results, I tested 128 blocks with 50 steps, which has similar trend with current results. 
 
-Figure~\ref{fig:results:pr} shows the rank participation values as a function of time for the same runs shown in Figure~\ref{fig:results:gantt} ($128$ blocks and $2000$ advection steps).
+Figure~\ref{fig:results:pr} shows the rank participation as a function of time for the same runs from Figure~\ref{fig:results:gantt}, i.e., those with $128$ blocks and $2000$ advection steps.
 %\ken{It just occured to me that the phrase ``rank participation rate'' is used several times. Is rank participation really a rate? A rate generally compares things of different units, which is not the case here. I suggest removing rate and just say ``rank participation''.}
 % Jay: we updated it into rank participation and aggregated rank participation
 The rank participation curve provides a straightforward view of the number of ranks actively engaged as the algorithm progresses. We note that a rank is marked as participating when it is performing any of the following tasks from Equation~\ref{model:eq1}:
@@ -115,8 +118,8 @@ The rank participation curve provides a straightforward view of the number of ra
 And conversely, a rank is marked as not participating when performing tasks \ModelC\ or \ModelW\ from Equation~\ref{model:eq1}.
 
 
-The rank participation charts shown in Figure~\ref{fig:results:pr} highlight the problems with efficiency for the Supernova and the CloverLeaf3D datasets as there is a dramatic drop in participation at the outset of the execution.
-The Tokamak and the Synethetic datasets exhibit relatively consistent and steady participation rates over the course the execution while the Hydraulics dataset lies somewhere in the middle.
+The rank participation charts shown in Figure~\ref{fig:results:pr} highlight the problems with efficiency for the Supernova and the CloverLeaf3D datasets, as there is a dramatic drop in participation at the outset of the execution.
+The Tokamak and the Synthetic datasets exhibit relatively consistent and steady participation rates over the course the execution while the Hydraulics dataset lies somewhere in the middle.
 
 We further compute the \emph{aggregated rank participation} over the course of a run by integrating the participation rank curve (the area under the rank participation curve) across a normalized time axis. If all ranks were engaged across the entirety of the run, the aggregated participation rate would be $1$. 
 The aggregated rank participation values are shown in Figure~\ref{fig:summary_RP} for all of the experiments in our study. 
@@ -131,20 +134,25 @@ Specifically, the Tokamak and the Synthetic data have high average rank particip
 \centering
 
 \includegraphics[width=180mm]{./figs/Participation/rank_participation_gather_all.pdf}
-\caption{Aggregated participation rates for 2000-particle (\hank{correct?} \textcolor{red}{Jay:There are 5 different ranks * 5 different advection steps for each dataset. The number of particles(seeds) are fixed as 5000 for each block, the results of each experiment is represented by one dot in this figure.} experiments across all five datasets for
-different concurrencies.
-%For each sub-figure, the X-Axis represents the total number of 
+\caption{Aggregated participation for all experiments.  The five subplots correspond to the five data sets, and each colored line within a subplot corresponds to the number
+of ranks.  Note that the X-Axis is showing behavior as the number of advection steps to take increases, i.e., the tick marks at 1000 correspond to the behavior
+across an entire experiment that has particles travel 1000 steps, while the tick marks at 2000 correspond to different experiments where the particles
+travel 2000 steps.
+%Each subplot corresponds to a data set, with colored lines corresponding to the number of MPI ranks.  The X-Axis for each subplot is the maximum number of advection steps.
+ %and each for 2000-particle (\hank{correct?} \textcolor{red}{Jay:There are 5 different ranks * 5 different advection steps for each dataset. The number of particles(seeds) are fixed as 5000 for each block, the results of each experiment is represented by one dot in this figure.} experiments across all five datasets for
+%different concurrencies.
+%%For each sub-figure, the X-Axis represents the total number of 
 %steps particles could travel and the Y-Axis represents the aggregated
 %participate rate.
-Each point in the figure represents aggregated rank participation value with the specific number of ranks and advection steps. 
-For example, if an experiment 
-running with $N$ ranks 
-on data set $D$ 
-had 2000 particles traveling $S$ steps 
-resulting in an aggregated participation rate of $R$,
-then the curve colored with $N$'s color (see legend)
-in the sub-figure corresponding to $D$ will have a point ($S$, $R$).
-\ken{Should we get rid of this ``For example'' sentence? It is just explaining how an X-Y plot works, but makes it more confusing.}
+%Each point in the figure represents aggregated rank participation value with the specific number of ranks and advection steps. 
+%For example, if an experiment 
+%running with $N$ ranks 
+%on data set $D$ 
+%had 2000 particles traveling $S$ steps 
+%resulting in an aggregated participation rate of $R$,
+%then the curve colored with $N$'s color (see legend)
+%in the sub-figure corresponding to $D$ will have a point ($S$, $R$).
+%\ken{Should we get rid of this ``For example'' sentence? It is just explaining how an X-Y plot works, but makes it more confusing.}
 %For example, if we compute the average value of the Tokamak results shown in Figure~\ref{fig:results:pr}, we can compute one aggregated rank participation value ($y$ axis) with $128$ ranks (labeled by purple color) and $2000$ advection steps ($x$ axis) in the current Tokamak subfigure.
 %\dave{more verbose}
 % Jay the caption is updated and we can add more sentences as needed
@@ -163,7 +171,8 @@ As described in model for execution time (\S\ref{subsec:model:def}), the overall
 particle, i.e., the particle that takes the longest
 to complete execution.
 %
-This section focuses on the slowest particle for the configurations with 128 ranks and $2000$ steps\footnote{There are five such configurations, one for each dataset.}.
+This section focuses on the slowest particle for the configurations with 128 ranks and $2000$ steps for each of our five data sets.
+%\footnote{There are five such configurations, one for each dataset.}.
 %
 The results are shown in Table~\ref{tab:long_particle}. %and Figure~\ref{fig:particle_long_exec}.
 % Jay: discuss Figure6 in V-C3 since we move some contents here
@@ -213,7 +222,7 @@ MPI ranks.
 \centering
 \includegraphics[width=180mm]{./figs/ParticleLongExec/particle_gantt_five_datasets_white_wait.pdf}
 \caption{Gantt charts of the particle with the longest execution time for experiments where there are $128$ blocks and $2000$ advection steps. 
-The white color bars represent the communication and wait stage of the longest running particle. The pink color represents \ModelBO\, \ModelEO\, \ModelI\, and other uncategorized time between measurements of the longest running particle. Other colored bars represent the \Acolor{advection} time, with each color representing time spent
+The white color bars represent the communication and wait stage of the longest running particle. The pink color represents {\ModelBO}, {\ModelEO}, {\ModelI}, and other uncategorized time between measurements of the longest running particle. Other colored bars represent the \Acolor{advection} time, with each color representing time spent
 on a different MPI rank.  For example, for CloverLeaf3D,
 the particle travels back and forth between two MPI ranks
 colored yellow and green. 
@@ -325,13 +334,13 @@ other particles, their lifetime varies
 tremendously, from 5.9s for the Hydraulics dataset to 235.6s for
 the CloverLeaf3D dataset.
 %
-This is not attributable to ping-pong particles, either, as $N_p$ is relatively
-similar across the datasets and even higher for Hydraulics than for
-CloverLeaf3D.
-\ken{I suggest removing this sentence. First, we have not yet talked about ping-pong particles, so this statement seems premature. Second, I do not think it is accurate to suggest that the variability of $T_p$ is unrelated to ping-pong particles. (If removed, also remove ``Rather'' in the following sentence.)}
+%This is not attributable to ping-pong particles, either, as $N_p$ is relatively
+%similar across the datasets and even higher for Hydraulics than for
+%CloverLeaf3D.
+%\ken{I suggest removing this sentence. First, we have not yet talked about ping-pong particles, so this statement seems premature. Second, I do not think it is accurate to suggest that the variability of $T_p$ is unrelated to ping-pong particles. (If removed, also remove ``Rather'' in the following sentence.)}
 %
 
-Rather, the issue is the load on a given MPI rank.
+The variation in execution time is due to the load on a given MPI rank.
 %
 When the slowest particle arrives at an MPI rank for the CloverLeaf3D
 configuration, it is getting processed in groups as large as almost $100,000$ particles (more details are discussed in \S~\ref{sec:expresults:allparticles}).
@@ -389,11 +398,11 @@ $2\times$--$4\times$ more time.
 %
 Furthermore, the \ModelEO\ time tends to grow with the size of the particle group being processed.
 %
-This is because there remains significant bookkeeping at the end of the advection round to manage the resulting particle states, which can be different for each particle.
+This is because there is significant bookkeeping at the end of the advection round to manage the resulting particle states, which can be different for each particle.
 %
-The particles must be processed to determine which are active vs. terminated.
+The particles must be processed to determine which are active and which are terminated.
 %
-Those that are active must be partitioned based on the block to which they are entering, and their respective data must be placed in buffers to be ready for the communication step.
+Those that are active must be partitioned based on the block to which they will enter, and their respective data must be placed in buffers to be ready for the communication step.
 %
 We highlight this result as we note previous work has (reasonably) focused on optimizing the computation directly involved in \Acolor{advection}, but the time for auxiliary computation is still important.
 %
@@ -401,7 +410,7 @@ For a single-block the effect of \EOcolor{$EO$} is insignificant because there i
 %
 But with MPI communication, this process has to happen regularly as particles pass in and out of blocks.
 %
-\ken{Note to Hank: I've reworded and expanded this. Is there enough information here to justify the subsubsection?}
+%\ken{Note to Hank: I've reworded and expanded this. Is there enough information here to justify the subsubsection?}
 %First, particles need to be checked to see if they terminated.
 %
 %If not, they needed to be loaded into a queue with other particles being sent to the same destination MPI ranks.
@@ -435,7 +444,7 @@ Takeaway: communication is not the problem, it's all of the overheads associated
 \subsubsection{Illustration of ping pong particles}
 \label{subsec:pingpong}
 
-Figure~\ref{fig:particle_long_exec} reveals the pattern followed by the slowest particle
+Figure~\ref{fig:particle_long_exec} shows the pattern followed by the slowest particle
 in each configuration.
 %
 In all cases, the amount of solid color (processing
@@ -446,6 +455,12 @@ For the CloverLeaf3D dataset, the long particle spends most of its time back
 and forth between the ``green'' and ``yellow'' MPI ranks.
 %
 We refer to particles that repeatedly pass back and forth between two adjacent MPI ranks as ``ping pong particles.''
+%
+These particles suffer from both of the issues just identified ---
+they spend more time waiting in queues to advect and they spend more time on end overhead.
+%
+The fundamental issue is not that they are traveling back and forth between the same two blocks, but rather that they complete so few
+advection steps before moving on to the next block, and thus need to visit many blocks and incur extra overheads.
 
 %
 For the Tokamak and Synthetic datasets, although the particle travels in a loop, there are more than two MPI ranks involved along the particle advection path.
