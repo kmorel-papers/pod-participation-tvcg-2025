@@ -235,6 +235,12 @@ a vertical black line.
 \label{fig:particle_long_exec}
 \end{figure*}
 
+\begin{figure*}[ht]
+\centering
+\includegraphics[width=180mm] {./figs/ParticleTermination/particles_all_dots_all_alivetime_groupsize}
+\caption{X axis is $T_p$ (alive time), Y axis is accumulated group size.}
+\label{fig:scatter_accGroup_aliveTime}
+\end{figure*}
 
 \if 0
 \subsubsection{Advection and Wait Times}
@@ -367,7 +373,7 @@ in line.
 In contrast, the fastest experiment, Hydraulics, has very small groups
 sizes, on the order of ten thousand, and so its runtime is much faster.
 %
-Figure~\ref{fig:particle_statistics_details} shows the group sizes across
+Figure~\ref{fig:scatter_accGroup_aliveTime} shows the group sizes across
 all configurations; these group sizes correlate closely with $T_p$. %total alive time.
 
 \if 0
@@ -526,10 +532,12 @@ One important observation is that the orange curve in Figure~\ref{fig:particle_n
 Although the number of active particles shown in Figure~\ref{fig:particle_num} decreases gradually for the Tokamak, the Hydraulics, and Synthetic datasets\footnote{There is no ping pong particles for these datasets.}, the termination reasons are distributed differently. For the Synthetic dataset, most green colored bars are located at the right half of execution time, indicating more particles are advected to maximal steps. In particular, Table~\ref{tab:particle_exit} illustrates $61.1\%$ of particles terminate because of ``Max steps'' for the Synthetic dataset. In contrast, there are only $28.8\%$ and $1.4\%$ for the Tokamak and the Hydraulics, respectively. The percentage of particles terminated by completing maximal advection steps also corresponds to the particle advection execution time shown in Figure~\ref{fig:particle_long_exec} where the Hydraulics dataset has the shortest particle advection time and Tokamak and Hydraulics datasets take a little bit longer.
 
 
+\if 0
 Furthermore, we also collect key statistics when particles are terminated. Figure~\ref{fig:particle_statistics_details} illustrates information on associated particles with a sample rate of $100$. For each sampled particle, their statistics include the execution time ($T_p$), accumulated \CWcolor{communication and wait} time, accumulated \Acolor{advection} time, accumulated \BOcolor{$BO$} and \EOcolor{$EO$}, and accumulated group size. Then, we sort particles according to their accumulated group size and draw all bar plots for each statistic in the figure. The first observation we draw from the figure is the strong positive relationship between the accumulated group size, accumulated \ModelBO\ and \ModelEO\, and accumulated \Acolor{advection} time. The second observation is that the total execution time is influenced by accumulated \CWcolor{wait time}, accumulated \ModelBO\, \ModelEO\, and accumulated \ModelA\ time. This observation matches the discussion of Equation~\ref{model:eq2} for the particle-centric model. In particular, we can observe a triangular gap between the Supernova data (a.2) and the CloverLeaf3D (a.4) data at the right stage of figures describing the total lifetime. This gap is caused by the fact that the quick drop of accumulated communication and wait time of these two datasets. With the increase of the accumulated advection time, the total alive time increases, and the gap is filled. 
 \ken{To be honest, I am having a hard time understanding the point of the discussion centered around Figure \ref{fig:particle_statistics_details}. All I'm getting is that particles with larger group sizes take longer to advect. This could probably be made more understandable with 5 scatterplots showing the accumulated group size to the alive time for each dataset.}
 \dave{Added the scatter plots mentioned by Ken in Figure~\ref{fig:scatter_accGroup_aliveTime}.}
 
+\fi
 
 \if 0
 \subsection{Particle-centric Analysis}
@@ -563,6 +571,7 @@ The values for each variable in Equation~\ref{model:eq2} are shown as a percenta
 
 
 
+\if 0
 \begin{figure*}[ht]
 \centering
 \includegraphics[width=180mm]{./figs/ParticleTermination/particles_all_dots_statistics.pdf}
@@ -596,11 +605,6 @@ In particular, Subfigure (e.1)-(e.5) shows accumulated group size along the adve
 }
 \label{fig:particle_statistics_details}
 \end{figure*}
+\fi
 
 
-\begin{figure*}[ht]
-\centering
-\includegraphics[width=180mm] {./figs/ParticleTermination/particles_all_dots_all_alivetime_groupsize}
-\caption{X axis is $T_p$ (alive time), Y axis is accumulated group size.}
-\label{fig:scatter_accGroup_aliveTime}
-\end{figure*}
