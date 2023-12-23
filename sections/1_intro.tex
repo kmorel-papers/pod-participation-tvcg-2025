@@ -49,9 +49,9 @@ We introduce a novel metric called \emph{rank participation} to effectively quan
 The challenges of the POD algorithm at scale are well known~\cite{EuroVisSTAR2023}.
 In using these metrics, we find that the POD algorithm can be efficient for some select cases, but that the participation rates are much worse than expected for the majority of the configurations in our experiments.
 
-Using a combination of the rank- and particle-centric analysis, we identify two primary factors that lead to decreased performance, which to the best of our understanding have not been described in the literature.
+Our second contribution comes from an analysis of individual particles being advected. We have identified two primary factors that lead to decreased performance, which to the best of our understanding have not been described in the literature.
 First, the number of particles that are processed together in a group on a given rank can cause a significant increase in the overall execution time.
-Second, the overhead (not the communication itself) of transferring particles between processes grows unexpectedly and has a dramatic impact on the overall execution time.
+Second, the overhead (not the communication itself) of transferring particles between processes grows unexpectedly and has a dramatic impact on the overall execution time. We also identify cases where these overheads rapidly accumulate. These cases, which we term ``ping pong effect'', occur when flow features span multiple blocks. This results in particles repeatedly circulating between the blocks containing the flow features.
 
 %Once identified, it becomes imperative to understand the underlying issues of poor performance and how to avoid them. Using both particle- and rank-centric analysis we detect two primary factors, which to the best of our understanding have not been described in the literature. First, the number of particles in a group that are processed together on a rank can significantly increase the overall time. Second, the overhead (not the communication itself) of transferring particles between processes grows unexpectedly.  We have identified cases where particles repeatedly circulate among blocks (which we term as ping-pong particles in this work) and have dramatic effects on performance.
 
@@ -74,9 +74,9 @@ Second, the overhead (not the communication itself) of transferring particles be
 %\end{enumerate}
 
 The rest of the paper is organized as follows. \S~\ref{sec:related-work} discusses the background and related work. \S~\ref{sec:model} describes the particle advection algorithm and derives a model for the execution time.
-\S~\ref{sec:exp_overview} describes the experiments performed and  \S~\ref{sec:expresults} provides a detailed evaluation of the results.
+\S~\ref{sec:exp_overview} describes the experiments performed, and  \S~\ref{sec:expresults} provides a detailed evaluation of the results.
 In \S~\ref{sec:discussion}, we discuss the implications of our findings and describe approaches for alleviating their effects.
-Finally, we provide a summary and concluding thoughts in \S~\ref{sec:con_future}.
+Finally, we conclude the paper and indicate future works in \S~\ref{sec:con_future}.
 
 
 %Unbalanced workloads increases idle time of processes and decreasing resource utilization efficiency. Static~\cite{nouanesengsy2011load} and dynamic workload redistribution algorithms~\cite{} have studies to decrease the unbalance of flow field analysis based on particle advection.

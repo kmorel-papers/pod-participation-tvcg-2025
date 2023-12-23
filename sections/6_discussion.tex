@@ -7,7 +7,7 @@
 In this section, we discuss two significant issues with parallel particle advection. 
 The first is the surprisingly low participation rate of ranks in a parallel job, even for use cases where the POD algorithm is well suited.
 The second is our observation of the ``ping pong effect'' where the runtime can be extended by ``ping pong particles.'' These particles are exchanged back and forth among a small number of processes (such as two adjacent blocks explored in this paper) as their trajectory loops between them.
-The ping pong effect happens more often and with more particles than we were expecting. Although the rank participation and ping pong effect are inextricably linked, we discuss them separately to address the features specific to each in \S~\ref{discus:rankp} and \S~\ref{discus:pingpong}. 
+The ping pong effect happens more often and with more particles than we were expecting. Although the rank participation and ping pong effect are inextricably linked, we discuss them separately to address the features specific to each in \S~\ref{discus:rankp} and \S~\ref{discus:pingpong}, respectively. 
 Finally, we discuss several potential solutions to resolve the issue caused by ping pong particles in \S~\ref{discus:potential_solutions}.
 
 %\textcolor{red}{V-C uses ``ping pong particles'' and refer the bad effects caused by these particles as ``ping pong effect'' so I updated the term and also use ping ponging instead of ping-ponging here to make it consistent, we may updated it as needed}
@@ -19,7 +19,7 @@ The potential for load imbalance for POD particle advection has long been known.
 However, the actual effect of this load imbalance has been anecdotal at best and is often discounted as too minor or too rare of an effect to justify an implementation in production tools.
 In our quantitative study of load balance through rank participation, we find that load balance is worse than expected under conditions surmised to be favorable (e.g., the Tokamak and Synthetic datasets where the flow continuously circulates).
 
-As mentioned in the related work (\S~\ref{sec:related-work}), previous investigations provide techniques, particularly hybrid POD/POS techniques \cite{Pugmire2009,kendall2011simplified,Peterka2011:IPDPS,guo2013coupled, binyahib2019lifeline,binyahib2021hylipod}, that should improve the load balancing, and we should investigate integrating these into production tools.
+As mentioned in the related work (\S~\ref{sec:related-work}), previous investigations provide techniques, particularly hybrid POD/POS techniques \cite{Pugmire2009,kendall2011simplified,Peterka2011:IPDPS,guo2013coupled, binyahib2019lifeline,binyahib2021hylipod}, that should improve the load balancing, and we should investigate integrating these optimization mechanisms into production tools.
 That said, the problem becomes even more challenging for on-node \emph{in situ} visualization \cite{InSituTerminology} where mesh data placement is predetermined and mesh data movement is restricted or infeasible.
 
 The load balancing issue suggests that off-node \emph{in situ} (often referred to as \emph{in transit}) would provide a double win over on-node \emph{in situ}.
@@ -72,16 +72,19 @@ In fact, the ping pong effect only becomes an issue when large numbers of partic
 % Ken: Commenting out this because (1) it claims that the particle backoff is taking a long time which is not true and (2) the observation that ranks that spend more time advecting take longer is not particularly interesting.
 %Referring back to the rank-centric model (Equation~\ref{model:eq1}), we observe that for a given rank $r$ and round $i$ that \EOcolor{$EO_r^{i}$} is not influenced by the length of the particle trajectories (unlike \Acolor{$A_{r}^i$}); however, it is  impacted by the number of particles that exit the domain boundary. This is because each particle that exits the data block necessitates extra processing to move the particle to the boundary.
 From the perspective of a particle-centric model (Equation~\ref{model:eq2}), 
-a particle $p$ passing through block $i$ has a minimal value of \Acolor{$T_A(p,i)$} if it is being processed alone.
+a particle $p$ passing through block $i$ has a minimal value of \pModelA\ if it is being processed alone.
 However, in practice, a particle is bundled with other particles that have arrived at a given block.
 Such behavior is desirable to keep processors busy, but
 %when too many particles are bundled, 
-\Acolor{$T_A(p,i)$} grows as particle $p$ must wait for its fellow particles to also complete before it can move to the next processor.
-This delay can compound the value of $\sum_i \Acolor{$T_A(p,i)$}$.
+\pModelA\ grows as particle $p$ must wait for its fellow particles to also complete before it can move to the next processor.
+This delay can compound the value of $\sum_i$ \pModelA.
+
+
 %For a particle that passes the $i^{th}$ block along its path, the minimal value of $A_{p}^i$ is the situation where there is only one particle of this block. However, in practice, the dedicated block also need to process other particles at same time. The extra particles processed by this block increase the value of $A_{p}^i$. Therefore, the large batch size during the particle advection path indicates the large value of $\sum A_{p}$, and therefore increase the particle execution time. Besides, since the process holding the receiving process might be occupied, the targeted particle need to wait for the completion of the particle advection in the previous round to use the corresponding computation resource. Therefore, the large batch size along path can also increase the wait time.  
 
-Additionally, when a group of particles traverses a large number of blocks, these particles will incur the extra overheads (\BOcolor{$T_{BO}(p,i)$} and \EOcolor{$T_{EO}(p,i)$}) associated with entering and exiting a block.
-Paths traversing many blocks also incur more overall communication and wait time (\CWcolor{$T_{CW}(p,i)$}).
+Additionally, when a group of particles traverses a large number of blocks, these particles will incur the extra overheads 
+(\pModelBO\ and \pModelEO) associated with entering and exiting a block.
+Paths traversing many blocks also incur more overall communication and wait time (\pModelCW).
 %, such as getting active particles, updating particle status, small advection steps\footnote{When particle is advected close to boundary of the current block, the RK4 method might fail with the original advection step, we dynamically find smaller step and advect particle as close to the boundary as possible.}, and communication costs.
 %
 %
@@ -100,7 +103,7 @@ These results illustrate that both large group size and ping pong particles comp
 
 The fact that the ping pong effect worsens as more particles participate suggests that this is not caused by communication latency.
 An obvious problem with a large number of ping pong particles is that a large number of long trajectories must be computed by a small number of processes.
-However, the same could be said if a large number of particles have long, cyclic trajectories contained within a single partition, yet our measurements suggest that a ping pong effect is worse despite having two or more processes to divide the work.
+However, the same could be said if a large number of particles have long, cyclic trajectories contained within a single partition, yet our measurements suggest that a ping pong effect is worse despite having two processes to divide the work.
 
 The ping pong particles clearly have more overhead than the equivalent trajectory on a single partition.
 One potential overhead is the time to transfer particle data between processes.
@@ -149,10 +152,11 @@ The research challenge in this direction is to efficiently find a strategy to ma
 \begin{figure}[htb]
 \centering
 
-\includegraphics[width=80mm]{./figs/GantCharts/rank_gantt_all_duplicate.png}
+\includegraphics[width=76mm]{./figs/GantCharts/rank_gantt_all_duplicate_800.png}
 \caption{Gantt charts of the experiments rerun with the blocks of ping pong particles \emph{duplicated} across all ranks.
     Supernova (left) has blocks 76 and 77 duplicated across all other ranks whereas Cloverleaf3D (right) has blocks 45 and 53 duplicated across all other ranks.} 
 \label{fig:discuss:dup}
+\vspace{-10pt}
 \end{figure}
 
 
@@ -171,10 +175,10 @@ Of course, the research challenge is identifying and duplicating the necessary d
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=80mm]{./figs/GantCharts/rank_gantt_all_merge.png}
+\includegraphics[width=76mm]{./figs/GantCharts/rank_gantt_all_merge_800.png}
 \caption{Gantt charts of the experiments rerun with the blocks of ping pong particles \emph{merged} together. Supernova (left) has blocks 76 and 77 merged into one large data block and placed on rank 76 whereas Cloverleaf3D (right) has blocks 45 and 53 merged and placed on rank 53.}
 \label{fig:discuss:merge}
-\vspace{-10pt}
+\vspace{-5pt}
 \end{figure}
 
 
@@ -196,9 +200,10 @@ Figure~\ref{fig:discuss:dup_merge} illustrates two solutions by merging and dupl
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=80mm]{./figs/GantCharts/rank_gantt_all_earlyterm.png}
-\caption{Gantt chart of Supernova and CloverLeaf3D data set with the strategy of early termination for ping pong particles.} 
+\includegraphics[width=76mm]{./figs/GantCharts/rank_gantt_all_earlyterm_800.png}
+\caption{Gantt chart of Supernova and CloverLeaf3D dataset with the strategy of early termination for ping pong particles.} 
 \label{fig:discuss:earlyterm}
+\vspace{-5pt}
 \end{figure}
 
 Another solution is to detect particles that are trapped in a vortex and terminate them when they travel back along the vortex.

@@ -1,18 +1,17 @@
 \section{Theoretical Considerations}
 \label{sec:model}
-This section describes the framework used to analyze the execution time for a parallel particle advection workload.
-\S~\ref{subsec:model:algorithm} describes the algorithm used in this study.
-In \S~\ref{subsec:model:def} we define terms for computational tasks in the algorithm and provide a model for the execution time from a rank- and particle-based perspective. This latter perspective is used as a basis for a large proportion of the analysis for the results in \S~\ref{sec:expresults}.
+This section presents a framework used to analyze the execution time for a parallel particle advection workload. In particular,
+\S~\ref{subsec:model:algorithm} describes the POD algorithm adopted in this study. \S~\ref{subsec:model:def} defines terms for computational tasks in the POD algorithm and provides a model for the execution time from a rank- and a particle-based perspective. The model provides a theoretical foundation in explaining experiment results in \S~\ref{sec:expresults}.
 
 
 \subsection{Particle advection algorithm}
 \label{subsec:model:algorithm}
 
 \input{sections/algorithm}
-
+%
 Algorithm~\ref{pvalgo} contains the pseudocode for performing parallel particle advection used in this paper.
 It uses the parallelize over data (POD) scheme where the data blocks are spatially partitioned across a set of processes. Each rank performs the advection for each particle that passes through the block it is assigned. 
-During \Icolor{initialization}, each rank assigns the particles contained in the local block to a variable called ActiveQueue (Line~\ref{pvalgo:I1}) and then a global count of the number of particles across all processes is computed (Line~\ref{pvalgo:I2}).
+During \Icolor{initialization}, each rank assigns the particles contained in the local block to a variable called ActiveQueue (Line~\ref{pvalgo:I1}) and then the number of particles across all processes is computed (Line~\ref{pvalgo:I2}).
 
 Following initialization, the algorithm executes a while loop until all of the particles terminate or exit the global bounds of the data. The while loop consists of two phases: computation and communication.
 %
@@ -30,7 +29,7 @@ Next, at the \EOcolor{end} of advection, the particles exiting the block, $P_{ou
 
 
 Following computation, the \CWcolor{communication} phase is performed using asynchronous message passing with MPI~\cite{mpi40}.
-The first step is to send particles in the $P_{out}$ queue to their destinations. The destination rank can be determined from the location of each particle in $P_{out}$. The particles being sent to each destination are bundled together and sent using the asynchronous \texttt{MPI\_Isend}  call (Line~\ref{pvalgo:C1}).
+The first step is to send particles in the $P_{out}$ queue to their destinations. The destination rank can be determined from the location of each particle in $P_{out}$.\footnote{The states of particles are also updated when computing terminated particles in Line~\ref{pvalgo:EO2}.} The particles being sent to each destination are bundled together and sent using the asynchronous \texttt{MPI\_Isend}  call (Line~\ref{pvalgo:C1}).
 The second step is to update the global counter for the locally terminated particles (Line~\ref{pvalgo:C2}).
 If $P_{out}$ is empty or $N_{term}$ is zero, then the operations are both no-ops.
 The third step (Line~\ref{pvalgo:C3}) is to receive any incoming particles that have been sent by other ranks. This is done using \texttt{MPI\_Iprobe}, which will indicate if any messages have arrived from other ranks.
@@ -48,7 +47,9 @@ From Algorithm\ref{pvalgo} we define the following terms.
     \item \ModelI\  is the time for initialization. (Lines~\ref{pvalgo:I1}-~\ref{pvalgo:I2})
     \item \ModelBO\   denotes ``begin overhead'', the overhead required to initialize a worklet with a batch of particles. This overhead includes the time to select active particles and create the necessary data structures within the kernel for particle advection. (Line~\ref{pvalgo:BO1}).
     \item \ModelA\ denotes the time to advect a batch of particles until they terminate or leave the data block (Line~\ref{pvalgo:A1}).
-    \item \ModelEO\  denotes ``end overhead'', the overhead required to determine the status of each particle (i.e., determining the particles that leave the block and those that terminate) and clearing the ActiveQueue (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}).
+    \item \ModelEO\  denotes ``end overhead'', the overhead required to determine the status of each particle%
+    % (i.e., determining the particles that leave the block and those that terminate)
+    , organize the data into outgoing buffers, and clearing the ActiveQueue (Lines~\ref{pvalgo:EO1}-~\ref{pvalgo:EO3}).
     
     \item \ModelC\ represents the time to exchange particles and update the global counter. This includes serializing the particles into a message, sending it over the network, and deserialization. (Lines~\ref{pvalgo:C1}-~\ref{pvalgo:C3}).
     \item \ModelW\ represents the time spent when a rank has no work to perform and waiting for particles to arrive. When using asynchronous communication this term is difficult to compute, so we merge \ModelC\ and \ModelW\ into a single term, \ModelCW\ that captures the communication and wait time.    
@@ -56,11 +57,11 @@ From Algorithm\ref{pvalgo} we define the following terms.
 
 From the perspective of a particular rank, we can model the execution time as follows.
 Using the terminology in previous works~\cite{Peterka2011:IPDPS, Pugmire:HPV}, each iteration of the while loop (Lines~\ref{pvalgo:whileBegin}-~\ref{pvalgo:whileEnd} in Algorithm~\ref{pvalgo}) is called a \emph{round}.
-We define $T_X(r,i)$ to be the time for the $i^{th}$ iteration (or round) of the algorithm to execute task $X$ on rank $r$.
+For rank $r$, and a total number of rounds (iterations) $N_r$, the execution time, $T_r$ can be modeled as follows. 
+%We define $T_X(r,i)$ to be the time for the $i^{th}$ iteration (or round) of the algorithm to execute task $X$ on rank $r$.
 %From the perspective of a particular rank, $r$, we define $T_r(i,X)$ to be the time for $i^{th}$ iteration, or round of the algorithm to execute operation $X$.
-The execution time for rank $r$ with $N_r$ rounds, $T_{r}$ is:
 \begin{dmath}
-T_r = \rTimeModelI\ + \sum\limits_{i=1}^{N_r} \left [ \rTimeModelBO + \rTimeModelA + \rTimeModelEO  + \rTimeModelCW \right ]
+T_r = \rModelI\ + \sum\limits_{i=1}^{N_r} \left [ \rModelBO + \rModelA + \rModelEO  + \rModelCW \right ]
 \label{model:eq1}
 \end{dmath}
 
@@ -71,25 +72,25 @@ execution time for the rank with the longest execution time.
    T_{total} = \max (T_1,  \ldots, T_{R}) \nonumber
 \end{equation}
 
-
-As a particle is advected within a dataset, it traverses through a sequence of blocks. Given a particle with index $p$ that travels through a total of $N_p$ blocks (i.e., $B_1$, \ldots , $B_{N_p}$). We define $T_X(p,i)$ to be the time required for the $p^{th}$ particle to execute task $X$ on block $i$ in the sequence.
-The execution time for particle $p$ that traverses through block sequence $N_p$ is:
+As a particle is advected within a dataset, it traverses through a sequence of blocks. Given a particle with index $p$ that travels through a total of $N_p$ blocks (i.e., $B_1$, \ldots , $B_{N_p}$). For the $p^{th}$ particle that traverses through a total of $N_p$ blocks, the execution time $T_p$ can be modeled as follows.
+%We define $T_X(p,i)$ to be the time required for the $p^{th}$ particle to execute task $X$ on block $i$ in the sequence.  The execution time for particle $p$ that traverses through block sequence $N_p$ is:
 
 \begin{dmath}
-T_p = \pTimeModelI + 
-\sum\limits_{i=1}^{N_p} \left [ \pTimeModelBO +
-\pTimeModelA + 
-\pTimeModelEO + 
-\pTimeModelCW
+T_p = \pModelI + 
+\sum\limits_{i=1}^{N_p} \left [ \pModelBO +
+\pModelA + 
+\pModelEO + 
+\pModelCW
 \right ]
 \label{model:eq2}
 \end{dmath}
 
 The total execution time for the entire workload of $P$ particles, $T_{total}$ is simply the execution time for the slowest particle.
-
 \begin{equation}
    T_{total} = \max (T_1, \ldots, T_P) \nonumber
 \end{equation}
 
-It is important to note that Algorithm~\ref{pvalgo} processes groups of particles together. This is desirable to keep processors busy and to minimize the amount of communication. As such, particles are processed in groups, and the execution time is a function of the time to compute the particles in the same group as particle $p$.
+It is worth noting that Algorithm~\ref{pvalgo} processes groups of particles together. This design is desirable to keep processors busy and to minimize the amount of communication. As such, particles are processed in groups, and each term included in $T_p$ in Equation~\ref{model:eq2} is influenced by all particles in the same group as particle $p$.
 
+%and the execution time is a function of the time to compute the particles in the same group as particle $p$.
+  
