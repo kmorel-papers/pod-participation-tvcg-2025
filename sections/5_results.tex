@@ -183,9 +183,9 @@ the time it takes for a given particle to complete can change slightly from
 run to run, meaning the slowest in one experiment may get edged out by
 another particle in the next experiment.
 %
-For these results, we run an experiment to identify the slowest particle for that
+For these results, we ran an experiment to identify the slowest particle for that
 run,
-and then re-run the experiment with diagnostic information for that particle.
+and then re-ran the experiment with diagnostic information for that particle.
 %
 We continue to refer to this particle as the ``slowest particle'' in the second experiment.
 
@@ -217,8 +217,6 @@ MPI ranks.
 \S~\ref{subsec:pingpong} analyzes the reason,  and describes a phenomenon we refer to as ``\textbf{ping pong particles}.'' 
 %\textcolor{red}{Jay: it seems that ``ping pongs'' is often used as a verb, I try to use ``ping pong particles'' through whole paper to keep consistent}
 
-
-
 \begin{figure*}[ht]
 \vspace{-5pt}
 \centering
@@ -237,15 +235,17 @@ a vertical black line.
 \vspace{-6pt}
 \end{figure*}
 
+
 \begin{figure*}[ht]
 \centering
 \includegraphics[width=180mm] {./figs/ParticleTermination/particles_all_dots_all_alivetime_groupsize_2}
-\caption{Scatter plots for particles for the experiments with 128 blocks and 2000 advection steps. The $X$ axis is the execution time for each particle ($T_p$) and the $Y$ axis is the accumulated group size for the particle as it traverses through blocks. The particles are sampled at a rate of every $100^{th}$. 
+\caption{Scatter plots for particles for the experiments with 128 blocks and 2000 advection steps. The $X$ axis is the execution time for each particle ($T_p$) and the $Y$ axis is the accumulated group size for the particle as it traverses through blocks. The particles plotted are sampled at a rate of one of out of every $100$. 
 %\dave{Jay: Can you make the $1e6$ larger in this figure? And replace (second) with (s)} (updated)
 }
 \label{fig:scatter_accGroup_aliveTime}
 \vspace{-10pt}
 \end{figure*}
+
 
 \if 0
 \subsubsection{Advection and Wait Times}
@@ -353,33 +353,48 @@ the CloverLeaf3D dataset.
 
 The variation in execution time is due to the load on a given MPI rank.
 %
-When the slowest particle arrives at an MPI rank for the CloverLeaf3D
-configuration, it is getting processed in groups as large as almost 100,000 particles (more details are discussed in \S~\ref{sec:expresults:allparticles}).
+When a particle arrives at an MPI rank, it is processed as part of a group.
 %
-The green and yellow rectangles for the CloverLeaf3D 
-in Figure~\ref{fig:particle_long_exec} are as wide as they are
-because that is the time it takes to process not only the slowest particle,
+If the group is large, then the advection time for that particle on that rank will take
+longer.
+%
+For CloverLeaf3D, the group sizes get as large as 100,000 particles, while for Hydraulics they are
+often under 10,000.
+%
+Figure~\ref{fig:particle_long_exec} shows a Gantt chart for the slowest particles.
+%
+For CloverLeaf3D, the green and yellow rectangles 
+are as wide as they are
+because advection time covers not only the slowest particle,
 but also all of the particles it arrived with.
+%When the slowest particle arrives at an MPI rank for the CloverLeaf3D
+%configuration, it is getting processed in groups as large as almost 100,000 particles.
 %
-So, while a given MPI rank is working diligently on advecting particles,
+%
+%
+So while a given MPI rank is working diligently on advecting particles,
 these particles are taking long periods to move on to the next rank since there are so many particles to process.
 %
-
 Further, the issue is not that the particles are being processed in atomic
 groups;
 we experimented with communication schemes that sent smaller batches to other
 MPI ranks when they were completed and found the overall execution time did 
 not change significantly.
 %
-Instead, the issue is that a given MPI rank cannot process an incoming particle
-quickly because so many others arrived before it, and the particle effectively has to wait
-in line.
+%Instead, the issue is that a given MPI rank cannot process an incoming particle
+%quickly because so many others arrived before it, and the particle effectively has to wait
+%in line.
 %
-In contrast, the fastest experiment, Hydraulics, has very small groups
-sizes, on the order of ten thousand, and so its runtime is much faster.
+Figure~\ref{fig:scatter_accGroup_aliveTime} shows the delays resulting from large group sizes
+in another way.
 %
-Figure~\ref{fig:scatter_accGroup_aliveTime} shows the group sizes across
-all configurations; these group sizes correlate closely with $T_p$. %total alive time.
+For a given particle, it shows the ``accumulated group size,'' i.e., total group size over all the MPI ranks it visited.
+%
+For example, if a particle visited three MPI ranks and was part of groups of size 100, 200, and 600,
+then its accumulated group size would be 900.
+%
+This plot shows that CloverLeaf3D's slowest particle has an accumulated group size of almost nine million, while
+Hydraulics is well under a million, correlating closely with $T_p$.
 
 \if 0
 Further, the dominant terms of advection and waiting were 
