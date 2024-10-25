@@ -83,7 +83,7 @@ A rank participation of $1$ indicates that the workload is perfectly balanced am
 \begin{figure*}[ht]
 \centering
  
-\includegraphics[width=175mm]
+\includegraphics[width=173mm]
 % use low precision figure to improve compile time, change it to high precision figure in final version 
 %{./figs/GantCharts/rank_gantt_all_low_precision.png}
 {./figs/GantCharts/rank_gantt_all.png}
@@ -220,7 +220,7 @@ MPI ranks.
 \begin{figure*}[ht]
 \vspace{-5pt}
 \centering
-\includegraphics[width=170mm]{./figs/ParticleLongExec/particle_gantt_five_datasets_white_wait.pdf}
+\includegraphics[width=170mm]{./figs/ParticleLongExec/particle_gantt_five_datasets_white_wait.png}
 \caption{Gantt charts of the particle with the longest execution time for experiments where there are $128$ blocks and $2000$ advection steps. 
 The white color bars represent the communication and wait stage of the longest running particle. The pink color represents {\ModelBO}, {\ModelEO}, {\ModelI}, and other uncategorized time between measurements of the longest running particle. Other colored bars represent the \Acolor{advection} time, with each color representing time spent
 on a different MPI rank.  For example, for CloverLeaf3D,
@@ -239,7 +239,7 @@ a vertical black line.
 \begin{figure*}[ht]
 \centering
 \includegraphics[width=180mm] {./figs/ParticleTermination/particles_all_dots_all_alivetime_groupsize_2}
-\caption{Scatter plots for particles for the experiments with 128 blocks and 2000 advection steps. The $X$ axis is the execution time for each particle ($T_p$) and the $Y$ axis is the accumulated group size for the particle as it traverses through blocks. The particles plotted are sampled at a rate of one of out of every $100$. 
+\caption{Scatter plots for particles for the experiments with 128 blocks and 2000 advection steps. The $X$ axis is the execution time for each particle ($T_p$) and the $Y$ axis is the accumulated group size for the particle as it traverses through blocks. The particles plotted are sampled at a rate of one of out of every $1000$. 
 %\dave{Jay: Can you make the $1e6$ larger in this figure? And replace (second) with (s)} (updated)
 }
 \label{fig:scatter_accGroup_aliveTime}
@@ -394,7 +394,7 @@ For example, if a particle visited three MPI ranks and was part of groups of siz
 then its accumulated group size would be 900.
 %
 This plot shows that CloverLeaf3D's slowest particle has an accumulated group size of almost nine million, while
-Hydraulics is well under a million, correlating closely with $T_p$.
+Hydraulics is well only around $0.1$ million, correlating closely with $T_p$.
 
 \if 0
 Further, the dominant terms of advection and waiting were 
@@ -465,6 +465,7 @@ Takeaway: communication is not the problem, it's all of the overheads associated
 }
 \caption{Examples of particles that ping pong in the Supernova (left) and Cloverleaf3D (right) datasets. The long running particles are trapped into a vortex crossing two adjacent data blocks.}
 \label{fig:example_pingpong}
+\vspace{-10pt}
 \end{figure}
 
 \subsubsection{Illustration of ping pong particles}
@@ -536,7 +537,7 @@ Synthetic  & $26.2\%$  & $12.7\%$ & $61.1\%$  \\
 
 \begin{figure*}[ht]
 \centering
-\includegraphics[width=180mm]{./figs/ParticleTermination/particles_bars_all.pdf}
+\includegraphics[width=178mm]{./figs/ParticleTermination/particles_bars_all.pdf}
 \caption{The colored bars represent the number of terminated particles (labeled on the left $y$ axis) when using $128$ ranks and $2000$ advection steps. Different colors represent different termination reasons. 
 The orange curve represents the number of active particles (labeled on the right $y$ axis) within a specific time slot during the particle execution.}
 \label{fig:particle_num}
@@ -552,7 +553,7 @@ Although the number of active particles shown in Figure~\ref{fig:particle_num} d
 
 
 \if 0
-Furthermore, we also collect key statistics when particles are terminated. Figure~\ref{fig:particle_statistics_details} illustrates information on associated particles with a sample rate of $100$. For each sampled particle, their statistics include the execution time ($T_p$), accumulated \CWcolor{communication and wait} time, accumulated \Acolor{advection} time, accumulated \BOcolor{$BO$} and \EOcolor{$EO$}, and accumulated group size. Then, we sort particles according to their accumulated group size and draw all bar plots for each statistic in the figure. The first observation we draw from the figure is the strong positive relationship between the accumulated group size, accumulated \ModelBO\ and \ModelEO\, and accumulated \Acolor{advection} time. The second observation is that the total execution time is influenced by accumulated \CWcolor{wait time}, accumulated \ModelBO\, \ModelEO\, and accumulated \ModelA\ time. This observation matches the discussion of Equation~\ref{model:eq2} for the particle-centric model. In particular, we can observe a triangular gap between the Supernova data (a.2) and the CloverLeaf3D (a.4) data at the right stage of figures describing the total lifetime. This gap is caused by the fact that the quick drop of accumulated communication and wait time of these two datasets. With the increase of the accumulated advection time, the total alive time increases, and the gap is filled. 
+Furthermore, we also collect key statistics when particles are terminated. Figure~\ref{fig:particle_statistics_details} illustrates information on associated particles with a sample rate of $1000$. For each sampled particle, their statistics include the execution time ($T_p$), accumulated \CWcolor{communication and wait} time, accumulated \Acolor{advection} time, accumulated \BOcolor{$BO$} and \EOcolor{$EO$}, and accumulated group size. Then, we sort particles according to their accumulated group size and draw all bar plots for each statistic in the figure. The first observation we draw from the figure is the strong positive relationship between the accumulated group size, accumulated \ModelBO\ and \ModelEO\, and accumulated \Acolor{advection} time. The second observation is that the total execution time is influenced by accumulated \CWcolor{wait time}, accumulated \ModelBO\, \ModelEO\, and accumulated \ModelA\ time. This observation matches the discussion of Equation~\ref{model:eq2} for the particle-centric model. In particular, we can observe a triangular gap between the Supernova data (a.2) and the CloverLeaf3D (a.4) data at the right stage of figures describing the total lifetime. This gap is caused by the fact that the quick drop of accumulated communication and wait time of these two datasets. With the increase of the accumulated advection time, the total alive time increases, and the gap is filled. 
 \ken{To be honest, I am having a hard time understanding the point of the discussion centered around Figure \ref{fig:particle_statistics_details}. All I'm getting is that particles with larger group sizes take longer to advect. This could probably be made more understandable with 5 scatterplots showing the accumulated group size to the alive time for each dataset.}
 \dave{Added the scatter plots mentioned by Ken in Figure~\ref{fig:scatter_accGroup_aliveTime}.}
 
@@ -617,7 +618,7 @@ The bars for this final row correspond to the arrangement
 of the particles, so the bars are monotonically
 increasing from left to right.
 \if 0
-In particular, Subfigure (e.1)-(e.5) shows accumulated group size along the advection path for each particle. Subfigure (a.1)-(a.5) shows alive time of sampled particles (sample rate is $100$) in ascending order for accumulated group size. Subfigure (b.1)-(b.5) shows accumulated communication and wait time for each particle sorting by their accumulated group size. Subfigure (c.1)-(c.5) shows accumulated advection time sorting by their accumulated group size. Subfigure (d.1)-(d.5) shows accumulated BO and EO. 
+In particular, Subfigure (e.1)-(e.5) shows accumulated group size along the advection path for each particle. Subfigure (a.1)-(a.5) shows alive time of sampled particles (sample rate is $1000$) in ascending order for accumulated group size. Subfigure (b.1)-(b.5) shows accumulated communication and wait time for each particle sorting by their accumulated group size. Subfigure (c.1)-(c.5) shows accumulated advection time sorting by their accumulated group size. Subfigure (d.1)-(d.5) shows accumulated BO and EO. 
 \fi
 \dave{The Y axis labels are hard to read. Suggest replacing them with the following: Alive time to $T_p$, Acc comm wait to $\sum T_{CW}$, Acc adv time to $\sum T_A$, Acc BO and EO to $\sum T_{BO}$ + $\sum T_{EO}$. It might also help to for the Y axis labels to be horizontal and reduce the white space between the different subplots. The X axis label is hard to read -- increase the font size. Jay: figure is updated.
 }
